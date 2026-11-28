@@ -97,10 +97,120 @@ On 2026-11-29, against `f2f5eaa`, the assistant, acting as internal reviewer, cl
 
 This scope authorizes the reference simulation and its comparison with the other branches. It selects no design. [Mission criterion](../decisions/ADR-100.md)
 
+## Results
+
+These are results of a reference model from the literature. They are not PWFA results. The protocol was frozen at `2469526` and the simulator at `427273a` on this branch, before any roster cue was run.
+
+**One run of the mirrored design corrected most wrong bits and scored about as the static Hopfield reference.** On the third library the selected arm recovered **10/16** exact words. It corrected 26 of 32 flips, recovered 29 of 32 omitted bits and kept 173 of 192 initially correct bits. The Hopfield reference recovers 10/16 on the same cues and nearest-word lookup 16/16. [Third library predictions](mirrored-network-reference/third/step-0.25)
+
+### Development libraries, all six arms
+
+The table uses the primary step 0.25. Steps per cue are midpoint steps of the 16-variable system: the mean over the 16 cues, with the least and the most.
+
+| Library | Arm | Exact words | Initially correct bits kept | Flips corrected | Omitted bits recovered | Clean probes | Steps per cue |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Original | `offset-0.05-neutral` | 8/16 | 162/192 | 25/32 | 29/32 | 3/4 | 2,432 (2,103 to 3,078) |
+| Original | `offset-0.2-neutral` | 8/16 | 162/192 | 25/32 | 29/32 | 3/4 | 2,272 (2,074 to 2,654) |
+| Original | `offset-0.05-zeros` | 8/16 | 162/192 | 25/32 | 29/32 | 3/4 | 2,573 (2,115 to 3,365) |
+| Original | `offset-0.2-zeros` | 8/16 | 162/192 | 25/32 | 29/32 | 3/4 | 2,351 (2,082 to 2,800) |
+| Original | `offset-0.05-ones` | 8/16 | 162/192 | 25/32 | 29/32 | 3/4 | 2,433 (2,100 to 3,248) |
+| Original | `offset-0.2-ones` | 8/16 | 162/192 | 25/32 | 29/32 | 3/4 | 2,273 (2,070 to 2,731) |
+| Second | `offset-0.05-neutral` | 13/16 | 180/192 | 29/32 | 29/32 | 4/4 | 2,400 (2,115 to 3,355) |
+| Second | `offset-0.2-neutral` | 13/16 | 180/192 | 29/32 | 29/32 | 4/4 | 2,261 (2,081 to 2,824) |
+| Second | `offset-0.05-zeros` | 13/16 | 182/192 | 30/32 | 30/32 | 4/4 | 2,648 (2,133 to 3,811) |
+| Second | `offset-0.2-zeros` | 13/16 | 179/192 | 30/32 | 29/32 | 4/4 | 2,492 (2,095 to 4,283) |
+| Second | `offset-0.05-ones` | 14/16 | 185/192 | 30/32 | 29/32 | 4/4 | 2,472 (2,152 to 2,981) |
+| Second | `offset-0.2-ones` | 14/16 | 185/192 | 30/32 | 29/32 | 4/4 | 2,325 (2,106 to 2,709) |
+
+Every answer was complete, so coverage was 16/16 in every arm. Every run settled by the paper's rule and none reached the cap. Every symbol was the same at step 0.125. On the original library the six arms returned identical answers. On the second library the two offsets gave the same answers except on one cue under the zeros fill, and the treatment of omitted bits changed four cues. [Original library predictions](mirrored-network-reference/original/step-0.25) · [Second library predictions](mirrored-network-reference/second/step-0.25)
+
+**Selection.** Summed over the two libraries, four arms recovered 21 words and the two arms that fill omitted bits as 1 recovered 22. The tie between those two goes to the smaller offset by the order fixed in advance. The selected arm is `offset-0.05-ones`. The margin is one word in 32. It records the rule being applied and is no evidence that filling with 1 is better.
+
+### Confirmation on the third library
+
+The third library was run once, with the selected arm, after the selection.
+
+| Step | Exact words | Coverage | Initially correct bits kept | Flips corrected | Omitted bits recovered | Clean probes | Steps per cue |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.25 | 10/16 | 16/16 | 173/192 | 26/32 | 29/32 | 3/4 | 2,696 (2,148 to 4,186) |
+| 0.125 | 10/16 | 16/16 | 173/192 | 26/32 | 29/32 | 3/4 | 5,392 (4,296 to 8,372) |
+
+Every symbol agreed between the two steps, and every run settled.
+
+### References on the same cues
+
+| Library | Mirrored design, selected arm | Mirrored design, other arms | Hopfield network, equal weights | Nearest stored word |
+|---|---:|---:|---:|---:|
+| Original | 8/16 | 8/16 in each | 9/16 | 16/16 |
+| Second | 14/16 | 13/16 or 14/16 | 12/16 | 16/16 |
+| Third | 10/16 | not run | 10/16 | 16/16 |
+
+The archived PWFA one-run readout recovered 0/16 words on each development library and corrected none of the 32 flips. The reference rows are static calculations. No equality with them was expected, and no difference from the Hopfield row exceeds two words in sixteen. [Archived one-run results](one-run-recall-at-the-comparison-alphabet.md#results-at-t40) · [Static references](parallel-one-run-branches.md#shared-protocol)
+
+### What the design did with each word
+
+**The complementary pair is recalled and the other words mostly are not.** In each library the first two words are complements of each other, so their pair values enter $S$ twice. All eight cues of that pair were recalled in every arm on the development libraries and in the confirmation run. For the other two words the counts were 0/4 and 0/4 on the original library, 3/4 or 4/4 and 1/4 or 2/4 on the second, and 0/4 and 2/4 on the third. Wrong answers were nearly always another stored word: all 8 on the original library, all but one in one arm on the second, and 4 of 6 on the third. These counts come from a separate tally outside Lean.
+
+**Two of the twelve stored words are not resting states.** By the paper's equation (8), the fourth word of the original library and the third word of the third library do not attract. Their clean probes failed: the first slid to another stored word, and the second was still moving when the run stopped. No cue for either word was recalled. All four words of the second library attract, and its clean probes were 4/4. The paper's sufficient condition (10) holds for none of the libraries, and its bound (20) is negative for all three. That bound counts a complementary word as the largest possible overlap, although a complement adds the same pair values as the word itself.
+
+**Four answers were read before the state had come to rest.** Every final word was an attractor by equation (8) except four: cue 002 of the second library under `offset-0.05-zeros`, and cues 007 and 014 and the clean probe of the third word on the third library. These runs met the waiting period while one bit was still leaving slowly, as finding MN-05 anticipated. All four answers were already wrong at the stop. The protocol did not follow them further. No exact word was affected.
+
+**The paper's success test agrees with the exact-word count.** The smallest $|\cos\Delta\theta_i|$ at any stop was 0.9935. With every bit above 0.99, an exact word has a projection above 0.99 and a word with a wrong bit does not.
+
+### Reading
+
+- **One run of this design corrects wrong presented bits.** It corrected 25 to 30 of 32 flips per library. The archived PWFA one-run readout corrected none on the two development libraries.
+- **It scores about as a static Hopfield network on the same pair values.** The counts were 8, 14 and 10 against 9, 12 and 10. Sixteen cues cannot rank differences of one or two words.
+- **It shares the Hopfield reference's weakness on these libraries.** The pair that counts twice wins, and a stored word outside the pair may not be a resting state at all. [Static reference rates](../research/learned-retrieval-at-time-zero.md#static-references-on-the-two-development-libraries)
+- **The start matters little here.** Between the two offsets, one answer in 96 changed. The omitted-bit rule changed the answer on four of the 32 development cues.
+- **Cost.** A cue took 2,070 to 4,283 midpoint steps of 16 variables at the primary step, against 800 steps of a 128-site field in the archived PWFA runs. The waiting period of 500 time units sets a floor of 2,000 steps. The figures are shown for completeness and are no matched cost comparison.
+- **Scope.** The result belongs to the whole design and to equation (5). It does not show that a physical pair of networks behaves this way at 16 pairs, and it does not show what any single ingredient would do inside the PWFA field. Every figure is a development result. The held-out benchmark and independent Gate 1 remain open.
+
+## Verification
+
+- **Controls.** The eight controls pass in the interpreter and in a native build. Control 5 uses four pixel positions for each of the four orthogonal words. In a scratch copy, a wrong self term, a wrong sign and a zeroed diagonal each made a control or a build-time guard fail.
+- **Step agreement.** All 4,160 symbols of the primary-step files are identical at step 0.125: six arms on two libraries and the confirmation run, cues and clean probes.
+- **Separate calculation.** A separately written calculation, kept outside the repository, reproduced all 8,320 symbols at both steps. It never forms the matrix $S$ and sums projections on the words instead. The same program integrated equation (5) as printed, in the angles and with the classical Runge–Kutta method at step 0.25, and reproduced all 4,160 primary-step symbols. This calculation is not in Lean.
+- **Counts.** The Lean scorer reproduced the exact-word, coverage, flip and omitted-bit counts from the archived files. The executable's `--kept` mode reproduced the retained-bit counts. Its `--criteria` mode produced the statements about equations (8), (10) and (20). The static reference rows were reproduced with the pair-memory executable on all three libraries.
+- **Archive.** A fresh native build reproduced every archived file of the two development libraries byte for byte. The third library was run once with the Lean executable. Afterwards it was only rescored, and recomputed once by the separate calculation.
+- **Protocol.** No setting was changed after the freeze, and no setting outside the six arms was run. The protocol and review text above are unchanged since `2469526`. Only this section, the results and the reproduce commands were added. One comment in the simulator was corrected after the runs. Its code is unchanged since `427273a`, and the rebuilt executable reproduces the development archive.
+- **Checks.** `python3 scripts/check-docs.py` and `bash scripts/check-lean-experiments.sh` pass.
+
+The stop files beside the predictions hold one row per cue: the ID, whether the run settled or was capped, the number of steps, the smallest $|\cos\Delta\theta_i|$ at the stop, and the equation (8) class of the final word.
+
 ## Reproduce
 
-The executable needs the pinned Lean toolchain and no project build. Its controls run with the command below. [Lean executable](../../scripts/experiments/mirrored-network-reference.lean)
+The executable needs the pinned Lean toolchain and no project build. Run from the repository root. The loop rebuilds every development file and compares it with the archive. [Lean executable](../../scripts/experiments/mirrored-network-reference.lean) · [Scorer](../../scripts/experiments/recall-scoring.lean)
 
 ```sh
-lean --run scripts/experiments/mirrored-network-reference.lean --check
+mirror=scripts/experiments/mirrored-network-reference.lean
+scorer=scripts/experiments/recall-scoring.lean
+archive=docs/experiments/mirrored-network-reference
+lean --run "$mirror" --check
+run_dir=$(mktemp -d)
+lean -c "$run_dir/mirror.c" "$mirror" && leanc -O3 -o "$run_dir/mirror" "$run_dir/mirror.c"
+for pair in original=docs/experiments/first-recall second=docs/experiments/queried-bit-recall/replication; do
+  name=${pair%%=*}; lib=${pair#*=}; out="$run_dir/$name"; mkdir -p "$out"
+  lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$out/cues.tsv"
+  awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$out/clean.tsv"
+  lean --run "$scorer" --export-cues "$out/clean.tsv" > "$out/clean-cues.tsv"
+  "$run_dir/mirror" --criteria "$lib/words.txt"
+  lean --run scripts/experiments/pair-memory-reference.lean --roster "$lib/words.txt" "$lib/schedule.tsv"
+  for step in 0.25 0.125; do
+    mkdir -p "$out/step-$step"
+    for offset in 0.05 0.2; do
+      for fill in neutral zeros ones; do
+        arm="$out/step-$step/offset-$offset-$fill"
+        "$run_dir/mirror" --recall "$offset" "$fill" "$step" "$lib/words.txt" "$out/cues.tsv" "$arm.tsv" "$arm-stops.tsv"
+        "$run_dir/mirror" --recall "$offset" "$fill" "$step" "$lib/words.txt" "$out/clean-cues.tsv" "$arm-clean.tsv" "$arm-clean-stops.tsv"
+        lean --run "$scorer" "$lib/schedule.tsv" "$arm.tsv"
+        lean --run "$mirror" --kept "$lib/schedule.tsv" "$arm.tsv"
+        lean --run "$scorer" "$out/clean.tsv" "$arm-clean.tsv"
+      done
+    done
+    diff -r "$out/step-$step" "$archive/$name/step-$step"
+  done
+done
 ```
+
+For the confirmation run, repeat the loop body with `third=docs/experiments/third-library` and the single arm `0.05 ones`.

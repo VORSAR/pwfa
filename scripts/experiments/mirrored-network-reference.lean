@@ -138,7 +138,8 @@ private def stability (m : Array Int) (count : Nat) (word : String) : String :=
 private def overlap (a b : String) : Int :=
   ((spins a).toList.zip (spins b).toList).foldl (fun acc (p, q) => acc + p * q) 0
 
--- The largest sum of absolute overlaps of one stored word with the others.
+-- The sum of absolute overlaps of one stored word with the others. Its largest
+-- value over the stored words enters the paper's equations (10) and (20).
 private def overlapSum (words : List String) (w : String) : Nat :=
   (words.filter (· != w)).foldl (fun acc u => acc + (overlap w u).natAbs) 0
 
