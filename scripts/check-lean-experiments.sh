@@ -23,3 +23,6 @@ lake env lean --run scripts/experiments/pair-memory-reference.lean --roster docs
 # Check the storage-rule references and their scores on the frozen roster.
 lake env lean --run scripts/experiments/memory-rule-reference.lean --check
 lake env lean --run scripts/experiments/memory-rule-reference.lean --roster docs/experiments/first-recall/words.txt docs/experiments/first-recall/schedule.tsv
+# Check the controls of the mirrored-network literature reference before any
+# of its roster runs is trusted.
+lake env lean --run scripts/experiments/mirrored-network-reference.lean --check
