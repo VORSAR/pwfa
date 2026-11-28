@@ -74,3 +74,105 @@ This scope authorizes the experiment and its report. Selecting a structural lag,
 - At zero lag the three rates are 0, −1 and +1. A site displaced to either side by the same angle is pulled back at the same rate.
 
 The simulator's check passes with the WF-05 controls. Four planted defects were each caught by it: a reversed sign of the lag, a lag applied to the learned field, a lag parameter that is ignored, and a gain parameter that is ignored. The last two were caught by the new controls alone. The three controls reproduced their archives byte for byte at both step sizes: the present design on both libraries, and both recovered-lag controls on the original library. Two earlier modes were replayed with the new executable and also reproduced their archives. [Lean statements](../../scripts/experiments/structural-lag-rates.lean) · [Simulator](../../scripts/experiments/first-trained-recall.lean)
+
+## Results at t=40
+
+**No setting with the spatial coupling on kept all four stored words.** The present design, with the coupling off, returned 4/4 clean probes on both development libraries. Every other control and arm returned at most 2/4. The frozen protocol was committed at `db35bff` and the simulator at `ce50c06`, before any new arm ran.
+
+**The selected arm recovered 8/16 words on the third library, and every answer it gave was one of the two complementary words.** The selected arm is A3: zero structural lag, structural strength ¼, learned gain 4. It recovered 8/16 on each development library and 8/16 on the third library. On all three it returned 2/4 clean probes. It recovered all four cues of each complementary word and none of the other eight. It replaced the two other stored words by a member of the complementary pair, even when they were presented clean.
+
+The table uses the primary step. Bit counts treat an unresolved symbol as a miss. The weakest score is the smallest absolute anchored score among all decoded positions of the 16 cues and four clean probes, against a dead band of 0.000001.
+
+| Setting | Library | Exact words | Exact clean probes | Coverage | Initially correct bits kept | Flips corrected | Omitted bits recovered | Weakest score |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Present design, $s=0$, $g=¼$ | Original | 0/16 | **4/4** | 16/16 | 192/192 | 0/32 | 30/32 | 0.112412 |
+| Present design, $s=0$, $g=¼$ | Second | 0/16 | **4/4** | 16/16 | 192/192 | 0/32 | 29/32 | 0.056425 |
+| Recovered lag, $s=1$, $g=¼$ | Original | 0/16 | **0/4** | 16/16 | 107/192 | 17/32 | 17/32 | 0.003005 |
+| Recovered lag, $s=1$, $g=¼$ | Second | 0/16 | **0/4** | 16/16 | 87/192 | 15/32 | 16/32 | 0.001553 |
+| Recovered lag, $s=¼$, $g=¼$ | Original | 0/16 | **1/4** | 16/16 | 163/192 | 16/32 | 18/32 | 0.002497 |
+| Recovered lag, $s=¼$, $g=¼$ | Second | 0/16 | **0/4** | 16/16 | 136/192 | 8/32 | 23/32 | 0.003273 |
+| A1, zero lag, $s=¼$, $g=¼$ | Original | 2/16 | **2/4** | 16/16 | 176/192 | 15/32 | 27/32 | 0.000006 |
+| A1, zero lag, $s=¼$, $g=¼$ | Second | 0/16 | **1/4** | 16/16 | 168/192 | 18/32 | 20/32 | 0.000018 |
+| A2, zero lag, $s=1$, $g=¼$ | Original | 0/16 | **0/4** | 2/16 | 119/192 | 3/32 | 15/32 | 0.000000 |
+| A2, zero lag, $s=1$, $g=¼$ | Second | 0/16 | **0/4** | 2/16 | 100/192 | 15/32 | 13/32 | 0.000000 |
+| A3, zero lag, $s=¼$, $g=4$ | Original | 8/16 | **2/4** | 16/16 | 162/192 | 25/32 | 29/32 | 0.337699 |
+| A3, zero lag, $s=¼$, $g=4$ | Second | 8/16 | **2/4** | 16/16 | 157/192 | 27/32 | 24/32 | 0.305341 |
+| A4, zero lag, $s=1$, $g=4$ | Original | 0/16 | **0/4** | 0/16 | 114/192 | 18/32 | 25/32 | 0.000000 |
+| A4, zero lag, $s=1$, $g=4$ | Second | 0/16 | **0/4** | 0/16 | 0/192 | 0/32 | 0/32 | 0.000000 |
+
+On the same cues the Hopfield reference recovers 9/16 and 12/16 words, and nearest-word lookup 16/16 and 16/16. One cue takes 800 midpoint steps at gain ¼ and 12,800 at gain 4, and twice as many at the refined step. [Predictions, original library](spatial-coupling/original) · [Second library](spatial-coupling/second) · [Static references](parallel-one-run-branches.md#shared-protocol)
+
+**Step agreement.** Every symbol of every new arm agreed between the two step sizes, on all three libraries. Among the controls, one symbol differed: at the recovered lag with full strength on the original library, position 1 of clean probe `word-3` decoded as 0 at step 0.05 and as 1 at step 0.025. Both files equal the earlier archive, and the earlier page already reported this difference. The weakest score of that control also moved between the step sizes, from 0.003005 to 0.001466 on the original library and from 0.001553 to 0.004232 on the second. [Earlier step refinement](held-word-training.md#results-at-retrieval-time-40)
+
+### Selection and the third library
+
+Summed over the two development libraries at the primary step, the arms A1 to A4 recovered 2, 0, 16 and 0 exact words. A3 was selected without a tie. It was then run once on the third library at both of its step sizes. No other setting was run on that library.
+
+| Selected arm | Library | Exact words | Exact clean probes | Coverage | Initially correct bits kept | Flips corrected | Omitted bits recovered | Weakest score |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| A3, zero lag, $s=¼$, $g=4$ | Third | **8/16** | **2/4** | 16/16 | 156/192 | 24/32 | 26/32 | 0.381132 |
+
+Both step sizes gave the same 320 symbols. On the third library the Hopfield reference recovers 10/16 words and nearest-word lookup 16/16. The run took 12,800 midpoint steps per cue at the primary step and 25,600 at the refined step. [Predictions, third library](spatial-coupling/third)
+
+### Reading by the rules fixed in advance
+
+- **Keeps stored words.** No new arm did. A1 returned 2/4 and 1/4 clean probes, A3 returned 2/4 and 2/4, and A2 and A4 returned none. Both recovered-lag controls also failed, with 0/4 at full strength on both libraries and 1/4 and 0/4 at quarter strength.
+- **Helps correction.** A1 and A3 recovered more exact words than the present design, which recovered none. A1 gained two cues on the original library, `005` and `009`, and none on the second. A3 gained eight on each. Every gained cue was also exact at the refined step. A2 and A4 gained none.
+
+A3 meets the second reading and fails the first. It corrects cues of two stored words by giving up the other two.
+
+### What the comparisons can and cannot show
+
+**Lag alone, at gain ¼.** A1 and A2 differ from the recovered-lag controls in the lag only. At quarter strength, zero lag kept more presented bits than the recovered lag, 176 and 168 against 163 and 136, and more clean words, 2 and 1 against 1 and 0. Its answers rested on very weak signals. At full strength, zero lag left almost nothing to read: 2/16 answers were complete on each library, against 16/16 at the recovered lag.
+
+**Gain and structure together.** A3 and A4 change the gain as well as the lag. This branch has no run at gain 4 without structural coupling, so it cannot say how much of the A3 result comes from the spatial coupling and how much from the larger gain. That needs the comparison between branches. Within this branch, raising the structural strength from ¼ to 1 at gain 4 took coverage from 16/16 to 0/16.
+
+**Against the present design.** Every setting with the coupling on lost stored words that the present design keeps, and lost presented bits that the present design keeps. The present design corrects no flips.
+
+### Diagnostic selected after the measurement
+
+A separate calculation, not reproduced in Lean, looked at the anchored scores behind the symbols. A presented bit starts at 1 and an omitted position at 0. The median absolute score over all decoded positions at $t=40$ was 0.98 for the present design on both development libraries. It was 0.45 and 0.49 at the recovered lag with full strength, and 0.25 and 0.22 at quarter strength. For A1 it was 0.0042 and 0.0025, and the weakest scores were 6 and 18 times the dead band. For A2 it was 0.0000038 and 0.0000037. For A4 it was 0.0000012 and 0.00000003. So at zero lag and gain ¼ the pattern shrank by a factor of several hundred at quarter strength, and to a few times the dead band at full strength. For A3 the median was 0.75, 0.74 and 0.74 on the three libraries.
+
+All 60 answers of A3 on the three libraries, to corrupted cues and clean probes alike, were one of the two complementary words. The two cues that A1 gained also have complementary words as targets, and the two clean probes it kept on the original library are the complementary pair. The earlier static analysis had found that equal episode weights favour the complementary pair almost completely. This diagnostic uses the frozen runs after their results were known. It selects nothing. [Static analysis](../research/learned-retrieval-at-time-zero.md#static-references-on-the-two-development-libraries)
+
+**Verification.** The three controls reproduced their archives byte for byte at both step sizes: the present design on both libraries, and both recovered-lag controls on the original library. The recovered-lag controls on the second library had no archive and are archived here. A separately written calculation, which applies each word's phase features, applies the structural kernel by offsets and never forms either matrix, reproduced all 5,120 symbols of the four new arms on the development libraries, the 640 symbols of the third-library run, and the 3,840 symbols of the controls. Its weakest scores agreed with the archived ones. The Lean scorer reproduced the exact-word, coverage, flip, omitted-bit and clean-probe counts from the archived files, and its paired comparison gave the gained cue IDs. A separate tally reproduced those counts and supplied the retained-bit and per-target counts. The simulator's `--check` covers WF-05. These are development results. Two of the three libraries informed the choice of experiment, and the third was used once. The held-out benchmark and independent Gate 1 remain open.
+
+**Not done.** The sixteen-run hidden-bit readout was not part of this experiment. No control was run on the third library. No setting outside the three controls and four arms was run.
+
+## Reproduce the experiment
+
+Build the [Lean simulator](../../scripts/experiments/first-trained-recall.lean) with the [native build commands](first-trained-recall.md#reproduce-the-measurement). The mode accepts only the seven named settings and the two step counts fixed for each. From the repository root, the block below runs every control and arm, scores each output and compares it with the archive.
+
+```sh
+scorer=scripts/experiments/recall-scoring.lean
+run_arms() {  # name, library directory, settings at gain 1/4, settings at gain 4
+  out="$run_dir/$1"
+  mkdir -p "$out"
+  lean --run "$scorer" --export-cues "$2/schedule.tsv" > "$run_dir/$1-cues.tsv"
+  awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$2/words.txt" > "$run_dir/$1-clean.tsv"
+  for arm in $3; do
+    for r in 20 40; do
+      "$run_dir/pilot" --spatial-coupling "$arm" "$r" "$2/words.txt" "$run_dir/$1-cues.tsv" "$out/$arm/steps-$r"
+    done
+  done
+  for arm in $4; do
+    for r in 320 640; do
+      "$run_dir/pilot" --spatial-coupling "$arm" "$r" "$2/words.txt" "$run_dir/$1-cues.tsv" "$out/$arm/steps-$r"
+    done
+  done
+  for dir in "$out"/*/steps-*; do
+    echo "$dir"
+    lean --run "$scorer" "$2/schedule.tsv" "$dir/direct.tsv"
+    lean --run "$scorer" "$run_dir/$1-clean.tsv" "$dir/direct-clean.tsv"
+  done
+  diff -r "$out" "docs/experiments/spatial-coupling/$1"
+}
+slow="present recovered-lag-one recovered-lag-quarter zero-lag-quarter zero-lag-one"
+fast="zero-lag-quarter-gain-4 zero-lag-one-gain-4"
+run_arms original docs/experiments/first-recall "$slow" "$fast"
+run_arms second docs/experiments/queried-bit-recall/replication "$slow" "$fast"
+run_arms third docs/experiments/third-library "" zero-lag-quarter-gain-4
+lake lean scripts/experiments/structural-lag-rates.lean -- -DwarningAsError=true
+```
+
+For a paired comparison, pass the present-design file first and an arm's file second to `--compare-durations`. The scorer labels its two inputs by training duration, so "25" is the present design and "50" is the arm.
