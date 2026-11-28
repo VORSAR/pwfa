@@ -96,3 +96,11 @@ On 2026-11-29, against `f2f5eaa`, the assistant, acting as internal reviewer, cl
 - **MN-10, sources.** Cite the sections of the manuscript that were read, keep quotations short, and separate the paper's statements from our choices in every paragraph.
 
 This scope authorizes the reference simulation and its comparison with the other branches. It selects no design. [Mission criterion](../decisions/ADR-100.md)
+
+## Reproduce
+
+The executable needs the pinned Lean toolchain and no project build. Its controls run with the command below. [Lean executable](../../scripts/experiments/mirrored-network-reference.lean)
+
+```sh
+lean --run scripts/experiments/mirrored-network-reference.lean --check
+```
