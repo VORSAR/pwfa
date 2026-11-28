@@ -66,3 +66,92 @@ On 2026-11-29, against `f2f5eaa`, the assistant, acting as internal reviewer, cl
 This scope authorizes the five new arms and one confirmation run. Adopting the term, or a learned gain other than ¼, is a separate owner decision. [Mission criterion](../decisions/ADR-100.md)
 
 **Post-implementation check.** The Lean file compiles with warnings treated as errors and contains no admitted proof. Its thirteen statements depend only on the three standard axioms. The simulator's controls pass both compiled and interpreted. They cover SH-01, SH-05 and SH-06: the term vanishes on a prepared word and on a prepared cue, a displaced center returns at the expected rate, no other site changes speed, a zero strength reproduces the learned field exactly, and one step at gain 4 equals one step at gain ¼ with sixteen times the step. Five deliberate faults in the term were each caught by a control: a wrong sign, a missing gain, a missing division by fifteen, a shifted site and a first harmonic in place of the second. Run through the new mode, the control arm reproduced the archived one-run predictions and clean probes byte for byte on both libraries at both step sizes. Four earlier modes, replayed at step 0.05, also reproduced their archives byte for byte. No new arm had been run when this check was made. [Lean statements](../../scripts/experiments/second-harmonic-placement.lean) · [Simulator](../../scripts/experiments/first-trained-recall.lean)
+
+## Results at t=40
+
+**The second-harmonic term changed no decoded symbol of any corrupted cue.** With learned gain 4 and with gain 16, one run recovered 8/16 corrupted words on each development library, with the term at either strength and without it. All five new arms tie at 16 words over the two libraries. The tie-break selects `gain-4`, the arm with the lower gain and no added term. On the third library that arm recovered 8/16 words. At the two named strengths the term gave no improvement. The protocol was frozen at revision `2aa0be3` and the runs used the simulator at revision `cd13e28`.
+
+| Library | Arm | Exact corrupted words | Coverage | Initially correct bits retained | Flips corrected | Flips still as presented | Omitted bits recovered | Exact clean probes | Weakest anchored score |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original | `control` | 0/16 | 16/16 | 192/192 | 0/32 | 32 | 30/32 | 4/4 | 0.112 |
+| Original | `gain-4` | 8/16 | 16/16 | 162/192 | 25/32 | 7 | 29/32 | 2/4 | 0.581 |
+| Original | `gain-4-quarter` | 8/16 | 16/16 | 162/192 | 25/32 | 7 | 29/32 | 2/4 | 0.435 |
+| Original | `gain-4-one` | 8/16 | 16/16 | 162/192 | 25/32 | 7 | 29/32 | 3/4 | 0.024 |
+| Original | `gain-16-quarter` | 8/16 | 16/16 | 162/192 | 25/32 | 7 | 29/32 | 2/4 | 0.858 |
+| Original | `gain-16-one` | 8/16 | 16/16 | 162/192 | 25/32 | 7 | 29/32 | 2/4 | 0.914 |
+| Second | `control` | 0/16 | 16/16 | 192/192 | 0/32 | 32 | 29/32 | 4/4 | 0.056 |
+| Second | `gain-4` | 8/16 | 16/16 | 157/192 | 27/32 | 5 | 24/32 | 2/4 | 0.520 |
+| Second | `gain-4-quarter` | 8/16 | 16/16 | 157/192 | 27/32 | 5 | 24/32 | 2/4 | 0.497 |
+| Second | `gain-4-one` | 8/16 | 16/16 | 157/192 | 27/32 | 5 | 24/32 | 2/4 | 0.360 |
+| Second | `gain-16-quarter` | 8/16 | 16/16 | 157/192 | 27/32 | 5 | 24/32 | 2/4 | 0.807 |
+| Second | `gain-16-one` | 8/16 | 16/16 | 157/192 | 27/32 | 5 | 24/32 | 2/4 | 0.823 |
+
+The table uses the primary step of each arm, and every symbol in it repeated at the refined step. Every answer was complete, and no flip was left unresolved. One cue takes 800 integration steps in the control, 12,800 at gain 4 and 51,200 at gain 16, and twice as many at the refined step. On the same cues the Hopfield reference recovers 9/16 and 12/16 words and nearest-word lookup 16/16 and 16/16. [Predictions, original library](second-harmonic-term/original) · [Second library](second-harmonic-term/second) · [Static references](parallel-one-run-branches.md#shared-protocol)
+
+**Third library, selected arm.** This is the branch's headline figure. It was obtained without the added term.
+
+| Library | Arm | Exact corrupted words | Coverage | Initially correct bits retained | Flips corrected | Flips still as presented | Omitted bits recovered | Exact clean probes | Weakest anchored score |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Third | `gain-4` | 8/16 | 16/16 | 156/192 | 22/32 | 10 | 26/32 | 2/4 | 0.604 |
+
+The third library was run once, with this arm only, at 320 and at 640 steps per time unit. Both sizes gave the same 320 symbols. The run recovered all eight cues of the two complementary words and none of the other eight. On these cues the Hopfield reference recovers 10/16 words and nearest-word lookup 16/16. The control was not run on the third library. [Predictions, third library](second-harmonic-term/third/gain-4)
+
+**The larger gain accounts for every change in the corrupted cues.** At gain ¼ the run ends with every presented bit where it started. In every new arm each corrupted cue has settled on a stored word by $t=40$, and that word is always one of the two complementary words. On each library all eight cues of those two words are recovered and none of the other eight. The cues of the other two words end as a complementary word. That is why retained bits fall from 192 to 162 and 157, and why fewer omitted bits are recovered. The sixteen-run hidden-bit readout at gain ¼ gave the same split of 8/16 on each development library. The two complementary words supply the same pair values, so together they hold half of an equally weighted memory. [Hidden-bit readout](recall-with-queried-bit-hidden.md#results-at-t40) · [Complement weights](complement-balanced-training.md)
+
+**The term at equal gain.** Paired by cue ID, the two gain-4 arms with the term gained no cue and lost none against `gain-4` on either library. The 256 symbols of the corrupted cues are the same in all five new arms on each library. The term did act on the trajectories: at gain 4 on the original library the weakest anchored score moved from 0.581 to 0.435 and to 0.024. It did not change where any cue ended. This branch has no arm at gain 16 without the term. Its two gain-16 arms show that four times the effective time changed no symbol of a corrupted cue.
+
+**Finished words do not all hold.** The control keeps all four clean probes. In the new arms the two complementary words hold and the other two do not. Presented clean, each of them ends as a complementary word. The one exception at $t=40$ is `gain-4-one` on the original library, where the third word still reads correctly, with the weakest anchored score of any arm. In `gain-16-one`, which reads the same trajectory at four times the time, that probe has ended as the second word. The term delayed the loss of a finished word. It did not prevent it. The selected arm kept 2/4 clean probes on the third library in the same way.
+
+**The term held no flip in place.** Flips still read as presented number 7 and 5 in every new arm, with the term and without it. Each lies in a cue that settled on another stored word, at a position where the flip agrees with that word. The single-bit bound in SH-03 predicted no count, and the term held no flip that the arm without it corrected.
+
+### Diagnostic selected after the measurement
+
+A separate calculation, not reproduced in Lean, followed the decoded word of each clean probe through the frozen runs at the primary step, sampled every 0.05 time units. The table gives the first time at which the clean probe of a non-complementary word no longer decodes as itself. Times at gain 16 are multiplied by four to put them on the gain-4 clock.
+
+| Library | Clean probe | `gain-4` | `gain-4-quarter` | `gain-4-one` | `gain-16-quarter` ×4 | `gain-16-one` ×4 |
+|---|---|---:|---:|---:|---:|---:|
+| Original | Third word | 25.10 | 26.30 | after 40 | 26.4 | 50.0 |
+| Original | Fourth word | 13.90 | 14.60 | 17.40 | 14.6 | 17.4 |
+| Second | Third word | 10.15 | 10.30 | 10.85 | 10.4 | 11.0 |
+| Second | Fourth word | 23.55 | 23.90 | 25.85 | 24.0 | 26.0 |
+
+At strength ¼ a finished word held 1.5 to 5 percent longer than without the term. At strength 1 it held 7 to 25 percent longer in three cases and about twice as long in the fourth. The gain-16 columns agree with the gain-4 columns to within the sampling interval, as a clock requires. In the corrupted cues of the development libraries the last change of any decoded symbol came no later than $t=25.20$ in `gain-4`, 26.15 in `gain-4-quarter`, 32.65 in `gain-4-one` and 8.20 in the gain-16 arms, so every cue had settled before the readout. On the third library the clean probes of the third and fourth words left at $t=7.80$ and $t=26.05$ in the selected arm, and the last change in a corrupted cue came at $t=20.60$. This diagnostic uses the frozen runs after their results were known. It selects nothing.
+
+### What this supports and what it leaves open
+
+- **Negative for the term at these strengths.** Placed between bit centers with total strength ¼ or 1, the term corrected no further bit and did not make the non-complementary words resting states of one run.
+- **A stronger term was not tested.** The arms were fixed in advance. The single-bit bound says a stronger term would also hold more wrong bits. Whether any strength holds the other two words without holding flips needs its own frozen experiment.
+- **The gain alone moved recall from 0/16 to 8/16** on both development libraries, and gave 8/16 on the third. Without the term it cost two clean probes on each of the three libraries. That finding belongs to the larger gain, which another branch tests directly. A gain other than ¼ remains outside the recovered gain law.
+- **Which words survive.** In every new arm the surviving words are the complementary pair, which holds half of an equally weighted memory. The added term does not change that share.
+
+**Verification.** Run through the new mode, the control arm reproduced the archived one-run predictions and clean probes byte for byte on both libraries at both step sizes. Every symbol of every new arm agreed between its two step sizes: 3,200 symbols on the development libraries and 320 on the third. A separately written calculation reproduced all 7,040 symbols of the 22 runs, and their 22 weakest scores to the six decimals recorded. It applies each word's phase features, never forms the matrix, and takes the added term from doubled angles. The Lean scorer reproduced the exact-word, coverage, flip and omitted-bit counts from the archived files, and its paired comparison reported no cue gained or lost between `gain-4` and any other new arm. A separate tally reproduced the retained-bit, still-as-presented, clean-probe and per-target counts. The 20 development runs took 2.0 hours of processor time, as estimated, and the two third-library runs five minutes. No arm was dropped and no setting outside the six named arms was run. These are development results. The held-out benchmark and independent Gate 1 remain open.
+
+## Reproduce the experiment
+
+Check the Lean statements, then build the [Lean simulator](../../scripts/experiments/first-trained-recall.lean) with the [native build commands](first-trained-recall.md#reproduce-the-measurement). Each output folder holds one arm at one step size, with its corrupted cues, clean probes and weakest anchored score.
+
+```sh
+lake lean scripts/experiments/second-harmonic-placement.lean -- -DwarningAsError=true
+"$run_dir/pilot" --check
+for lib in docs/experiments/first-recall docs/experiments/queried-bit-recall/replication; do
+  out="$run_dir/$(basename "$lib")"
+  mkdir -p "$out"
+  lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$out/cues.tsv"
+  awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$out/clean.tsv"
+  for entry in control:20 gain-4:320 gain-4-quarter:320 gain-4-one:320 gain-16-quarter:1280 gain-16-one:1280; do
+    arm=${entry%:*}
+    primary=${entry#*:}
+    for r in "$primary" $((2 * primary)); do
+      "$run_dir/pilot" --second-harmonic "$arm" "$r" "$lib/words.txt" "$out/cues.tsv" "$out/$arm/steps-$r"
+      lean --run "$scorer" "$lib/schedule.tsv" "$out/$arm/steps-$r/direct.tsv"
+      lean --run "$scorer" "$out/clean.tsv" "$out/$arm/steps-$r/direct-clean.tsv"
+    done
+  done
+  for entry in gain-4-quarter:320 gain-4-one:320 gain-16-quarter:1280 gain-16-one:1280; do
+    lean --run "$scorer" --compare-durations "$lib/schedule.tsv" \
+      "$out/gain-4/steps-320/direct.tsv" "$out/${entry%:*}/steps-${entry#*:}/direct.tsv"
+  done
+done
+```
+
+The paired scorer labels its two inputs by training duration. Here the first input is the `gain-4` arm and the second the arm being compared. For the third library use `docs/experiments/third-library` with the `gain-4` arm at 320 and 640 steps. The costliest run, gain 16 at 2560 steps, took about 15 minutes per library.
