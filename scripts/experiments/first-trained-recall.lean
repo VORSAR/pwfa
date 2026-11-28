@@ -17,6 +17,8 @@ The [complement-weight comparison](../../docs/experiments/complement-balanced-tr
 changes only the coefficients of the four held episode matrices.
 The [alphabet comparison](../../docs/experiments/one-run-recall-at-the-comparison-alphabet.md)
 changes only the signed bit angle, in training and retrieval together.
+The [spatial-coupling experiment](../../docs/experiments/one-run-recall-with-spatial-coupling.md)
+makes the structural lag a parameter of the retrieval operator and ties the step to the gain.
 -/
 
 namespace FirstRecall
@@ -71,8 +73,9 @@ private abbrev Coupling := Array (Array Entry)
 
 -- Structural weights carry exp(-iα); the frozen learned matrix has zero lag
 -- and a single source-area factor 1/N (ADR-128/129). Both include the diagonal.
+-- WF-02: α defaults to the recovered lag, so every earlier mode is unchanged.
 private def coupling (weights : FloatArray) (learned : Option FloatArray) (gain : Float)
-    (structuralStrength : Float := 1) :
+    (structuralStrength : Float := 1) (lag : Float := structuralLag) :
     Coupling := Id.run do
   let mut rows := #[]
   for i in [:sites] do
@@ -85,7 +88,7 @@ private def coupling (weights : FloatArray) (learned : Option FloatArray) (gain 
         | some m => gain * m[k]! / sites.toFloat
         | none => 0
       if w != 0 || l != 0 then
-        row := row.push ⟨j, w*Float.cos structuralLag + l, -w*Float.sin structuralLag⟩
+        row := row.push ⟨j, w*Float.cos lag + l, -w*Float.sin lag⟩
     rows := rows.push row
   return rows
 
@@ -320,6 +323,42 @@ private def controls : IO Unit := do
     Float.abs pullHalf[0]! < 1e-12 && Float.abs pullHalf[1]! < 1e-12)
     "pair pull at the two alphabets"
 
+  -- WF-05: at zero lag and at the recovered lag a synchronized field turns at
+  -- -s sin α. One site set a quarter turn ahead of or behind an otherwise
+  -- uniform field keeps its own weight w in the row, so it turns at
+  -- -s (w sin α ± (1-w) cos α). The lag never reaches the learned pull, and
+  -- the learned pull is proportional to the gain.
+  let selfWeight := structuralWeights[5*sites+5]!
+  check (selfWeight > 0 && selfWeight < 1) "structural self weight"
+  for lag in ([0.0, structuralLag] : List Float) do
+    for strength in ([0.25, 1.0] : List Float) do
+      let spatial := coupling structuralWeights none 0 strength lag
+      check ((velocity spatial (phases uniform)).foldl
+        (fun ok x => ok && Float.abs (x + strength*Float.sin lag) < 1e-12) true)
+        s!"synchronized rate at lag {lag} and strength {strength}"
+      for side in ([1.0, -1.0] : List Float) do
+        let turned := velocity spatial (phases (uniform.set! 5 (side*pi/2)))
+        let expected := -strength *
+          (selfWeight*Float.sin lag + side*(1-selfWeight)*Float.cos lag)
+        check (Float.abs (turned[5]! - expected) < 1e-12)
+          s!"quarter-turn rate at lag {lag}, strength {strength}, side {side}"
+      let alone := velocity (coupling structuralWeights none 0 1 lag) two
+      for gain in ([0.25, 4.0] : List Float) do
+        let both := velocity (coupling structuralWeights (some memory) gain strength lag) two
+        check ((List.range sites).all fun i =>
+          Float.abs (both[i]! - (gain/0.25)*v[i]! - strength*alone[i]!) < 1e-12)
+          s!"learned pull at lag {lag}, strength {strength}, gain {gain}"
+  let ahead := velocity (coupling structuralWeights none 0 1 0) (phases (uniform.set! 5 (pi/2)))
+  check (Float.abs (ahead[5]! + (1-selfWeight)) < 1e-12 &&
+    (velocity (coupling structuralWeights none 0 1 0) (phases uniform)).foldl
+      (fun ok x => ok && x == 0) true) "zero lag restores without turning"
+  let explicit := velocity (coupling structuralWeights (some memory) 0.25 1 structuralLag) two
+  check ((List.range sites).all fun i => explicit[i]! == combined[i]!)
+    "default operator uses the recovered lag"
+  let fast := velocity (coupling (vector (sites*sites) fun _ => 0) (some memory) 4) two
+  check (Float.abs (fast[0]! - 4/sites.toFloat) < 1e-12 &&
+    Float.abs (fast[1]! + 4/sites.toFloat) < 1e-12) "isolated pair at gain 4"
+
 private def wordOK (s : String) (allowMask : Bool) : Bool :=
   s.length == 16 && s.toList.all fun c => c == '0' || c == '1' || (allowMask && c == '?')
 
@@ -472,6 +511,57 @@ private def compareAlphabets (resolution : Nat) (words : List String)
       if score < m then score else m) 1
     IO.FS.writeFile (dest / "weakest-score.txt") s!"{margin}\n"
 
+-- WF-01 and WF-08: the three controls and four new arms of the frozen
+-- spatial-coupling protocol. Nothing outside this table can be run by name.
+private structure SpatialArm where
+  lag : Float := structuralLag
+  strength : Float := 0
+  gain : Float := 0.25
+
+private def spatialArms : List (String × SpatialArm) :=
+  [("present", {}),
+   ("recovered-lag-one", { strength := 1 }),
+   ("recovered-lag-quarter", { strength := 0.25 }),
+   ("zero-lag-quarter", { lag := 0, strength := 0.25 }),
+   ("zero-lag-one", { lag := 0, strength := 1 }),
+   ("zero-lag-quarter-gain-4", { lag := 0, strength := 0.25, gain := 4 }),
+   ("zero-lag-one-gain-4", { lag := 0, strength := 1, gain := 4 })]
+
+#guard (spatialArms.map Prod.fst).eraseDups.length == 7
+
+-- WF-03: gain times step is 0.25 × 0.05 at the primary size and half that at
+-- the refined size, so the steps per time unit are 80 and 160 times the gain.
+private def spatialResolution (gain : Float) (arg : String) : IO Nat := do
+  let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
+  let primary := (80*gain).toUInt64.toNat
+  unless primary > 0 && primary.toFloat == 80*gain && (r == primary || r == 2*primary) do
+    throw (IO.userError s!"use {primary} or {2*primary} steps per time unit at gain {gain}")
+  return r
+
+-- One trajectory per cue supplies all sixteen symbols and, for WF-04, the
+-- weakest anchored score. Held training uses no dynamics, so the lag, the
+-- strength and the gain act on retrieval only.
+private def runSpatial (resolution : Nat) (words : List String) (cues : List (String × String))
+    (directory : System.FilePath) (strength : Float := 0) (lag : Float := structuralLag)
+    (gain : Float := 0.25) : IO Unit := do
+  controls
+  let memory := trainHeld words
+  check (validMemory memory) "invalid held training memory"
+  let op := coupling structuralWeights (some memory) gain strength lag
+  IO.FS.createDirAll directory
+  let mut margin := 1.0
+  for (label, roster) in [("direct", cues), ("direct-clean", cleanProbes words)] do
+    let mut rows := #[]
+    for (id, symbols) in roster do
+      let final := evolveCue op symbols resolution
+      let score := weakest final
+      if score < margin then margin := score
+      rows := rows.push (id ++ "\t40\t" ++ decode final)
+    let output := directory / s!"{label}.tsv"
+    IO.FS.writeFile output (String.intercalate "\n" rows.toList ++ "\n")
+    IO.eprintln s!"Wrote {output}"
+  IO.FS.writeFile (directory / "weakest-score.txt") s!"{margin}\n"
+
 private def resolution (arg : String) : IO Nat := do
   let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
   unless r == 20 || r == 40 do throw (IO.userError "use 20 or 40 steps per time unit")
@@ -507,6 +597,12 @@ def main (args : List String) : IO UInt32 := do
   | ["--compare-alphabets", steps, words, cues, output] =>
     FirstRecall.compareAlphabets (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
+  | ["--spatial-coupling", name, steps, words, cues, output] =>
+    let some arm := FirstRecall.spatialArms.lookup name
+      | throw (IO.userError s!"unknown arm '{name}'")
+    FirstRecall.runSpatial (← FirstRecall.spatialResolution arm.gain steps)
+      (← FirstRecall.readWords words) (← FirstRecall.readCues cues) output
+      arm.strength arm.lag arm.gain
   | [steps, words, cues, output] =>
     FirstRecall.run (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
@@ -517,6 +613,7 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "       first-recall --held-strengths (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall (--compare-context|--balanced-context) (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --compare-alphabets (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall --spatial-coupling ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --clean (20|40) WORDS OUTPUT_DIRECTORY | --visible-lookup WORDS VISIBLE_CUES"
     return 2
   return 0

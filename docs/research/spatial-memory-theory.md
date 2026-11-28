@@ -41,6 +41,8 @@ The fourth row matters most for this branch. The form in which the kernel multip
 
 The turning of a uniform state in the first row is a checked statement of the structural phase law. The paper's model has no counterpart to it. [Structural phase law](../../PWFA/TorusOscillator.lean)
 
+Lean also checks the first two rows for one site with a given neighbourhood phase. The pull on the site is $\sin(\varphi-\theta-\alpha)$. At the recovered lag an in-phase site turns at least nine times faster than a bit a quarter turn away is pulled back. At zero lag an in-phase site does not turn and the pull is purely restoring. These are rates at one instant for one idealised site. They are not a result about recall. [Lean statements](../../scripts/experiments/structural-lag-rates.lean)
+
 ## What the paper does not cover
 
 - Phase oscillators, a phase lag, and rotating or drifting states.
