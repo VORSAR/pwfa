@@ -20,3 +20,6 @@ lake env lean --run scripts/experiments/error-erasure-distance.lean docs/experim
 lake env lean --run scripts/experiments/pair-memory-reference.lean --check
 lake env lean --run scripts/experiments/pair-memory-reference.lean --enumerate docs/experiments/first-recall/words.txt
 lake env lean --run scripts/experiments/pair-memory-reference.lean --roster docs/experiments/first-recall/words.txt docs/experiments/first-recall/schedule.tsv
+# Check the storage-rule references and their scores on the frozen roster.
+lake env lean --run scripts/experiments/memory-rule-reference.lean --check
+lake env lean --run scripts/experiments/memory-rule-reference.lean --roster docs/experiments/first-recall/words.txt docs/experiments/first-recall/schedule.tsv
