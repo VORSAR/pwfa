@@ -630,6 +630,32 @@ private def compareAlphabets (resolution : Nat) (words : List String)
       if score < m then score else m) 1
     IO.FS.writeFile (dest / "weakest-score.txt") s!"{margin}\n"
 
+-- The gain, second-harmonic and spatial-coupling modes all retrieve here. An
+-- arm passes its steps per time unit, its learned gain, the structural
+-- strength and lag, and the total second-harmonic strength 15ε. The defaults
+-- are the present design: gain 1/4, structural strength zero, the recovered
+-- lag and no added term. One trajectory per cue supplies all sixteen symbols
+-- and its weakest anchored score. Each mode keeps its own table of arms and
+-- its own rule for the steps it accepts.
+private def writeOneRun (directory : System.FilePath) (memory : FloatArray) (words : List String)
+    (cues : List (String × String)) (resolution : Nat) (gain : Float := 0.25)
+    (strength : Float := 0) (lag : Float := structuralLag) (harmonic : Float := 0) : IO Unit := do
+  let op := coupling structuralWeights (some memory) gain strength lag
+  let rate := harmonicRate gain harmonic
+  IO.FS.createDirAll directory
+  let mut margin := 1.0
+  for (label, roster) in [("direct", cues), ("direct-clean", cleanProbes words)] do
+    let mut rows := #[]
+    for (id, symbols) in roster do
+      let final := evolveCue op symbols resolution (pi/2) rate
+      rows := rows.push (id ++ "\t40\t" ++ decode final)
+      let score := weakest final
+      if score < margin then margin := score
+    let output := directory / s!"{label}.tsv"
+    IO.FS.writeFile output (String.intercalate "\n" rows.toList ++ "\n")
+    IO.eprintln s!"Wrote {output}"
+  IO.FS.writeFile (directory / "weakest-score.txt") s!"{margin}\n"
+
 -- ET-03 and ET-05: the arms share one held matrix, structural strength zero
 -- and the one-run readout. Only the gain and the step count differ. Each cue
 -- is evolved once and supplies both its symbols and its weakest score.
@@ -643,21 +669,8 @@ private def compareGains (resolution : Nat) (words : List String)
   check (validMemory memory) "invalid held training memory"
   for (arm, multiple) in arms do
     let steps := resolution * multiple
-    let op := coupling structuralWeights (some memory) (armGain multiple) 0
-    let dest := directory / arm / s!"steps-{steps}"
-    IO.FS.createDirAll dest
-    let mut margin := 1.0
-    for (label, roster) in [("direct", cues), ("direct-clean", cleanProbes words)] do
-      let mut rows := #[]
-      for (id, symbols) in roster do
-        let final := evolveCue op symbols steps
-        rows := rows.push (id ++ "\t40\t" ++ decode final)
-        let score := weakest final
-        if score < margin then margin := score
-      let output := dest / s!"{label}.tsv"
-      IO.FS.writeFile output (String.intercalate "\n" rows.toList ++ "\n")
-      IO.eprintln s!"Wrote {output}"
-    IO.FS.writeFile (dest / "weakest-score.txt") s!"{margin}\n"
+    writeOneRun (directory / arm / s!"steps-{steps}") memory words cues steps
+      (gain := armGain multiple)
 
 -- SH-06: the six named arms, each with its learned gain, its total strength
 -- 15ε and its primary steps per time unit. The refined size doubles the steps.
@@ -680,21 +693,7 @@ private def runHarmonicArm (arm : String) (steps : Nat) (words : List String)
     s!"arm {arm} runs at {primary} or {2*primary} steps per time unit"
   let memory := trainHeld words
   check (validMemory memory) "invalid held training memory"
-  let op := coupling structuralWeights (some memory) gain 0
-  let rate := harmonicRate gain strength
-  IO.FS.createDirAll directory
-  let mut margin := 1.0
-  for (label, rows) in [("direct", cues), ("direct-clean", cleanProbes words)] do
-    let mut lines := #[]
-    for (id, symbols) in rows do
-      let final := evolveCue op symbols steps (pi/2) rate
-      lines := lines.push (id ++ "\t40\t" ++ decode final)
-      let score := weakest final
-      if score < margin then margin := score
-    let output := directory / s!"{label}.tsv"
-    IO.FS.writeFile output (String.intercalate "\n" lines.toList ++ "\n")
-    IO.eprintln s!"Wrote {output}"
-  IO.FS.writeFile (directory / "weakest-score.txt") s!"{margin}\n"
+  writeOneRun directory memory words cues steps (gain := gain) (harmonic := strength)
 
 -- WF-01 and WF-08: the three controls and four new arms of the frozen
 -- spatial-coupling protocol. Nothing outside this table can be run by name.
@@ -714,6 +713,11 @@ private def spatialArms : List (String × SpatialArm) :=
 
 #guard (spatialArms.map Prod.fst).eraseDups.length == 7
 
+-- The gain and spatial arms name no second-harmonic strength. Their rate is
+-- then exactly zero at every gain in the two tables, so the shared runner
+-- gives them the velocity of the operator unchanged.
+#guard (gainArms.map (armGain ·.2) ++ spatialArms.map (·.2.gain)).all (harmonicRate · 0 == 0)
+
 -- WF-03: gain times step is 0.25 × 0.05 at the primary size and half that at
 -- the refined size, so the steps per time unit are 80 and 160 times the gain.
 private def spatialResolution (gain : Float) (arg : String) : IO Nat := do
@@ -732,20 +736,8 @@ private def runSpatial (resolution : Nat) (words : List String) (cues : List (St
   controls
   let memory := trainHeld words
   check (validMemory memory) "invalid held training memory"
-  let op := coupling structuralWeights (some memory) gain strength lag
-  IO.FS.createDirAll directory
-  let mut margin := 1.0
-  for (label, roster) in [("direct", cues), ("direct-clean", cleanProbes words)] do
-    let mut rows := #[]
-    for (id, symbols) in roster do
-      let final := evolveCue op symbols resolution
-      let score := weakest final
-      if score < margin then margin := score
-      rows := rows.push (id ++ "\t40\t" ++ decode final)
-    let output := directory / s!"{label}.tsv"
-    IO.FS.writeFile output (String.intercalate "\n" rows.toList ++ "\n")
-    IO.eprintln s!"Wrote {output}"
-  IO.FS.writeFile (directory / "weakest-score.txt") s!"{margin}\n"
+  writeOneRun directory memory words cues resolution
+    (gain := gain) (strength := strength) (lag := lag)
 
 private def resolution (arg : String) : IO Nat := do
   let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
