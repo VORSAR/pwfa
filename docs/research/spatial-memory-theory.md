@@ -54,7 +54,7 @@ The turning of a uniform state in the first row is a checked statement of the st
 
 The paper offers a worked theory for a medium in which short-range connections carry the memory. In that medium recall spreads as a front, one stored pattern wins in each region, and different regions can hold different patterns. That is close in spirit to the vision of information as spatial and temporal patterns. It would bear on PWFA only if the learned coupling were limited by distance and the state could be written as a small departure from a resting state. Neither holds in the present design. [Vision statement](../vision/vision-statement.md)
 
-The paper gives no reason to expect that switching on the present structural coupling helps or harms recall. That question is empirical and is measured on this branch. [Branch protocol](../experiments/parallel-one-run-branches.md)
+The paper gives no reason to expect that switching on the present structural coupling helps or harms recall. That question is empirical and is measured on this branch. [Experiment](../experiments/one-run-recall-with-spatial-coupling.md)
 
 ## How the source was checked
 
