@@ -17,6 +17,8 @@ The [complement-weight comparison](../../docs/experiments/complement-balanced-tr
 changes only the coefficients of the four held episode matrices.
 The [alphabet comparison](../../docs/experiments/one-run-recall-at-the-comparison-alphabet.md)
 changes only the signed bit angle, in training and retrieval together.
+The [gain comparison](../../docs/experiments/one-run-recall-with-longer-effective-time.md)
+changes only the learned gain at retrieval and shortens the step in proportion.
 -/
 
 namespace FirstRecall
@@ -223,6 +225,20 @@ private def assembleContext (predict : String → String) (symbols : String) : S
     answer := answer.push decoded.toList[j]!
   return answer
 
+-- ET-02: an arm multiplies the control gain of 1/4 and the control step count
+-- by the same whole number. Gain times step keeps its archived value, and no
+-- arm can run at another step.
+private def gainArms : List (String × Nat) :=
+  [("gain-quarter", 1), ("gain-1", 4), ("gain-2", 8), ("gain-4", 16), ("gain-8", 32),
+   ("gain-16", 64)]
+
+private def armGain (multiple : Nat) : Float := 0.25 * multiple.toFloat
+
+#guard gainArms.map (fun arm => armGain arm.2) == [0.25, 1, 2, 4, 8, 16]
+#guard gainArms.map (fun arm => 20 * arm.2) == [20, 80, 160, 320, 640, 1280]
+#guard gainArms.map (fun arm => 40 * arm.2) == [40, 160, 320, 640, 1280, 2560]
+#guard gainArms.all fun arm => armGain arm.2 / (20 * arm.2).toFloat == 0.25 * 0.05
+
 #guard assembleContext id "10?0" == "????"
 #guard assembleContext (fun _ => "10?0") "0110" == "10?0"
 #guard assembleContext (fun q => if q == "0?10" then "FAILED" else "1111") "0110" == "FAILED"
@@ -319,6 +335,28 @@ private def controls : IO Unit := do
   check (Float.abs (pullQuarter[0]! + rate) < 1e-12 && Float.abs (pullQuarter[1]! - rate) < 1e-12 &&
     Float.abs pullHalf[0]! < 1e-12 && Float.abs pullHalf[1]! < 1e-12)
     "pair pull at the two alphabets"
+
+  -- ET-02: with structural strength zero the velocity of every arm is the
+  -- control velocity times the gain ratio, and one step of every arm at its
+  -- own step size lands where one control step lands. The cue must be moving
+  -- for the comparison to mean anything. An isolated pair at gain 16 turns
+  -- at 16/128.
+  let controlOp := coupling structuralWeights (some held) 0.25 0
+  let controlSpeed := velocity controlOp (phases initial)
+  let controlStep := (step controlOp initial 0.05).1
+  check ((List.range sites).any fun i => Float.abs controlSpeed[i]! > 1e-3) "moving control cue"
+  for (arm, multiple) in gainArms do
+    let ratio := multiple.toFloat
+    let op := coupling structuralWeights (some held) (armGain multiple) 0
+    let speed := velocity op (phases initial)
+    let next := (step op initial (1 / (20 * multiple).toFloat)).1
+    check ((List.range sites).all fun i =>
+      Float.abs (speed[i]! - ratio * controlSpeed[i]!) < 1e-12 &&
+      Float.abs (next[i]! - controlStep[i]!) < 1e-12)
+      s!"{arm} must scale the control velocity and repeat the control step"
+  let fast := velocity (coupling (vector (sites*sites) fun _ => 0) (some memory) 16) two
+  check (Float.abs (fast[0]! - 16 / sites.toFloat) < 1e-12 &&
+    Float.abs (fast[1]! + 16 / sites.toFloat) < 1e-12) "isolated pair at gain 16"
 
 private def wordOK (s : String) (allowMask : Bool) : Bool :=
   s.length == 16 && s.toList.all fun c => c == '0' || c == '1' || (allowMask && c == '?')
@@ -472,6 +510,35 @@ private def compareAlphabets (resolution : Nat) (words : List String)
       if score < m then score else m) 1
     IO.FS.writeFile (dest / "weakest-score.txt") s!"{margin}\n"
 
+-- ET-03 and ET-05: the arms share one held matrix, structural strength zero
+-- and the one-run readout. Only the gain and the step count differ. Each cue
+-- is evolved once and supplies both its symbols and its weakest score.
+private def compareGains (resolution : Nat) (words : List String)
+    (cues : List (String × String)) (directory : System.FilePath)
+    (only : Option String := none) : IO Unit := do
+  controls
+  let arms := gainArms.filter fun arm => only.all (· == arm.1)
+  check (!arms.isEmpty) "expected one of the gain arms"
+  let memory := trainHeld words
+  check (validMemory memory) "invalid held training memory"
+  for (arm, multiple) in arms do
+    let steps := resolution * multiple
+    let op := coupling structuralWeights (some memory) (armGain multiple) 0
+    let dest := directory / arm / s!"steps-{steps}"
+    IO.FS.createDirAll dest
+    let mut margin := 1.0
+    for (label, roster) in [("direct", cues), ("direct-clean", cleanProbes words)] do
+      let mut rows := #[]
+      for (id, symbols) in roster do
+        let final := evolveCue op symbols steps
+        rows := rows.push (id ++ "\t40\t" ++ decode final)
+        let score := weakest final
+        if score < margin then margin := score
+      let output := dest / s!"{label}.tsv"
+      IO.FS.writeFile output (String.intercalate "\n" rows.toList ++ "\n")
+      IO.eprintln s!"Wrote {output}"
+    IO.FS.writeFile (dest / "weakest-score.txt") s!"{margin}\n"
+
 private def resolution (arg : String) : IO Nat := do
   let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
   unless r == 20 || r == 40 do throw (IO.userError "use 20 or 40 steps per time unit")
@@ -507,6 +574,12 @@ def main (args : List String) : IO UInt32 := do
   | ["--compare-alphabets", steps, words, cues, output] =>
     FirstRecall.compareAlphabets (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
+  | ["--compare-gains", steps, words, cues, output] =>
+    FirstRecall.compareGains (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output
+  | ["--compare-gains", steps, words, cues, output, arm] =>
+    FirstRecall.compareGains (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output (some arm)
   | [steps, words, cues, output] =>
     FirstRecall.run (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
@@ -517,6 +590,7 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "       first-recall --held-strengths (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall (--compare-context|--balanced-context) (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --compare-alphabets (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall --compare-gains (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY [ARM]"
     IO.eprintln "       first-recall --clean (20|40) WORDS OUTPUT_DIRECTORY | --visible-lookup WORDS VISIBLE_CUES"
     return 2
   return 0
