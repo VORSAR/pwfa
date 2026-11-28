@@ -17,6 +17,8 @@ The [complement-weight comparison](../../docs/experiments/complement-balanced-tr
 changes only the coefficients of the four held episode matrices.
 The [alphabet comparison](../../docs/experiments/one-run-recall-at-the-comparison-alphabet.md)
 changes only the signed bit angle, in training and retrieval together.
+The [second-harmonic experiment](../../docs/experiments/one-run-recall-with-a-second-harmonic-term.md)
+adds a pull between bit centers at retrieval and raises the learned gain in named arms.
 -/
 
 namespace FirstRecall
@@ -115,11 +117,39 @@ private def velocity (op : Coupling) (z : Phases) : FloatArray := Id.run do
 private def advance (a v : FloatArray) (dt : Float) : FloatArray :=
   vector sites fun i => a[i]! + dt*v[i]!
 
+-- SH-01: the second-harmonic pull acts between the sixteen bit centers only.
+-- Each center adds `rate` times the sum of sin 2(θ_j - θ_i) over the other
+-- fifteen, formed as twice the sine times the cosine of the difference.
+-- Shoulder and background sites keep the speed they were given.
+private def secondHarmonic (z : Phases) (rate : Float) (speeds : FloatArray) : FloatArray := Id.run do
+  let mut speeds := speeds
+  for bit in [:16] do
+    let i := center bit
+    let mut pull := 0.0
+    for other in [:16] do
+      if other != bit then
+        let j := center other
+        let sine := z.si[j]! * z.co[i]! - z.co[j]! * z.si[i]!
+        let cosine := z.co[j]! * z.co[i]! + z.si[j]! * z.si[i]!
+        pull := pull + 2 * sine * cosine
+    speeds := speeds.set! i (speeds[i]! + rate * pull)
+  return speeds
+
+-- SH-05: the gain multiplies the added term as it multiplies the learned
+-- field. `strength` is the total 15ε on one center, in units of the memory.
+private def harmonicRate (gain strength : Float) : Float :=
+  gain * (strength / 15) / sites.toFloat
+
+-- SH-06: a zero rate skips the added term, so every earlier mode is unchanged.
+private def speed (op : Coupling) (z : Phases) (second : Float) : FloatArray :=
+  if second == 0 then velocity op z else secondHarmonic z second (velocity op z)
+
 -- The same midpoint snapshot supplies both the final update and the pair
 -- statistic. Every new phase is represented on the unit circle via sin/cos.
-private def step (op : Coupling) (a : FloatArray) (dt : Float) : FloatArray × Phases :=
-  let mid := phases (advance a (velocity op (phases a)) (dt/2))
-  (advance a (velocity op mid) dt, mid)
+private def step (op : Coupling) (a : FloatArray) (dt : Float) (second : Float := 0) :
+    FloatArray × Phases :=
+  let mid := phases (advance a (speed op (phases a) second) (dt/2))
+  (advance a (speed op mid second) dt, mid)
 
 private def accumulate (sum : FloatArray) (mid : Phases) : FloatArray := Id.run do
   let mut sum := sum
@@ -196,10 +226,10 @@ private def decode (a : FloatArray) : String := Id.run do
   return bits
 
 private def evolveCue (op : Coupling) (symbols : String) (resolution : Nat)
-    (amplitude : Float := pi/2) : FloatArray := Id.run do
+    (amplitude : Float := pi/2) (second : Float := 0) : FloatArray := Id.run do
   let mut a := prepare symbols amplitude
   let dt := 1 / resolution.toFloat
-  for _ in [:40*resolution] do a := (step op a dt).1
+  for _ in [:40*resolution] do a := (step op a dt second).1
   return a
 
 private def retrieve (op : Coupling) (symbols : String) (resolution : Nat)
@@ -319,6 +349,57 @@ private def controls : IO Unit := do
   check (Float.abs (pullQuarter[0]! + rate) < 1e-12 && Float.abs (pullQuarter[1]! - rate) < 1e-12 &&
     Float.abs pullHalf[0]! < 1e-12 && Float.abs pullHalf[1]! < 1e-12)
     "pair pull at the two alphabets"
+
+  -- SH-01: the added term vanishes on a prepared word and on a prepared cue,
+  -- where every center is at ±90° or 0°. With gain 4 and total strength 1, a
+  -- center displaced by u among fifteen at rest returns at (4/128) sin 2u, and
+  -- each of the others follows it at a fifteenth of that. In a prepared word a
+  -- bit displaced toward 0° is pushed back toward its own position.
+  let isCenter (i : Nat) := (List.range 16).any (center · == i)
+  let still := vector sites fun _ => 0
+  let harmonic := harmonicRate 4 1
+  check ([clean, mixed].all fun w =>
+      (speed noInteraction (phases (prepare w)) harmonic).foldl
+        (fun ok x => ok && Float.abs x < 1e-12) true)
+    "second harmonic on a prepared cue"
+  let u := 0.3
+  let lone := speed noInteraction (phases (still.set! (center 0) u)) harmonic
+  check ((List.range sites).all fun i =>
+      if i == center 0 then Float.abs (lone[i]! + Float.sin (2*u) / 32) < 1e-12
+      else if isCenter i then Float.abs (lone[i]! - Float.sin (2*u) / 480) < 1e-12
+      else lone[i]! == 0)
+    "one displaced center among fifteen"
+  let moved := (prepare clean).set! (center 0) (-(pi/2 - u))
+  let restoring := speed noInteraction (phases moved) harmonic
+  check (Float.abs (restoring[center 0]! + Float.sin (2*u) / 32) < 1e-12)
+    "a displaced bit returns to its position"
+
+  -- For an arbitrary field the term equals the sine of the doubled difference
+  -- taken from the angles, and every site that is no bit center keeps exactly
+  -- the speed of the learned field. A zero rate reproduces that field exactly.
+  let rough := vector sites fun i => initial[i]! + 0.2 * Float.sin (1 + 3 * i.toFloat)
+  let quarterGain := coupling (vector (sites*sites) fun _ => 0) (some held) 0.25 0
+  let learnedOnly := velocity quarterGain (phases rough)
+  let withTerm := speed quarterGain (phases rough) (harmonicRate 0.25 1)
+  check ((List.range sites).all fun i =>
+      if isCenter i then
+        let direct := (List.range 16).foldl (fun sum b =>
+          if center b == i then sum else sum + Float.sin (2 * (rough[center b]! - rough[i]!))) 0
+        Float.abs (withTerm[i]! - learnedOnly[i]! - harmonicRate 0.25 1 * direct) < 1e-12
+      else withTerm[i]! == learnedOnly[i]!)
+    "second harmonic between bit centers only"
+  check (speed quarterGain (phases rough) 0 == learnedOnly &&
+    (step quarterGain rough 0.05 0).1 == (step quarterGain rough 0.05).1)
+    "zero strength leaves the learned field alone"
+
+  -- SH-05: the gain multiplies the whole retrieval velocity, the added term
+  -- included. One step at gain 4 and step 1/320 equals one at gain 1/4 and 1/20.
+  let fourGain := coupling (vector (sites*sites) fun _ => 0) (some held) 4 0
+  let slow := (step quarterGain rough 0.05 (harmonicRate 0.25 1)).1
+  let fast := (step fourGain rough (0.05/16) (harmonicRate 4 1)).1
+  check (((List.range sites).all fun i => Float.abs (slow[i]! - fast[i]!) < 1e-12) &&
+      ((List.range 16).all fun b => Float.abs (slow[center b]! - rough[center b]!) > 1e-6))
+    "gain as a clock with the added term"
 
 private def wordOK (s : String) (allowMask : Bool) : Bool :=
   s.length == 16 && s.toList.all fun c => c == '0' || c == '1' || (allowMask && c == '?')
@@ -472,6 +553,43 @@ private def compareAlphabets (resolution : Nat) (words : List String)
       if score < m then score else m) 1
     IO.FS.writeFile (dest / "weakest-score.txt") s!"{margin}\n"
 
+-- SH-06: the six named arms, each with its learned gain, its total strength
+-- 15ε and its primary steps per time unit. The refined size doubles the steps.
+-- Gain times step is then the same in every arm.
+private def harmonicArms : List (String × Float × Float × Nat) :=
+  [("control", 0.25, 0, 20), ("gain-4", 4, 0, 320), ("gain-4-quarter", 4, 0.25, 320),
+   ("gain-4-one", 4, 1, 320), ("gain-16-quarter", 16, 0.25, 1280), ("gain-16-one", 16, 1, 1280)]
+
+#guard harmonicArms.all fun (_, gain, _, steps) => steps.toFloat == 80 * gain
+
+-- One named arm per call, so that arms can run side by side. The held memory,
+-- the cue and the readout are those of the one-run control. Each trajectory
+-- gives its decoded word and its weakest anchored score.
+private def runHarmonicArm (arm : String) (steps : Nat) (words : List String)
+    (cues : List (String × String)) (directory : System.FilePath) : IO Unit := do
+  controls
+  let some (_, gain, strength, primary) := harmonicArms.find? (·.1 == arm)
+    | throw (IO.userError s!"unknown arm {arm}")
+  check (steps == primary || steps == 2*primary)
+    s!"arm {arm} runs at {primary} or {2*primary} steps per time unit"
+  let memory := trainHeld words
+  check (validMemory memory) "invalid held training memory"
+  let op := coupling structuralWeights (some memory) gain 0
+  let rate := harmonicRate gain strength
+  IO.FS.createDirAll directory
+  let mut margin := 1.0
+  for (label, rows) in [("direct", cues), ("direct-clean", cleanProbes words)] do
+    let mut lines := #[]
+    for (id, symbols) in rows do
+      let final := evolveCue op symbols steps (pi/2) rate
+      lines := lines.push (id ++ "\t40\t" ++ decode final)
+      let score := weakest final
+      if score < margin then margin := score
+    let output := directory / s!"{label}.tsv"
+    IO.FS.writeFile output (String.intercalate "\n" lines.toList ++ "\n")
+    IO.eprintln s!"Wrote {output}"
+  IO.FS.writeFile (directory / "weakest-score.txt") s!"{margin}\n"
+
 private def resolution (arg : String) : IO Nat := do
   let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
   unless r == 20 || r == 40 do throw (IO.userError "use 20 or 40 steps per time unit")
@@ -507,6 +625,10 @@ def main (args : List String) : IO UInt32 := do
   | ["--compare-alphabets", steps, words, cues, output] =>
     FirstRecall.compareAlphabets (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
+  | ["--second-harmonic", arm, steps, words, cues, output] =>
+    let some count := steps.toNat? | throw (IO.userError "expected steps per unit")
+    FirstRecall.runHarmonicArm arm count (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output
   | [steps, words, cues, output] =>
     FirstRecall.run (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
@@ -517,6 +639,7 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "       first-recall --held-strengths (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall (--compare-context|--balanced-context) (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --compare-alphabets (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall --second-harmonic ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --clean (20|40) WORDS OUTPUT_DIRECTORY | --visible-lookup WORDS VISIBLE_CUES"
     return 2
   return 0
