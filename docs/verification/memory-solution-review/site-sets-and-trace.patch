@@ -1,0 +1,90 @@
+--- scripts/experiments/match-weighted-recall.lean
++++ match-weighted-recall-review.lean
+@@ -73,6 +73,12 @@
+ 
+ private def allSites : List Nat := List.range sites
+ private def centreSites : List Nat := (List.range 16).map center
++-- Reviewer's addition: the 48 sites that carry a bit (a centre or one of its two shoulders),
++-- and the 96 sites that are a centre or carry no bit at all.
++private def bitSites : List Nat :=
++  allSites.filter fun i => (List.range 16).any fun b => bump (64 * distanceSq i (center b)) != 0
++private def noShoulderSites : List Nat :=
++  allSites.filter fun i => centreSites.contains i || !bitSites.contains i
+ 
+ /-- Sparse rows of the normalized structural kernel of the project simulator. -/
+ private def structuralRows : Array (Array (Nat × Float)) := Id.run do
+@@ -156,6 +162,46 @@
+     let mid := advance a (velocity eps rows cfg a).1 (dt/2)
+     a := advance a (velocity eps rows cfg mid).1 dt
+   return a
++
++/-- Reviewer's addition. The logarithm of the sum over episodes of exp (beta * score). -/
++private def logPartition (eps : Array Episode) (cfg : Setting) (a : FloatArray) : Float := Id.run do
++  let co := vector sites fun i => Float.cos a[i]!
++  let si := vector sites fun i => Float.sin a[i]!
++  let mut scores : Array Float := #[]
++  for e in eps do
++    let mut cr := 0.0
++    let mut ci := 0.0
++    let mut sr := 0.0
++    let mut sj := 0.0
++    for i in cfg.active do
++      cr := cr + e.co[i]! * co[i]!
++      ci := ci + e.co[i]! * si[i]!
++      sr := sr + e.si[i]! * co[i]!
++      sj := sj + e.si[i]! * si[i]!
++    scores := scores.push ((cr*cr + ci*ci + sr*sr + sj*sj) / (sites.toFloat * sites.toFloat))
++  let top := scores.foldl (fun m j => if j > m then j else m) (-1e300)
++  let total := scores.foldl (fun s j => s + Float.exp (cfg.beta * (j - top))) 0
++  return cfg.beta * top + Float.log total
++
++/-- Reviewer's addition. Run one cue and report, per cue, the largest single-step drop of
++the logarithm of `partition`, and the answers read at times 0, 1, 2, 5, 10, 20 and 40. -/
++private def trace (eps : Array Episode) (rows : Array (Array (Nat × Float))) (cfg : Setting)
++    (symbols : String) (resolution : Nat) : String := Id.run do
++  let mut a := prepare symbols
++  let dt := 1 / resolution.toFloat
++  let mut last := logPartition eps cfg a
++  let mut worst := 0.0
++  let mut readings := s!"t0={decode a}"
++  for step in [:40*resolution] do
++    let mid := advance a (velocity eps rows cfg a).1 (dt/2)
++    a := advance a (velocity eps rows cfg mid).1 dt
++    let now := logPartition eps cfg a
++    if now - last < worst then worst := now - last
++    last := now
++    let done := step + 1
++    if [1, 2, 5, 10, 20, 40].any fun t => done == t * resolution then
++      readings := readings ++ s!" t{done / resolution}={decode a}"
++  return s!"largest-drop={worst}\t{readings}"
+ 
+ /-! ## MR-06. A static counterpart on sixteen symbols -/
+ 
+@@ -366,11 +412,27 @@
+     let active ← match siteSet with
+       | "all" => pure MatchRecall.allSites
+       | "centres" => pure MatchRecall.centreSites
++      | "bits" => pure MatchRecall.bitSites
++      | "no-shoulders" => pure MatchRecall.noShoulderSites
+       | _ => throw (IO.userError "site set is all or centres")
+     let b ← MatchRecall.number beta
+     let g ← MatchRecall.number gain
+     MatchRecall.runArm { beta := b, gain := g, active := active } count
+       (← MatchRecall.readWords words) (← MatchRecall.readCues cues) output
++  | ["--trace", beta, gain, steps, siteSet, words, cues] =>
++    let some count := steps.toNat? | throw (IO.userError "expected steps per unit")
++    let active ← match siteSet with
++      | "all" => pure MatchRecall.allSites
++      | "centres" => pure MatchRecall.centreSites
++      | "bits" => pure MatchRecall.bitSites
++      | "no-shoulders" => pure MatchRecall.noShoulderSites
++      | _ => throw (IO.userError "unknown site set")
++    let b ← MatchRecall.number beta
++    let g ← MatchRecall.number gain
++    let cfg : MatchRecall.Setting := { beta := b, gain := g, active := active }
++    let eps := ((← MatchRecall.readWords words).map MatchRecall.episode).toArray
++    for (id, cue) in ← MatchRecall.readCues cues do
++      IO.println (id ++ "\t" ++ MatchRecall.trace eps MatchRecall.structuralRows cfg cue count)
+   | ["--run-structural", beta, gain, steps, strength, lagName, words, cues, output] =>
+     let some count := steps.toNat? | throw (IO.userError "expected steps per unit")
+     let lag ← match lagName with

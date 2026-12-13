@@ -14,8 +14,10 @@ Kept current so that a later session can continue.
 
 - Done: setup, reading of the vision statement, review rules, contribution guide, ADR-100, ADR-109, ADR-132, ADR-133 and the Lean review skill. `lake build` completed at the pinned revision.
 - Done: step 1 of T-02. The three Lean files were read before the note and each statement is paraphrased below.
-- Not yet done: reading the note, T-01 to T-08, M-01 to M-07, the verdict.
-- Next: read `docs/research/memory-solution.md` and compare each sentence with the paraphrases below.
+- Done, results not yet written up below: the note and ledger were read. T-01: `bash scripts/check-lean-experiments.sh` exits 0 for all 24 files; every theorem of the two proof files depends only on the three standard foundations; CI run `49133202794` ran on `babdcb1` and run `49133731255` on the pinned revision, both successful. T-04: all 160 archived run files regenerate byte for byte from a fresh private build; the six static files and three nearest-word files regenerate; the scorer recount matches the table of L8; the well table matches. T-05: no path of the fourth or fifth word set appears in the branch history or scripts. T-06: the four sources were reopened.
+- Running when this was written: the project simulator on the present design, the headline arm on 600 sampled cues per set and on ten fresh reviewer word sets.
+- Not yet done: scouting reruns, the site-set runs for M-03, the write-up of T-01 to T-08 and M-01 to M-07, the verdict.
+- Next: write the results into the sections below, then the verdict.
 
 ## T-02, step 1: what the Lean files say, written before the note was opened
 
