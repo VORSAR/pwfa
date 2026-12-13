@@ -6,7 +6,7 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 ## Resume here
 
-**Last updated:** 2026-12-13, session 2, entry L5.
+**Last updated:** 2026-12-13, session 2, entry L6.
 
 **Done**
 
@@ -15,15 +15,15 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 **In progress**
 
-- Lean file for the block-rotation identity: review BR written, file not yet written.
+- Nothing half-written. Next file not started.
 
-**Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4): a match-weighted memory reaches 48/48 in scouting, a textured-background idea failed; placement recorded (L5).
+**Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4): a match-weighted memory reaches 48/48 in scouting, a textured-background idea failed; placement recorded (L5); block-rotation identity proved in Lean, compiled clean, ledger rows C-01 to C-07 (L6).
 
 **Next three steps**
 
-1. Write and compile `scripts/experiments/block-rotation-energy.lean` (review BR), record the post-implementation check, add ledger rows.
-2. Review, then write the well theorem for the match-weighted energy on abstract symbols.
-3. Review, then write the Lean executable that reruns S-1 to S-4 on the grid at two step sizes and archives predictions for the scorer.
+1. Review, then write `scripts/experiments/match-weighted-well.lean`: for the match-weighted energy on abstract symbols, the overlap bound $I_\mu+I_\nu\le 1+q^2$ and the well inequality that makes a stored word a strict minimum, with a trapping corollary.
+2. Review, then write `scripts/experiments/match-weighted-recall.lean`: a Lean executable that reruns S-1 to S-4 on the grid at two step sizes, checks that sharpness 0 replays the archived present-design predictions, and archives predictions under `docs/experiments/memory-solution/` for the scorer.
+3. Open the sources for the modern Hopfield energy and the dense associative memory before citing them; then write the findings, the owner questions and the objections, and dispatch CI.
 
 ## Log
 
@@ -118,8 +118,10 @@ All 12 clean words were held in every cell. The two step sizes agreed in every c
 | 0.25, zero lag | 12 (24) | 48 (24) |
 | 1, zero lag | 0 (0) | 0 (0) |
 | 0.05, recovered lag | 48 (13) | 48 (24) |
+| 0.25, recovered lag | 0 (0) | 48 (0) |
+| 1, recovered lag | 1 (6) | 5 (5) |
 
-The run at 0.25 and 1 with the recovered lag was cut off by a time limit after one cell (present design, gain 1, strength 0.25: 0) and was not repeated. Weak wave coupling is tolerated. Nowhere did it improve recall.
+Clean words out of 12 at $\beta=100$: 12 wherever the count is 47 or 48, 5 in the cell with 12, and 0 elsewhere. A first attempt at this table passed its arguments wrongly and printed zeros everywhere; it was discarded and rerun. Weak wave coupling is tolerated, more so at the larger gain. Nowhere did it improve recall, and at full strength it destroys recall as it does for the present design.
 
 **S-5, a wave-field idea that failed.** Idea: keep the present storage rule and the present retrieval law unchanged, and hold each training word on its own smooth background phase texture, so that the background can record which word is being recalled. Textures $\varepsilon\sin(2\pi kx/16)$ for $k=1,2,4$ and $\varepsilon\sin(\pi y/4)$ on the rows between the bit rows, with $\varepsilon\in\{0,0.5,1,1.5,1.84,2.4\}$ and gains 1 and 4. Result on the three sets: between 5 and 9 exact words everywhere, never better than the present design by more than one word, and clean words were lost at the larger amplitudes. **Ruled out in this form.** A pencil argument says why: the stored textures enter the memory as real patterns, and two real patterns can always share a phase field in quadrature, so nothing makes one texture win. Only this one family of textures was tried. Winding carriers with a phase-keeping statistic were considered on paper and not run: with a full carrier the origin loses its fixed phase and a word and its mirror image tie exactly.
 
@@ -127,9 +129,31 @@ The run at 0.25 and 1 with the recovered lag was cut off by a time limit after o
 
 The review rules place a candidate by the first description that applies. The match-weighted memory of S-2 keeps each episode's statistic apart and consults each one during retrieval. Each episode's statistic determines its word up to mirror image. So the honest placement is **lookup in disguise**, or at best **known method in oscillator form**: its energy is the log-sum-exp energy of the modern Hopfield network applied to quadratic matches, and in the sharp limit it follows the best-matching episode, which is nearest-word lookup. This is recorded now, before any Lean work on it, so that nothing later reads as if it had been discovered afterwards.
 
+### L6. The block-rotation identity is proved (2026-12-13)
+
+The lead of L2 is now a set of Lean theorems, rows C-01 to C-06 of the ledger. What they establish, in plain words, for abstract symbols with first-harmonic coupling and no lag:
+
+- Between any two words there is a path on which the energy is a straight line in $\cos\varphi$. There is never a ridge between two words, whatever pair memory is used.
+- Of any two words, the one with the higher Ising energy slides toward the other from the first instant; if the two are level, the path between them is flat. So no pair memory can make two words isolated resting states.
+- On all three development sets the complementary pair has the lowest Ising energy under the present memory. The two other words therefore have a downhill path to the pair. This matches what every branch measured from gain 2 upward.
+- A memory that returns each stored word exactly, as the decorrelating rule is defined to do, puts the stored words on flat lines. Its words are resting states that nothing holds in place.
+
+**What this rules out, and what it does not.** It rules out isolated resting states for two or more words under *any* symmetric pair memory with the present retrieval law on symbols. It does not rule out correct decoding at a fixed time, and it says nothing yet about the grid, where the prepared fields have shoulders and are no exact equilibria. **What it points to:** a barrier needs either an energy that is not linear in the squared overlaps or a coupling beyond the first harmonic.
+
 ## Claims ledger
 
-No claims yet.
+Every row names its kind, its artifact, the command that reproduces it, what would show it false, what it does not show, and the system it concerns. "Symbols" means a finite set of abstract phase oscillators with no grid. `BR` stands for `scripts/experiments/block-rotation-energy.lean`, reproduced by `lake lean scripts/experiments/block-rotation-energy.lean -- -DwarningAsError=true`.
+
+| ID | Claim | Kind | Artifact | Would be shown false by | Does not show | System |
+|---|---|---|---|---|---|---|
+| C-01 | For a symmetric pair coupling and an equilibrium, the energy along the rigid rotation of any block is $\tfrac{1+\cos\varphi}{2}E(0)+\tfrac{1-\cos\varphi}{2}E(\pi)$. | Proved in Lean | BR, `energy_interpolates` (general state: `energy_rotate`) | A build failure, or a reading of `energy`, `velocity`, `rotate` that differs from the simulator's law with structure off. | Anything about a coupling with a lag, a higher harmonic or a term that is not pairwise. Anything about trajectories. | Symbols |
+| C-02 | Every word at $\pm90°$ is an equilibrium for every pair coupling, and along the turn of a set of symbols the energy is the straight line in $\cos\varphi$ between the Ising energies of the word and of the word with that set reversed. | Proved in Lean | BR, `word_equilibrium`, `word_path` | As C-01. | That the grid's prepared fields are equilibria; they are not, because of the shoulders. | Symbols |
+| C-03 | For any symmetric pair coupling and any two words, at least one of the two is no strict energy minimum: the energy never rises on the path that turns it into the other. | Proved in Lean | BR, `not_both_isolated`; path leaves the rotation orbit: `rotate_changes_relative_phase` | As C-01. | That recall at a fixed time fails. A state on a flat line can still decode correctly. | Symbols |
+| C-04 | A word with strictly higher Ising energy than another word has falling energy from the first partial turn toward it. | Proved in Lean | BR, `higher_word_descends`, `descends_monotonically` | As C-01. | That the flow goes to that particular word. | Symbols |
+| C-05 | A pair coupling that returns two words exactly gives them equal energy and joins them by a path of constant energy. | Proved in Lean | BR, `ising_of_fixed`, `fixed_words_flat` | As C-01. | Anything about a specific decorrelating implementation; the hypothesis is only that the coupling returns each word. | Symbols |
+| C-06 | Under the present pair memory on the sixteen centres, the sum of squared overlaps is 592, 592, 304, 400 on the original set, 544, 544, 288, 288 on the second and 552, 552, 344, 280 on the third, so the complementary pair has strictly the lowest Ising energy on all three. | Exact calculation | BR, `#guard` block | A different count from the three `words.txt` files. | Anything about the 112 other sites. | Sixteen symbols |
+| C-07 | Scouting figures S-1 to S-5 of L4. | Simulation outside Lean, exploratory | `scripts/scouting/*.c`, commands in L4 | A rerun that differs. | Not reproduced in Lean; not to be quoted as results. | 128-site grid |
+
 
 ## Internal reviews
 
@@ -147,6 +171,8 @@ No claims yet.
 - **BR-06, the decorrelating memory.** Any $C$ that returns two words exactly gives them the same Ising energy. Prove that, so that the flat line between them is a theorem and no numerical observation. *Closed by* `ising_of_fixed` and `fixed_words_flat`.
 - **BR-07, development sets.** The link to the three sets is an exact integer calculation on the sixteen centres with the present pair memory, checked with `#guard`. Label it a calculation. Hard-code the twelve words and say that they duplicate the three `words.txt` files. *Closed by* the `#guard` block and this label.
 - **BR-08, smallest exact case.** Include a two-oscillator instance where everything can be checked by hand. *Closed by* the `example` at the end of the file.
+
+**Post-implementation check, 2026-12-13.** `lake lean scripts/experiments/block-rotation-energy.lean -- -DwarningAsError=true` exits 0 with no output. The file contains no unproved gap. Its closing `run_cmd` collects the dependencies of the nineteen named theorems and fails the build if any lies outside `propext`, `Classical.choice` and `Quot.sound`; it passed. The word filter of the Lean workflow finds nothing in the file. One slip was caught by the compiler and is recorded for honesty: the first draft of the `#guard` block held placeholder scores typed before they were computed, the build rejected them, and they were replaced by values computed separately (592, 592, 304, 400; 544, 544, 288, 288; 552, 552, 344, 280), which the build then confirmed. Statement against sentence: `not_both_isolated` says that for at least one of two words the energy along the rotation toward the other never exceeds its starting value. It does not say that a trajectory follows that path, and it is silent on the grid.
 
 
 ## Owner questions
