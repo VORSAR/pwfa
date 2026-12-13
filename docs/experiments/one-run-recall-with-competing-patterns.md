@@ -4,10 +4,13 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 **This is an authorized experiment. It is not a design change.** The signed pair statistic, the equal episode weights and the learned retrieval field stay in force. The arms below replace the equal episode weights during retrieval for the length of this experiment only. Adopting any of it is a separate owner decision. [Pair statistic](../decisions/ADR-123.md) · [Episode weights](../decisions/ADR-124.md) · [Learned field](../decisions/ADR-128.md)
 
+**Result in brief.** On the fourth library the selected arm, power 5 at learned gain 1, recovered 16/16 corrupted words in one run, where the present memory at the same gain recovered 9/16. On the three development libraries it recovered 48 of 48, against 17 for the present memory at the same gain and 24 at four times the gain. The memory does this by keeping each word as its own pattern, which changes what is stored. A classical memory given the same four words recovers the same cues. Every figure is a development result. [Headline pair](#confirmation-on-the-fourth-library) · [Development libraries](#results-on-the-development-libraries-at-t40) · [Limits](#limits)
+
 ## Resume here
 
-- **State on 2026-12-13.** Protocol frozen at `ba98292`, implementation at `b203a8b`, selection at `76c91ce`. Every arm, control and replay has run on the three development libraries. The fourth library has been run once, with `power-5-gain-1` and its paired control `gain-1`, and is archived. See "Confirmation on the fourth library".
-- **Next step.** Write up the reading, the limits and the reproduce commands. Dispatch the Lean workflow on this branch and record the run ID and the commit it ran on.
+- **State on 2026-12-13.** The experiment is complete. Protocol frozen at `ba98292`, implementation at `b203a8b`, development runs at `10c0ee9`, selection at `76c91ce`, confirmation at `4785af4`. The write-up below is final apart from the record of the Lean workflow run.
+- **Next step.** Dispatch the Lean workflow on this branch with `gh workflow run lean.yml --ref experiment/pattern-competition` and record the run ID, its result and the commit it ran on under "Lean workflow".
+- **Nothing else is open on this branch.** Selecting a storage rule, changing the comparator, or taking this approach further is for the owner. The comparison across the three branches belongs to the coordinator.
 - **Not to be run.** Anything further on the fourth library. Any arm, power or gain outside the frozen tables.
 - **Build.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one. See "Shared build path" under the post-implementation check.
 
@@ -163,7 +166,7 @@ Made on 2026-12-13 on the files of the implementation commit, before any new arm
 - **Earlier modes.** Nine replays of seven earlier modes reproduced their 40 archived files byte for byte: the hidden-bit readout on two libraries, rebalanced weights, the comparison alphabet, the strength sweep, the structural comparison, two spatial-coupling arms and one second-harmonic arm. The full collection of research checks passed locally.
 - **Not yet run.** The `gain-16` bracket control was still running. No arm at power 2, 3 or 5 had been run in either form, and nothing in the fourth library had been opened.
 
-**Shared build path.** The first native build of the simulator, its first control run and the first fault checks used two folders in a scratch area that other workers of the same session could also write to. The coordinator reported that another worker had built a different simulator at the same path during that time. Nothing from those runs had been archived, cited or committed. The simulator and the reference were then rebuilt from this branch's source in a folder that only this branch uses, and the generated C sources were compared with a second build from the files of this commit. Every control, fault check, replay and run reported on this page comes from that build. The repeated controls and fault checks gave the same outcome as the first attempt. The cue exports were regenerated in the private folder as well.
+**Shared build path.** The first native build of the simulator, its first control run, the first cue exports and the first fault checks used two folders, `run` and `faults`, in a session scratch area that other workers of the same session could also write to. The coordinator reported that another worker had built a different simulator at the same path during that time. Nothing from those runs had been archived, cited or committed. The simulator and the reference were then rebuilt from this branch's source in a folder with a random name that only this branch uses, made with `mktemp -d`, and the generated C sources were compared with a second build from the files of this commit. Every control, fault check, replay and run reported on this page comes from that build. The repeated controls and fault checks gave the same outcome as the first attempt. The cue exports were regenerated in the private folder as well.
 
 ## Results on the development libraries at t=40
 
@@ -345,3 +348,137 @@ The table uses the primary step. Every symbol of both runs repeated at the refin
 - **What was not run there.** No other arm, power or gain. No bracket control at four times the gain, no power-one replay and no replay with the explicit matrix, because the shared protocol fixes one run with one paired control. The simulator was the build of `b203a8b`, checked against the pushed source immediately before the run.
 
 On this library the present memory does better in the static calculation than on the other three: the Hopfield reference recovers 15 of 16. In one run at gain 1 the oscillator with the present memory still recovered 9, all eight cues of the complementary pair and one other.
+
+## What this supports and what it leaves open
+
+- **The storage rule was the limit on these cues.** The retrieval equation, the gain, the readout and the cues are those of the present design. Only the episode weights changed. One run then recovered 16 of 16 words on the fourth library, where the present memory at the same gain recovered 9. On the development libraries it recovered 48 of 48, where the present memory recovered 17. More gain did not do this: on the development libraries the present memory at 4 and at 16 times the gain recovered 24 of 48.
+- **The oscillator reached what the static calculation allows on the scheduled cues.** At powers 3 and 5 the measured counts equal those of the dense associative reference, or exceed them by one cue. At power 2 and gain 1 the oscillator stayed one cue short on the original and third libraries. At gain 4 it fell three and two cues short on those libraries and recovered one cue more than the reference on the second.
+- **Words outside the complementary pair became resting states up to the times measured.** At powers 3 and 5 all four clean words were still held at gain 4, which reads the gain-1 trajectory at four times the time. Under the present memory two of the four are lost by then on every development library.
+- **Power 2 is not enough.** The pair keeps its double weight, and with more time a word outside the pair still drifted onto the pair at power 2.
+
+### Observations made after the measurement
+
+These points use the frozen runs after their results were known. They select nothing.
+
+- **The weights choose the word at release.** At powers 3 and 5 the target's pattern already held the largest weight at the moment of release, in every cue of every library. The choice among the stored words is therefore made by the match with the visible symbols, much as nearest-word lookup makes it, except that the match cannot tell a word from its mirror image. The run of the oscillator then completes the chosen word: it corrects the flips, fills the omitted bits and keeps the rest. At power 5 the target's pattern held 0.89 to 0.98 of the weight at release on average, depending on the library.
+- **Where the misses went.** Every cue that `power-2-gain-4` missed decoded exactly as a word of the complementary pair: six cues as word 1 on the original library and four as word 2 on the third. Every cue that a gain-1 arm missed ended within two positions of its target and equalled no stored word. These counts were read from the archived files with a separate tally. They are not reproduced in Lean.
+
+## Limits
+
+- **Development results.** The three development libraries informed the choice of approach, and the third is no longer unseen. The fourth library was run once. The held-out benchmark stays untouched, and nothing here bears on the mission criterion. [Mission criterion](../decisions/ADR-100.md)
+- **Sixteen cues per library.** One word is 6.25 points. The oscillator was measured on the scheduled cues only. Its rate over all 43,680 corruptions of a library is not known. The static reference at power 5 recovers 93.82%, 98.08% and 96.57% of them on the development libraries, below nearest-word lookup on each.
+- **No advantage over a classical method is shown.** A dense associative memory on sixteen signs, working from the same four stored words, recovers the same cues as the selected arm, and so does nearest-word lookup. The competing memory also stores more than the present memory does: one summary per word in place of one mean. See "What is stored, and what the comparator would have to be".
+- **Closer to lookup.** The memory keeps each word apart, measures the match with each at every step and lets the best match take most of the weight. The vision statement excludes a conventional database with a different retrieval mechanism. Whether this approach stays within the vision is for the owner to judge. [Vision statement](../vision/vision-statement.md)
+- **Concentrated weight.** The total weight is the same as in the present memory, but the selected arm puts most of it on one pattern. On the development libraries the bracket control shows that a present memory with four times the gain does not reach these counts. The bracket was not run on the fourth library, because the shared protocol fixes one paired control there.
+- **The weights are a global step.** Every evaluation of the field needs the match of the sixteen bit centers with each of the four stored words, and one division. The present memory needs no such step. The number of integration steps per cue equals that of the present memory at the same gain, but the work inside a step differs.
+- **No energy is known.** Nothing guarantees that the new field settles. In these runs it did: at power 5 no decoded word changed between $t=30$ and $t=40$.
+- **Mirror images.** The match cannot tell a word from its mirror image. A field close to the mirror image of a stored word would be completed to that mirror image, which is a stored word only for the complementary pair. No cue here starts near such a mirror image, so this was not tested.
+- **Choices fixed by argument.** The place of the match, the rule that the weights add up to one and the treatment of the pair were settled before running and have no alternative arm. Only powers 2, 3 and 5 and gains 1 and 4 were run, on four words of sixteen bits with held training and no structural coupling.
+- **Where the shared protocol was read.** The shared selection rule does not say whether the controls are candidates or what the smaller departure is. This page fixed both before running. The shared protocol asks for archived controls on every library, and none existed for the third library at gains ¼ and 1. It does not define overall strength for a memory that changes with the field. This page matched the sum of the episode weights and added a bracket control, which the shared confirmation does not include.
+
+**Verification.** The frozen sections, from "The change to the memory" to the end of the internal review, are unchanged since `ba98292` apart from one added link. The Lean scorer and the Lean tally agree on every count that both report, for every archived run. The power-one replays equal the controls byte for byte, and the controls equal the earlier archives wherever one exists. Every symbol of every run agreed between step sizes, and the explicit-matrix replay reproduced every development arm. A trimmed copy of the reproduce commands below was run end to end from a fresh build and reproduced 37 archived files of the original library byte for byte, the selected arm and its explicit-matrix replay among them. The internal review is not independent, and Gate 1 remains open. [Review gates](../verification/review-gates.md)
+
+## Reproduce the experiment
+
+Work in a folder of your own. Check the Lean statements, build the [Lean simulator](../../scripts/experiments/first-trained-recall.lean) with the [native build commands](first-trained-recall.md#reproduce-the-measurement) and run both sets of controls.
+
+```sh
+run_dir=$(mktemp -d)
+scorer=scripts/experiments/recall-scoring.lean
+reference=scripts/experiments/competing-pattern-reference.lean
+lake lean scripts/experiments/competing-episode-weights.lean -- -DwarningAsError=true
+lean -c "$run_dir/pilot.c" scripts/experiments/first-trained-recall.lean
+leanc -O3 -o "$run_dir/pilot" "$run_dir/pilot.c"
+"$run_dir/pilot" --check
+lean --run "$reference" --check
+```
+
+The next block runs the controls, the power-one replays and the six arms on one library. It scores each run with the scorer and the tally, reads the diagnostics, compares the two step sizes and replays each new arm with the explicit matrix. Use it for each of the three development libraries.
+
+```sh
+lib=docs/experiments/first-recall
+out="$run_dir/$(basename "$lib")"
+mkdir -p "$out"
+lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$out/cues.tsv"
+awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$out/clean.tsv"
+for base in 20 40; do
+  for control in gain-quarter gain-1 gain-4 gain-16; do
+    "$run_dir/pilot" --compare-gains "$base" "$lib/words.txt" "$out/cues.tsv" "$out" "$control"
+  done
+done
+for entry in power-1-gain-quarter:20 power-1-gain-1:80 power-1-gain-4:320 \
+    power-2-gain-1:80 power-3-gain-1:80 power-5-gain-1:80 \
+    power-2-gain-4:320 power-3-gain-4:320 power-5-gain-4:320; do
+  arm=${entry%:*}
+  primary=${entry#*:}
+  for steps in "$primary" $((2 * primary)); do
+    run="$out/$arm/steps-$steps"
+    "$run_dir/pilot" --competing-patterns "$arm" "$steps" "$lib/words.txt" "$out/cues.tsv" "$run"
+    lean --run "$scorer" "$lib/schedule.tsv" "$run/direct.tsv"
+    lean --run "$reference" --tally "$lib/words.txt" "$lib/schedule.tsv" "$run/direct.tsv"
+    lean --run "$reference" --tally-clean "$lib/words.txt" "$run/direct-clean.tsv"
+    lean --run "$reference" --diagnostics "$lib/words.txt" "$lib/schedule.tsv" "$run/direct-diagnostics.tsv"
+    lean --run "$reference" --diagnostics "$lib/words.txt" "$out/clean.tsv" "$run/direct-clean-diagnostics.tsv"
+  done
+  lean --run "$reference" --differences "$out/$arm/steps-$primary/direct.tsv" \
+    "$out/$arm/steps-$((2 * primary))/direct.tsv"
+  case "$arm" in power-1-*) continue ;; esac
+  "$run_dir/pilot" --competing-patterns-matrix "$arm" "$primary" "$lib/words.txt" "$out/cues.tsv" \
+    "$out/$arm/matrix-steps-$primary"
+  lean --run "$reference" --differences "$out/$arm/steps-$primary/direct.tsv" \
+    "$out/$arm/matrix-steps-$primary/direct.tsv"
+done
+lean --run "$reference" --paired "$lib/schedule.tsv" "$out/gain-1/steps-80/direct.tsv" \
+  "$out/power-5-gain-1/steps-80/direct.tsv"
+lean --run "$reference" --roster "$lib/words.txt" "$lib/schedule.tsv"
+lean --run "$reference" --enumerate "$lib/words.txt"
+```
+
+The power-one replays and the controls must give the same files. For the original library:
+
+```sh
+for pair in gain-quarter:power-1-gain-quarter:20 gain-quarter:power-1-gain-quarter:40 \
+    gain-1:power-1-gain-1:80 gain-1:power-1-gain-1:160 gain-4:power-1-gain-4:320 gain-4:power-1-gain-4:640; do
+  control=${pair%%:*}
+  rest=${pair#*:}
+  replay=${rest%:*}
+  steps=${rest#*:}
+  for file in direct.tsv direct-clean.tsv weakest-score.txt; do
+    cmp "$out/$control/steps-$steps/$file" "$out/$replay/steps-$steps/$file"
+    cmp "$out/$control/steps-$steps/$file" "docs/experiments/longer-effective-time/original/$control/steps-$steps/$file"
+  done
+done
+```
+
+The `--roster` and `--enumerate` commands print the static references. The exhaustive rows take a few minutes per library when interpreted.
+
+The confirmation run used the selected arm and its paired control only. Repeating it reproduces the archive. It is not a new run of the experiment.
+
+```sh
+lib=docs/experiments/fourth-library
+out="$run_dir/fourth"
+mkdir -p "$out"
+lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$out/cues.tsv"
+awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$out/clean.tsv"
+for steps in 80 160; do
+  "$run_dir/pilot" --competing-patterns power-5-gain-1 "$steps" "$lib/words.txt" "$out/cues.tsv" \
+    "$out/power-5-gain-1/steps-$steps"
+done
+for base in 20 40; do
+  "$run_dir/pilot" --compare-gains "$base" "$lib/words.txt" "$out/cues.tsv" "$out" gain-1
+done
+for arm in power-5-gain-1 gain-1; do
+  lean --run "$scorer" "$lib/schedule.tsv" "$out/$arm/steps-80/direct.tsv"
+  lean --run "$reference" --tally "$lib/words.txt" "$lib/schedule.tsv" "$out/$arm/steps-80/direct.tsv"
+  lean --run "$reference" --tally-clean "$lib/words.txt" "$out/$arm/steps-80/direct-clean.tsv"
+  lean --run "$reference" --differences "$out/$arm/steps-80/direct.tsv" "$out/$arm/steps-160/direct.tsv"
+  for file in direct.tsv direct-clean.tsv weakest-score.txt; do
+    cmp "$out/$arm/steps-80/$file" "docs/experiments/pattern-competition/fourth/$arm/steps-80/$file"
+  done
+done
+lean --run "$reference" --paired "$lib/schedule.tsv" "$out/gain-1/steps-80/direct.tsv" \
+  "$out/power-5-gain-1/steps-80/direct.tsv"
+lean --run "$reference" --diagnostics "$lib/words.txt" "$lib/schedule.tsv" \
+  "$out/power-5-gain-1/steps-80/direct-diagnostics.tsv"
+lean --run "$reference" --roster "$lib/words.txt" "$lib/schedule.tsv"
+```
