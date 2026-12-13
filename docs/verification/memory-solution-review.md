@@ -14,7 +14,7 @@
 The review is written up. Nothing is half-done. A later session that reopens it should start from the findings table, since the rules require the reviewer to look again after the workstream answers each finding.
 
 - Everything named below as run was run from a private temporary directory and compared from there. The outputs kept on record are under `memory-solution-review/`.
-- Still running when this page was committed, and listed under "Not checked": the project simulator on the second and third sets.
+- No run was still going when this page was last committed.
 
 ## Verdict
 
@@ -35,7 +35,7 @@ The rules ask for three things. [Review rules](https://github.com/VORSAR/pwfa/bl
 | C-09 | Confirmed | `well`, `well_energy`, `full_power_is_word`. Conditional on an inequality that no theorem establishes for any word set. |
 | C-10 | Confirmed | `trapped`. Conditional, and it concludes only that the match stays above a level (RV-03). |
 | C-11 | Confirmed | All 160 archived run files regenerate byte for byte, the scorer recount equals the table of L8, and the two step sizes agree. The figures do not carry to other word sets (RV-05). |
-| C-12 | Confirmed | 28 files in 14 cases are identical, and the project simulator rebuilt from source reproduces its own archive on the 12 files rerun. |
+| C-12 | Confirmed | 28 files in 14 cases are identical. The project simulator, rebuilt from source and run at gains ¼, 1 and 4 on the three sets, reproduces its own archive on 24 files and equals the workstream's sharpness 0 files on all 36. |
 | C-13 | Confirmed | For the 48 cues it names. Beyond them the three methods differ (RV-06). |
 | C-14 | Confirmed | As a floating-point calculation. The printed table reran identically and a separate recomputation gives the same well edges. |
 | C-15 | Confirmed in a narrower form | The counts 2, 4 and 0 reproduce. They show that the shoulder sites matter, not the sites that carry no bit (RV-04). The sentence on structural coupling is confirmed. |
@@ -280,6 +280,7 @@ L9 records that pages 3 to 5 of Taylor, arXiv:1109.4451, were read, that a neces
 | Other ways a statement can be hollow | `python3 .claude/skills/lean-verify/scripts/spec_smells.py` on the three files, and reading | No instance, notation, macro, option, `implemented_by`, `extern`, `unsafe` or `partial` in the three files. The only leads are floating point and indexed access in the executable, which holds no theorem. |
 | CI run cited by the note | `gh run view 49133202794 --json headSha,conclusion` | `babdcb1a30dd48d8f9bcd3dbe9f0c241f1774f37`, success. This is the commit the note names. |
 | CI on the pinned revision | `gh run list --branch research/memory-solution` | Run `49133731255` on `43c7586`, success. Run `49133655927` on `a40d564`, success. |
+| CI on the review branch | `gh workflow run lean.yml --ref review/memory-solution`, then `gh run view 49142063000 --json headSha,conclusion` | `f1086a9`, success. That commit holds the pinned Lean sources unchanged; later commits of the review change this page only. The workflow does not build the reviewer's Lean check, which lies outside the paths it covers and was compiled locally. |
 
 Kernel replay in a sandbox and the comparison against a trusted statement file need Linux and were not run. T-01 finds nothing against any claim.
 
@@ -312,7 +313,7 @@ No link between the symbol results and the grid is proved, and the ledger says s
 | Every archived file counted with the project scorer | Native build of `recall-scoring.lean`, checked against the interpreter on one file | Every figure of the table in L8 is matched, with the flipped and omitted bit counts. [Recount](memory-solution-review/logs/archive-recount.tsv) |
 | Two step sizes | `cmp` of each pair | 80 pairs identical. |
 | Sharpness 0 against the present-design archive | `cmp` | 28 files in 14 cases identical. |
-| Present-design control against its own archive | Project simulator rebuilt from source, original set at gains ¼, 1 and 4, both step sizes | 12 files identical to `docs/experiments/longer-effective-time` and to the workstream's sharpness 0 files. |
+| Present-design control against its own archive | Project simulator rebuilt from source, three sets at gains ¼, 1 and 4, both step sizes | The 24 files of the original and second sets are identical to `docs/experiments/longer-effective-time`. All 36 files, the third set included, are identical to the workstream's sharpness 0 files. The third set has no project archive at these gains. |
 | Hopfield and lookup rows | `pair-memory-reference.lean --roster`, `memory-rule-reference.lean --roster` and `--enumerate` | 9, 12 and 10; 16, 16 and 16; lookup over all corruptions 96.06%, 99.18% and 97.94%. [Log](memory-solution-review/logs/project-references-on-all-corruptions.txt) |
 | The well table | `--well` at 5, 10, 20 and 40 on the three sets, and a separate recomputation | Every entry of the table in L8 is matched. [Printed table](memory-solution-review/logs/well-table.txt) |
 | The conversion 0.108 | Recomputed from the encoder | 0.10799. |
@@ -537,7 +538,7 @@ This file holds no theorem. It is a floating-point executable. Read from its cod
 - The three Lean files build with warnings as errors, hold no gap, and their theorems rest on the three standard foundations only. The files' own closing audit works.
 - The internal review entries BR, MW and MR were committed before the files they govern: `60e92a4` before `fa76cd7`, `268b94d` before `c27fe8c`, `350f6b1` before `816b448`.
 - Every archived prediction regenerates byte for byte. Every count in the tables of L4 and L8 is matched.
-- Sharpness 0 is the present design on every file compared, and the project simulator, rebuilt from source, gives the same files, including the third set at gain 1 and at gain 4 with 320 steps, for which no project archive exists.
+- Sharpness 0 is the present design on every file compared, and the project simulator, rebuilt from source, gives the same files, including the third set at gains ¼, 1 and 4, for which no project archive exists.
 - The ledger names the system of every row. The note states that the theorems and the runs concern different systems, that trapping does not reach the benchmark damage, that the settings were tuned on these sets, and that the run adds nothing over a static update on the 48 cues.
 - The note places its own candidate as lookup in disguise, recorded in L5 before the Lean work on it. This review agrees.
 - No use of the fourth or fifth word set. Retrieval sees visible cues only.
@@ -548,7 +549,7 @@ This file holds no theorem. It is a floating-point executable. Read from its cod
 
 - Kernel replay in a sandbox, the independent kernels and the statement comparison of the Lean review ladder. They need Linux.
 - The documentation workflow on the workstream's branch. It has no manual trigger. `python3 scripts/check-docs.py` passes on the review branch.
-- The project simulator on the second set, and on the third set at gain ¼ and at gain 4 with 640 steps. Those runs had not finished when this page was committed. The archive comparison of C-12 for those cases rests on `cmp` of committed files only.
+- The project simulator at gain 2 on the third set, which is the one present-design archive that exists for that set. That case of C-12 rests on `cmp` of the two committed files only.
 - The note's statement that the interpreter and the native build give identical bytes on two arms. This review ran the arms from a native build only, and used the interpreter for the scorer check, the Hopfield and lookup rows and one `--well` call.
 - The grid run on all 43,680 corruptions. It was run on 1,800 sampled cues, 450 picked cues and 160 cues of fresh sets.
 - The site-set runs at half the step, except the 48-site arm at gain 1.
