@@ -6,10 +6,10 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol is frozen at `bc42f13` and the implementation is at `db39090`. The six new arms, the three controls and the present-design setting have been run on the three development libraries at both step sizes. Every prediction file is archived and scored, and the results are recorded below.
-- **Next step.** Apply the frozen selection rule to the development results, record the selection on this page, commit and push.
-- **Then.** Only after the selection is pushed, run the fourth library once with the selected arm and the present memory at the same gain. Then write the headline, the limits and the reproduce commands, and dispatch CI.
-- **Not yet opened.** The fourth library has not been opened, read, listed or run.
+- **State on 2026-12-13.** The protocol is frozen at `bc42f13` and the implementation is at `db39090`. The development runs are recorded at `ccc27fd`. The selection below is made by the frozen rule: `field-gain-4`, with `present-gain-4` as its paired control.
+- **Next step.** Run the fourth library once, from a private build of the simulator at `db39090`: `field-gain-4` and `present-gain-4`, each at 320 and 640 steps per time unit, on the 16 cues and four clean probes. Archive, score and tally. Then repeat `field-gain-4` on it with the separate calculation, and compute the static decorrelating reference on its 16 cues.
+- **Then.** Write the headline pair, the limits and the reproduce commands, and dispatch CI.
+- **Not yet opened.** At the time of the selection the fourth library has not been opened, read, listed or run. No arm other than the selected one and its control may be run on it.
 - **Build path.** Build and run only in a directory that this branch alone uses, as the reproduce commands do with `mktemp -d`. The reason is recorded at the end of the post-implementation check.
 
 ## Background
@@ -306,3 +306,9 @@ On every library `field` returns each kept pattern with a smaller factor than fo
 **Clean probes that are no longer exact.** Under `words-gain-4` on the original library `word-1` and `word-4` both decode as `0111010001110001` and `word-2` as `1000101110001110`, with two bits changed in each. On the third library `word-1` decodes as `1010100101010101` and the three others as `0101011010101010`, with 3, 3, 2 and 4 bits changed. No other new arm loses a clean probe. The control loses two clean words at gain 4 on every library and one at gain 1 on the third.
 
 **Where the misses went.** In the `field` and `field-light` arms at gain 4 the two missed cues decode exactly as another stored word and as a mirror image, as listed above. In the slower arms, `words-gain-1`, `field-light-gain-1` and `field-gain-1` on the original library, every missed cue but one is one to three bits from its own target and is no stored word or mirror image. The exception is cue `010` of the third library under `field-light-gain-1`, which is already the mirror image of word 3. Under `words-gain-4` the two missed cues of the second library decode exactly as another stored word, six bits from the target. Its misses on the original and third libraries are two to four bits from the target and are no stored word. The weakest anchored score of any new arm was 0.001227, about 1,200 times the dead band, and no decoded symbol was unresolved. [Tally script](../../scripts/decorrelating-memory-checks.py)
+
+## Selection
+
+Summed over the three development libraries at the primary step, the six new arms recovered 3, 29, 45, 46, 21 and 46 words out of 48, in the order `words-gain-1`, `words-gain-4`, `field-gain-1`, `field-gain-4`, `field-light-gain-1` and `field-light-gain-4`. `field-gain-4` and `field-light-gain-4` tie at 46. Both run at gain 4, so the rule for the lower gain does not separate them. The frozen order of departure places `field` before `field-light`. **The selected arm is `field-gain-4`.** Its paired control on the fourth library is `present-gain-4`, which recovered 24 of the same 48 words.
+
+Every symbol of the selected arm agreed between the two step sizes on all three libraries, and the separate calculation reproduced every one. `field-gain-1` recovered one word fewer, 45, with a quarter of the integration steps. It is not run on the fourth library, because the shared protocol allows the selected arm and its control only. The selection was made before the fourth library was opened, read, listed or run.
