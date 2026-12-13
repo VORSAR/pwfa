@@ -117,7 +117,7 @@ cc -O2 -o tex scripts/scouting/memory-solution-textures.c -lm
 
 The scout reads the schedule only to build each visible cue and to count hits afterwards. The retrieval function receives the visible cue alone.
 
-**S-1, replay of the present design.** With sharpness 0 the scout is the present design. Exact words on the original, second and third sets: gain ¼ gives 0, 0, 0; gain 1 gives 7, 5, 5; gain 4 gives 8, 8, 8, with 2 of 4 clean words held on each set. These agree with the figures on main.
+**S-1, replay of the present design.** With sharpness 0 the scout is the present design. Exact words on the original, second and third sets: gain ¼ gives 0, 0, 0; gain 1 gives 7, 5, 5, with one clean word lost on the third set; gain 4 gives 8, 8, 8, with 2 of 4 clean words held on each set. These agree with the figures on main.
 
 **S-2, match-weighted episodes (the lead of L2, second paragraph).** Keep the four episode statistics apart and weight episode $\mu$ at each instant by $p_\mu\propto\exp(\beta J_\mu)$, where $J_\mu=z^\dagger m^\mu z/N^2$ is how well the current field matches that episode. $\beta=0$ is the present design. Sum over the three sets, exact words out of 48 and clean words out of 12, at the primary step and at half the step:
 
@@ -135,7 +135,7 @@ The scout reads the schedule only to build each visible cue and to count hits af
 | 1000 | 10 | 46 | 46 | 47 | 48 (47 at half step) |
 | 3000 | 10 | 46 | 46 | 46 | 46 |
 
-All 12 clean words were held in every cell. The two step sizes agreed in every cell except the one marked. Earlier coarse runs at $\beta=30$ gave 12, 8, 10 at gain 1 and 13, 9, 10 at gain 4 on the three sets.
+All 12 clean words were held in every cell. The two step sizes agreed in every cell except the one marked. Earlier coarse runs at $\beta=30$ gave 12, 8, 10 at gain 1 with all clean words held, and 13, 9, 10 at gain 4 with one clean word lost on each of the second and third sets.
 
 **S-3, the same with the 112 sites that carry no bit centre removed (MODE 1).** At gain 4: $\beta=30$ gives 5, 7, 5; $\beta=100$ gives 8, 11, 7; $\beta=300$ gives 11, 12, 10; $\beta=1000$ gives 11, 12, 10. At gain 1 the counts are between 0 and 7. All clean words were held. So the shoulders and background change the answer a great deal. The likely reason is observation 3 of L1: without them a wrong bit starts exactly on an equilibrium. This reading is a conjecture.
 
