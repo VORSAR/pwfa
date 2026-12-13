@@ -26,3 +26,6 @@ lake env lean --run scripts/experiments/memory-rule-reference.lean --roster docs
 # Check the controls of the mirrored-network literature reference before any
 # of its roster runs is trusted.
 lake env lean --run scripts/experiments/mirrored-network-reference.lean --check
+# Check the room-for-an-advantage calculation against the recorded references
+# and its ceiling against a full count of distinct cues.
+lake env lean --run scripts/experiments/recall-headroom.lean --check

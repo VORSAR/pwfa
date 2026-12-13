@@ -50,6 +50,7 @@
 | [ADR-131](ADR-131.md) | Lean evaluation before every owner decision | Owner directive | Accepted. Evaluate each decision in Lean first. Use common sense where nothing can be checked. |
 | [ADR-132](ADR-132.md) | Reviewer identity in internal review notes | 1 | New notes say the assistant acting as internal reviewer, with date and revision. Amends ADR-109. |
 | [ADR-133](ADR-133.md) | Matched comparator for the recall criterion | 1 | Classical Hopfield network on the same pair memory, with nearest-word lookup reported beside it. Budget and schedule open. |
+| [ADR-134](ADR-134.md) | Damage level that carries the recall criterion | 1 | Three flips and three omissions carry the five-point target. The recovered two and two stay as a second reported result. Amends ADR-099. |
 
 ## What these statuses mean
 
