@@ -26,3 +26,7 @@ lake env lean --run scripts/experiments/memory-rule-reference.lean --roster docs
 # Check the controls of the mirrored-network literature reference before any
 # of its roster runs is trusted.
 lake env lean --run scripts/experiments/mirrored-network-reference.lean --check
+# Check the controls of the match-weighted retrieval executable: the weights sum
+# to one, sharpness zero is the present learned field, and the static counterpart
+# and the well calculation behave on fixtures. Roster runs stay out of CI.
+lake env lean --run scripts/experiments/match-weighted-recall.lean --check
