@@ -6,9 +6,9 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol is frozen at `bc42f13`. The Lean statements, the new simulator mode and the separate checks are committed at `db39090`, and the post-implementation check below is recorded. The controls and the present-design setting have been run on the three development libraries and archived. No new arm has been run on any library.
-- **Next step.** Run the six new arms on the three development libraries at both step sizes. Repeat each at the primary step with the separate calculation. Score, tally and archive.
-- **Then.** Select by the frozen rule and push the selection. Only after that, run the fourth library once with the selected arm and its paired control.
+- **State on 2026-12-13.** The protocol is frozen at `bc42f13` and the implementation is at `db39090`. The six new arms, the three controls and the present-design setting have been run on the three development libraries at both step sizes. Every prediction file is archived and scored, and the results are recorded below.
+- **Next step.** Apply the frozen selection rule to the development results, record the selection on this page, commit and push.
+- **Then.** Only after the selection is pushed, run the fourth library once with the selected arm and the present memory at the same gain. Then write the headline, the limits and the reproduce commands, and dispatch CI.
 - **Not yet opened.** The fourth library has not been opened, read, listed or run.
 - **Build path.** Build and run only in a directory that this branch alone uses, as the reproduce commands do with `mktemp -d`. The reason is recorded at the end of the post-implementation check.
 
@@ -173,3 +173,136 @@ Made on 2026-12-13, before any new arm was run on any library. [Lean statements]
 - **Research checks.** The full collection of research checks passed locally and in CI run 49132481688 on `db39090`, with the new statements file and the changed simulator.
 
 **Build path.** The first native build of this branch was placed at `run/pilot` in the scratch directory of the session, with its outputs beside it under `run/` and the deliberate faults under `mutants/`. That scratch directory is shared by the workers that run in parallel, and another worker built its own simulator to the same path. This was noticed when the file at that path printed a usage text that was not this branch's. That text named a mode of another branch. Nothing else of another branch was read, and no other worker's directory was opened. Everything that had passed through the shared paths was treated as suspect. The simulator was rebuilt in a directory made with `mktemp -d` that this branch alone uses, from the source committed at `db39090`. Its checksum is recorded there and is checked before every run. From that build the controls of the executable, the 36 control and `patterns-present` runs, the three strength reports, the nine deliberate faults, the five replays of earlier modes and the comparisons with the separate calculation were all run again. Every statement above rests on the second run, and the archive holds its files only. Nothing changed: the 108 prediction and score files of the first run were identical byte for byte to those of the second. Three strength reports had been written empty by the foreign binary. They were found before any commit and were replaced. No new arm had been run on any library of the experiment, through either path.
+
+## Results on the development libraries at t=40
+
+The runs used the simulator at `db39090`, built in a private directory, with the protocol frozen at `bc42f13`. Every figure is a development result. The table uses the primary step. [Predictions](decorrelating-memory)
+
+| Library | Arm | Exact words | Coverage | Initially correct bits retained | Flips corrected | Omitted bits recovered | Exact clean probes | All four clean words held | Weakest anchored score | Integration steps per cue |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| Original | `present-gain-quarter` | 0/16 | 16/16 | 192/192 | 0/32 | 30/32 | 4/4 | yes | 0.112412 | 800 |
+| Original | `present-gain-1` | 7/16 | 16/16 | 192/192 | 22/32 | 30/32 | 4/4 | yes | 0.011083 | 3,200 |
+| Original | `present-gain-4` | 8/16 | 16/16 | 162/192 | 25/32 | 29/32 | 2/4 | no | 0.581491 | 12,800 |
+| Original | `words-gain-1` | 2/16 | 16/16 | 192/192 | 12/32 | 32/32 | 4/4 | yes | 0.014564 | 3,200 |
+| Original | `words-gain-4` | 11/16 | 16/16 | 183/192 | 32/32 | 31/32 | 1/4 | no | 0.001227 | 12,800 |
+| Original | `field-gain-1` | 15/16 | 16/16 | 192/192 | 31/32 | 32/32 | 4/4 | yes | 0.004759 | 3,200 |
+| Original | `field-gain-4` | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | yes | 0.999653 | 12,800 |
+| Original | `field-light-gain-1` | 11/16 | 16/16 | 192/192 | 24/32 | 32/32 | 4/4 | yes | 0.009085 | 3,200 |
+| Original | `field-light-gain-4` | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | yes | 0.971098 | 12,800 |
+| Second | `present-gain-quarter` | 0/16 | 16/16 | 192/192 | 0/32 | 29/32 | 4/4 | yes | 0.056425 | 800 |
+| Second | `present-gain-1` | 5/16 | 16/16 | 192/192 | 17/32 | 27/32 | 4/4 | yes | 0.003263 | 3,200 |
+| Second | `present-gain-4` | 8/16 | 16/16 | 157/192 | 27/32 | 24/32 | 2/4 | no | 0.520227 | 12,800 |
+| Second | `words-gain-1` | 0/16 | 16/16 | 192/192 | 2/32 | 30/32 | 4/4 | yes | 0.014021 | 3,200 |
+| Second | `words-gain-4` | 14/16 | 16/16 | 186/192 | 29/32 | 29/32 | 4/4 | yes | 0.015790 | 12,800 |
+| Second | `field-gain-1` | 15/16 | 16/16 | 189/192 | 30/32 | 31/32 | 4/4 | yes | 0.558491 | 3,200 |
+| Second | `field-gain-4` | 15/16 | 16/16 | 189/192 | 30/32 | 31/32 | 4/4 | yes | 0.999652 | 12,800 |
+| Second | `field-light-gain-1` | 6/16 | 16/16 | 192/192 | 16/32 | 32/32 | 4/4 | yes | 0.008363 | 3,200 |
+| Second | `field-light-gain-4` | 15/16 | 16/16 | 189/192 | 30/32 | 31/32 | 4/4 | yes | 0.942427 | 12,800 |
+| Third | `present-gain-quarter` | 0/16 | 16/16 | 192/192 | 0/32 | 30/32 | 4/4 | yes | 0.014572 | 800 |
+| Third | `present-gain-1` | 5/16 | 16/16 | 185/192 | 18/32 | 29/32 | 3/4 | no | 0.046784 | 3,200 |
+| Third | `present-gain-4` | 8/16 | 16/16 | 156/192 | 22/32 | 26/32 | 2/4 | no | 0.604060 | 12,800 |
+| Third | `words-gain-1` | 1/16 | 16/16 | 192/192 | 13/32 | 31/32 | 4/4 | yes | 0.006719 | 3,200 |
+| Third | `words-gain-4` | 4/16 | 16/16 | 169/192 | 23/32 | 29/32 | 0/4 | no | 0.006653 | 12,800 |
+| Third | `field-gain-1` | 15/16 | 16/16 | 190/192 | 30/32 | 31/32 | 4/4 | yes | 0.743128 | 3,200 |
+| Third | `field-gain-4` | 15/16 | 16/16 | 190/192 | 30/32 | 31/32 | 4/4 | yes | 0.998851 | 12,800 |
+| Third | `field-light-gain-1` | 4/16 | 16/16 | 190/192 | 15/32 | 31/32 | 4/4 | yes | 0.044205 | 3,200 |
+| Third | `field-light-gain-4` | 15/16 | 16/16 | 190/192 | 30/32 | 31/32 | 4/4 | yes | 0.933797 | 12,800 |
+
+Every answer was complete, for the cues and for the clean probes. Every symbol of every arm and control repeated at the refined step, which doubles the steps per cue. The `patterns-present` setting gave the control's files byte for byte at all three gains, so its rows are the control rows. On the same cues the Hopfield reference recovers 9/16, 12/16 and 10/16 words on the original, second and third library. The static decorrelating rule recovers 14/16, 12/16 and 15/16, and nearest-word lookup 16/16 on each. [Static executable](../../scripts/experiments/memory-rule-reference.lean) · [Comparator](../decisions/ADR-133.md)
+
+### Exact words summed over the three libraries
+
+| Arm | Original | Second | Third | Sum out of 48 |
+|---|---:|---:|---:|---:|
+| `present-gain-quarter`, control | 0 | 0 | 0 | 0 |
+| `present-gain-1`, control | 7 | 5 | 5 | 17 |
+| `present-gain-4`, control | 8 | 8 | 8 | 24 |
+| `words-gain-1` | 2 | 0 | 1 | 3 |
+| `words-gain-4` | 11 | 14 | 4 | 29 |
+| `field-gain-1` | 15 | 15 | 15 | 45 |
+| `field-gain-4` | 16 | 15 | 15 | 46 |
+| `field-light-gain-1` | 11 | 6 | 4 | 21 |
+| `field-light-gain-4` | 16 | 15 | 15 | 46 |
+| Hopfield network, static reference | 9 | 12 | 10 | 31 |
+| Static decorrelating rule, reference | 14 | 12 | 15 | 41 |
+| Nearest stored word, static reference | 16 | 16 | 16 | 48 |
+
+### Each new arm against the present memory at the same gain
+
+Paired by cue ID with the Lean scorer. The control of an arm at gain 1 is `present-gain-1`, and at gain 4 `present-gain-4`.
+
+| Library | Arm | Exact in both | Exact in the arm only | Exact in the control only | Exact in neither |
+|---|---|---:|---:|---:|---:|
+| Original | `words-gain-1` | 2 | 0 | 5 | 9 |
+| Original | `words-gain-4` | 6 | 5 | 2 | 3 |
+| Original | `field-gain-1` | 7 | 8 | 0 | 1 |
+| Original | `field-gain-4` | 8 | 8 | 0 | 0 |
+| Original | `field-light-gain-1` | 6 | 5 | 1 | 4 |
+| Original | `field-light-gain-4` | 8 | 8 | 0 | 0 |
+| Second | `words-gain-1` | 0 | 0 | 5 | 11 |
+| Second | `words-gain-4` | 7 | 7 | 1 | 1 |
+| Second | `field-gain-1` | 4 | 11 | 1 | 0 |
+| Second | `field-gain-4` | 7 | 8 | 1 | 0 |
+| Second | `field-light-gain-1` | 2 | 4 | 3 | 7 |
+| Second | `field-light-gain-4` | 7 | 8 | 1 | 0 |
+| Third | `words-gain-1` | 0 | 1 | 5 | 10 |
+| Third | `words-gain-4` | 3 | 1 | 5 | 7 |
+| Third | `field-gain-1` | 4 | 11 | 1 | 0 |
+| Third | `field-gain-4` | 7 | 8 | 1 | 0 |
+| Third | `field-light-gain-1` | 2 | 2 | 3 | 9 |
+| Third | `field-light-gain-4` | 7 | 8 | 1 | 0 |
+
+### What the arms show
+
+- **The whole-field memory recovers 15 or 16 of 16 words on every library.** `field-gain-1` recovers 15, 15 and 15, and `field-gain-4` 16, 15 and 15, against 7, 5 and 5 and 8, 8 and 8 for the present memory at the same gains. All four clean words are held in every `field` and `field-light` run. At gain 4 every cue of the two words outside the complementary pair is exact, 24 of 24 over the three libraries.
+- **Strength does not explain it.** `field-light-gain-4` is nowhere stronger than the present memory and recovers 16, 15 and 15, against 8, 8 and 8 for `present-gain-4`. `field-gain-1` returns every kept pattern with a smaller factor than `present-gain-4` does and recovers 45 of 48 words against 24.
+- **The four whole-field arms are one family read at four times.** Counted in time units of `field` at unit gain, `field-light-gain-1`, `field-gain-1`, `field-light-gain-4` and `field-gain-4` read at about 17.5, 40, 70.1 and 160. They recover 21, 45, 46 and 46 words. At 17.5, 41 of 96 flips still read as presented. Between 70.1 and 160 no decoded symbol of any cue changes, and between 40 and 160 one symbol does.
+- **The direct lift of the static rule does worse.** `words-gain-1` recovers 3 of 48 words, fewer than its control. `words-gain-4` recovers 11, 14 and 4. It loses three clean words on the original library and all four on the third, and it overwrites 9, 6 and 23 initially correct bits. Lean shows that this memory turns every shoulder of a stored word, because its common part and its word part carry different strengths. [Lean statements](../../scripts/experiments/decorrelating-memory.lean)
+- **Three cues are missed by the selected family.** On the original library cue `016` is one bit from its target at `field-gain-1` and exact at gain 4. On the second library cue `001` decodes exactly as word 3 in place of word 1. On the third library cue `010` decodes exactly as the mirror image of word 3 in place of word 1. These two answers do not change between gain 1 and gain 4, and the present memory at gain 4 answers both cues correctly.
+
+### Diagnostics fixed in advance
+
+**Strength.** The trace is the matched quantity. The return factor of a pattern $v$ is $v^{\mathsf T}Mv/(v\cdot v)$. The last column is the largest turning rate of any site at unit gain when a clean stored word is presented. [Original](decorrelating-memory/original/strength.txt) · [Second](decorrelating-memory/second/strength.txt) · [Third](decorrelating-memory/third/strength.txt)
+
+| Library | Memory | Trace | Frobenius norm | Return factor, common pattern | Word pattern of the pair | Third word | Fourth word | Largest turning rate of a clean word |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | `present` | 128.000 | 90.610 | 85.992 | 24.318 | 12.718 | 16.661 | 2.734588e-1 |
+| Original | `words` | 128.000 | 89.377 | 86.015 | 14.021 | 14.251 | 14.251 | 2.375769e-1 |
+| Original | `field` | 128.000 | 64.000 | 32.000 | 32.000 | 32.000 | 32.000 | 2.498002e-16 |
+| Original | `field-light` | 56.085 | 28.043 | 14.021 | 14.021 | 14.021 | 14.021 | 1.457168e-16 |
+| Second | `present` | 128.000 | 90.048 | 85.964 | 22.404 | 11.888 | 11.888 | 2.526416e-1 |
+| Second | `words` | 128.000 | 89.330 | 85.966 | 14.079 | 14.079 | 14.079 | 2.265006e-1 |
+| Second | `field` | 128.000 | 64.000 | 32.000 | 32.000 | 32.000 | 32.000 | 1.804112e-16 |
+| Second | `field-light` | 56.085 | 28.043 | 14.021 | 14.021 | 14.021 | 14.021 | 9.020562e-17 |
+| Third | `present` | 128.000 | 90.242 | 86.006 | 22.733 | 14.361 | 11.732 | 2.713024e-1 |
+| Third | `words` | 128.000 | 89.427 | 86.067 | 14.079 | 14.251 | 14.251 | 2.422629e-1 |
+| Third | `field` | 128.000 | 64.000 | 32.000 | 32.000 | 32.000 | 32.000 | 2.498002e-16 |
+| Third | `field-light` | 56.085 | 28.043 | 14.021 | 14.021 | 14.021 | 14.021 | 1.387779e-16 |
+On every library `field` returns each kept pattern with a smaller factor than four times the present memory does. The ranks are 3 and 4 on every library.
+
+**Separate calculation.** The separately written calculation never forms the matrix. It reproduced all 5,760 symbols of the six new arms on the three libraries at the primary step, cues and clean probes together. It also gave the mean anchored score of each kind of position, signed toward the target. A presented bit starts at ±1 and an omitted bit at 0. The means are not reproduced in Lean. [Script](../../scripts/decorrelating-memory-checks.py)
+
+| Library | Arm | Correctly presented | Flipped | Omitted |
+|---|---|---:|---:|---:|
+| Original | `words-gain-1` | +0.7069 | -0.1900 | +0.6402 |
+| Original | `words-gain-4` | +0.4411 | +0.3734 | +0.3312 |
+| Original | `field-gain-1` | +0.9864 | +0.9311 | +0.9854 |
+| Original | `field-gain-4` | +1.0000 | +0.9999 | +1.0000 |
+| Original | `field-light-gain-1` | +0.9669 | +0.1833 | +0.9345 |
+| Original | `field-light-gain-4` | +0.9973 | +0.9941 | +0.9972 |
+| Second | `words-gain-1` | +0.8280 | -0.6724 | +0.6379 |
+| Second | `words-gain-4` | +0.5968 | +0.4568 | +0.4919 |
+| Second | `field-gain-1` | +0.9625 | +0.8412 | +0.9267 |
+| Second | `field-gain-4` | +0.9687 | +0.8750 | +0.9375 |
+| Second | `field-light-gain-1` | +0.9698 | -0.0909 | +0.8715 |
+| Second | `field-light-gain-4` | +0.9674 | +0.8741 | +0.9367 |
+| Third | `words-gain-1` | +0.6729 | -0.1518 | +0.6577 |
+| Third | `words-gain-4` | +0.4679 | +0.2767 | +0.5584 |
+| Third | `field-gain-1` | +0.9624 | +0.8340 | +0.9283 |
+| Third | `field-gain-4` | +0.9791 | +0.8749 | +0.9375 |
+| Third | `field-light-gain-1` | +0.9512 | -0.0853 | +0.8999 |
+| Third | `field-light-gain-4` | +0.9755 | +0.8684 | +0.9363 |
+
+**Clean probes that are no longer exact.** Under `words-gain-4` on the original library `word-1` and `word-4` both decode as `0111010001110001` and `word-2` as `1000101110001110`, with two bits changed in each. On the third library `word-1` decodes as `1010100101010101` and the three others as `0101011010101010`, with 3, 3, 2 and 4 bits changed. No other new arm loses a clean probe. The control loses two clean words at gain 4 on every library and one at gain 1 on the third.
+
+**Where the misses went.** In the `field` and `field-light` arms at gain 4 the two missed cues decode exactly as another stored word and as a mirror image, as listed above. In the slower arms, `words-gain-1`, `field-light-gain-1` and `field-gain-1` on the original library, every missed cue but one is one to three bits from its own target and is no stored word or mirror image. The exception is cue `010` of the third library under `field-light-gain-1`, which is already the mirror image of word 3. Under `words-gain-4` the two missed cues of the second library decode exactly as another stored word, six bits from the target. Its misses on the original and third libraries are two to four bits from the target and are no stored word. The weakest anchored score of any new arm was 0.001227, about 1,200 times the dead band, and no decoded symbol was unresolved. [Tally script](../../scripts/decorrelating-memory-checks.py)
