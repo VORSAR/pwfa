@@ -6,9 +6,9 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol is frozen at `ba98292`. The Lean statements, the new simulator mode and the static reference are implemented, and the post-implementation check below is recorded. The shared controls at gains ¼, 1 and 4 and the nine power-one replays are archived for the three development libraries. The `gain-16` control was still running when this was written. No new arm has been run.
-- **Next step.** Run the six arms at both step sizes and the replay with the explicit matrix at the primary step, on the three development libraries. Finish and archive `gain-16`. Score every folder with the scorer and the tally, compare the step sizes with `--differences`, and fill in the results.
-- **After that, in order.** Commit the selection. Only then run the fourth library once. Write up, dispatch the Lean workflow and record the run.
+- **State on 2026-12-13.** The protocol is frozen at `ba98292` and the implementation is at `b203a8b`. The six arms have run at both step sizes on the three development libraries, and their results are in "Results on the development libraries". Still running: the `gain-16` control at its refined step, and 12 of the 18 replays with the explicit matrix. No selection has been made.
+- **Next step.** When those runs finish, archive them, compare them with `--differences`, complete the "Numerics" paragraph, and commit. Then apply the frozen selection rule to the table of sums and commit the selection on its own.
+- **After that, in order.** Only after the selection is pushed, run the fourth library once: the selected arm and the present memory at the same gain, both at both step sizes. Write up, dispatch the Lean workflow and record the run.
 - **Not to be touched.** `docs/experiments/fourth-library/` before the selection is committed and pushed. Any arm, power, gain, step or readout outside the tables below.
 - **Build.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one. See "Shared build path" under the post-implementation check.
 
@@ -165,3 +165,146 @@ Made on 2026-12-13 on the files of the implementation commit, before any new arm
 - **Not yet run.** The `gain-16` bracket control was still running. No arm at power 2, 3 or 5 had been run in either form, and nothing in the fourth library had been opened.
 
 **Shared build path.** The first native build of the simulator, its first control run and the first fault checks used two folders in a scratch area that other workers of the same session could also write to. The coordinator reported that another worker had built a different simulator at the same path during that time. Nothing from those runs had been archived, cited or committed. The simulator and the reference were then rebuilt from this branch's source in a folder that only this branch uses, and the generated C sources were compared with a second build from the files of this commit. Every control, fault check, replay and run reported on this page comes from that build. The repeated controls and fault checks gave the same outcome as the first attempt. The cue exports were regenerated in the private folder as well.
+
+## Results on the development libraries at t=40
+
+**With competing episode weights one run recovered almost every corrupted word, and at powers 3 and 5 it lost nothing.** Summed over the three development libraries at the primary step, the six arms recovered 40, 47, 48, 38, 48 and 48 of 48 words. The present memory recovered 17 at gain 1 and 24 at gains 4 and 16. The four arms at powers 3 and 5 kept every initially correct bit, recovered every omitted bit and held all four clean words on every library. Power 2 did not: at gain 4 it lost a clean word on two libraries. These are development results on libraries that informed the choice of approach. The protocol was frozen at `ba98292` and the runs used the simulator of `b203a8b`.
+
+| Arm or control | Memory | Learned gain | Integration steps per cue | Original | Second | Third | Sum |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `gain-quarter` | Present | ¼ | 800 | 0/16 | 0/16 | 0/16 | 0/48 |
+| `gain-1` | Present | 1 | 3,200 | 7/16 | 5/16 | 5/16 | 17/48 |
+| `gain-4` | Present | 4 | 12,800 | 8/16 | 8/16 | 8/16 | 24/48 |
+| `gain-16` | Present | 16 | 51,200 | 8/16 | 8/16 | 8/16 | 24/48 |
+| `power-2-gain-1` | Power 2 | 1 | 3,200 | 12/16 | 15/16 | 13/16 | 40/48 |
+| `power-3-gain-1` | Power 3 | 1 | 3,200 | 15/16 | 16/16 | 16/16 | 47/48 |
+| `power-5-gain-1` | Power 5 | 1 | 3,200 | 16/16 | 16/16 | 16/16 | 48/48 |
+| `power-2-gain-4` | Power 2 | 4 | 12,800 | 10/16 | 16/16 | 12/16 | 38/48 |
+| `power-3-gain-4` | Power 3 | 4 | 12,800 | 16/16 | 16/16 | 16/16 | 48/48 |
+| `power-5-gain-4` | Power 5 | 4 | 12,800 | 16/16 | 16/16 | 16/16 | 48/48 |
+| Hopfield network on the present pair memory | Static reference | | | 9/16 | 12/16 | 10/16 | 31/48 |
+| Dense associative memory, power 2, pair counted twice | Static reference | | | 13/16 | 15/16 | 14/16 | 42/48 |
+| Dense associative memory, power 3, pair counted twice | Static reference | | | 15/16 | 16/16 | 16/16 | 47/48 |
+| Dense associative memory, power 5, pair counted twice | Static reference | | | 16/16 | 16/16 | 16/16 | 48/48 |
+| Nearest stored word | Static reference | | | 16/16 | 16/16 | 16/16 | 48/48 |
+
+The table uses the primary step. `gain-4` is the bracket for the gain-1 arms and `gain-16` for the gain-4 arms. Every arm recovered more words than the present memory at four times its gain, on every library. [Predictions of every arm and control](pattern-competition)
+
+### Every arm and control
+
+"Per stored word" counts the exact cues of words 1 to 4, four cues each. Words 1 and 2 are the complementary pair. The weakest score is the smallest absolute anchored score among all decoded positions of the run, cues and clean probes together.
+
+| Library | Arm or control | Steps per cue | Exact words | Coverage | Initially correct bits retained | Flips corrected | Omitted bits recovered | Exact clean probes | Per stored word | Weakest score |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| Original | `gain-quarter` | 800 | 0/16 | 16/16 | 192/192 | 0/32 | 30/32 | 4/4 | 0/4, 0/4, 0/4, 0/4 | 0.112 |
+| Original | `gain-1` | 3,200 | 7/16 | 16/16 | 192/192 | 22/32 | 30/32 | 4/4 | 3/4, 3/4, 0/4, 1/4 | 0.011 |
+| Original | `gain-4` | 12,800 | 8/16 | 16/16 | 162/192 | 25/32 | 29/32 | 2/4 | 4/4, 4/4, 0/4, 0/4 | 0.581 |
+| Original | `gain-16` | 51,200 | 8/16 | 16/16 | 162/192 | 25/32 | 29/32 | 2/4 | 4/4, 4/4, 0/4, 0/4 | 0.836 |
+| Original | `power-2-gain-1` | 3,200 | 12/16 | 16/16 | 192/192 | 26/32 | 32/32 | 4/4 | 4/4, 4/4, 1/4, 3/4 | 0.006 |
+| Original | `power-3-gain-1` | 3,200 | 15/16 | 16/16 | 192/192 | 31/32 | 32/32 | 4/4 | 4/4, 3/4, 4/4, 4/4 | 0.068 |
+| Original | `power-5-gain-1` | 3,200 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.851 |
+| Original | `power-2-gain-4` | 12,800 | 10/16 | 16/16 | 170/192 | 27/32 | 31/32 | 3/4 | 4/4, 4/4, 2/4, 0/4 | 0.583 |
+| Original | `power-3-gain-4` | 12,800 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.735 |
+| Original | `power-5-gain-4` | 12,800 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.860 |
+| Second | `gain-quarter` | 800 | 0/16 | 16/16 | 192/192 | 0/32 | 29/32 | 4/4 | 0/4, 0/4, 0/4, 0/4 | 0.056 |
+| Second | `gain-1` | 3,200 | 5/16 | 16/16 | 192/192 | 17/32 | 27/32 | 4/4 | 3/4, 2/4, 0/4, 0/4 | 0.003 |
+| Second | `gain-4` | 12,800 | 8/16 | 16/16 | 157/192 | 27/32 | 24/32 | 2/4 | 4/4, 4/4, 0/4, 0/4 | 0.520 |
+| Second | `gain-16` | 51,200 | 8/16 | 16/16 | 157/192 | 27/32 | 24/32 | 2/4 | 4/4, 4/4, 0/4, 0/4 | 0.800 |
+| Second | `power-2-gain-1` | 3,200 | 15/16 | 16/16 | 192/192 | 31/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 3/4 | 0.224 |
+| Second | `power-3-gain-1` | 3,200 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.941 |
+| Second | `power-5-gain-1` | 3,200 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.964 |
+| Second | `power-2-gain-4` | 12,800 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.796 |
+| Second | `power-3-gain-4` | 12,800 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.960 |
+| Second | `power-5-gain-4` | 12,800 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.967 |
+| Third | `gain-quarter` | 800 | 0/16 | 16/16 | 192/192 | 0/32 | 30/32 | 4/4 | 0/4, 0/4, 0/4, 0/4 | 0.015 |
+| Third | `gain-1` | 3,200 | 5/16 | 16/16 | 185/192 | 18/32 | 29/32 | 3/4 | 2/4, 3/4, 0/4, 0/4 | 0.047 |
+| Third | `gain-4` | 12,800 | 8/16 | 16/16 | 156/192 | 22/32 | 26/32 | 2/4 | 4/4, 4/4, 0/4, 0/4 | 0.604 |
+| Third | `gain-16` | 51,200 | 8/16 | 16/16 | 156/192 | 22/32 | 26/32 | 2/4 | 4/4, 4/4, 0/4, 0/4 | 0.733 |
+| Third | `power-2-gain-1` | 3,200 | 13/16 | 16/16 | 192/192 | 27/32 | 32/32 | 4/4 | 4/4, 4/4, 3/4, 2/4 | 0.015 |
+| Third | `power-3-gain-1` | 3,200 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.727 |
+| Third | `power-5-gain-1` | 3,200 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.866 |
+| Third | `power-2-gain-4` | 12,800 | 12/16 | 16/16 | 176/192 | 30/32 | 30/32 | 3/4 | 4/4, 4/4, 0/4, 4/4 | 0.704 |
+| Third | `power-3-gain-4` | 12,800 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.788 |
+| Third | `power-5-gain-4` | 12,800 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.869 |
+
+Every answer was complete in every run. The counts come from the Lean scorer and the Lean tally, which agree wherever both report a count. The retained-bit counts and the counts per stored word come from the tally alone.
+
+### Cues gained and lost
+
+Against the present memory at the same gain no arm lost a cue, on any library. The arms gained 5, 8 and 9 cues on the original library at gain 1 and 2, 8 and 8 at gain 4, in the order of powers 2, 3 and 5. On the second library they gained 10, 11 and 11 at gain 1 and 8 each at gain 4. On the third library they gained 8, 11 and 11 at gain 1 and 4, 8 and 8 at gain 4.
+
+Against the present memory at four times the gain one cue was lost. `power-3-gain-1` did not recover cue `004` of the original library, which `gain-4` recovers. One flipped bit of that cue was still as presented at $t=40$. The same power at gain 4 recovered it. Every other comparison with the bracket shows gains only: at least 2 cues, and 8 for every arm at power 3 or 5.
+
+| Library | Arm | Exact cue IDs missing |
+|---|---|---|
+| Original | `power-2-gain-1` | 003, 006, 007, 016 |
+| Original | `power-3-gain-1` | 004 |
+| Original | `power-2-gain-4` | 003, 006, 010, 012, 015, 016 |
+| Second | `power-2-gain-1` | 002 |
+| Third | `power-2-gain-1` | 003, 004, 008 |
+| Third | `power-2-gain-4` | 003, 007, 011, 014 |
+
+Every arm and library not listed recovered all 16 cues.
+
+### Clean words
+
+| Library | Arm or control | Clean probes no longer exact at t=40 |
+|---|---|---|
+| Original | `gain-4` and `gain-16` | `word-3` and `word-4` both decoded as word 1 |
+| Original | `power-2-gain-4` | `word-4` decoded as word 1, four positions changed |
+| Second | `gain-4` and `gain-16` | `word-3` and `word-4` both decoded as word 1 |
+| Third | `gain-1` | `word-3` decoded as `0101011010101010`, two positions changed |
+| Third | `gain-4` and `gain-16` | `word-3` decoded as word 2 and `word-4` as word 1 |
+| Third | `power-2-gain-4` | `word-3` decoded as word 2, five positions changed |
+
+All four clean words were still held at $t=40$ in `power-2-gain-1`, `power-3-gain-1`, `power-5-gain-1`, `power-3-gain-4` and `power-5-gain-4` on all three libraries. `power-2-gain-4` held all four on the second library only.
+
+### Numerics
+
+Every symbol of every arm, and of the controls at gains ¼, 1 and 4, agreed between the two step sizes, in the corrupted cues and in the clean probes. The recorded weakest scores agree to the six printed decimals except in two runs, where the last digit differs: 0.067523 against 0.067520 for `power-3-gain-1` on the original library, and 0.015262 against 0.015263 for `power-2-gain-1` on the third.
+
+**Still running when this section was first committed.** The `gain-16` control at its refined step on the three libraries, and 12 of the 18 replays with the explicit matrix. The six replays that had finished, the gain-1 arms on the original and second libraries, reproduced every symbol, every weakest score and every recorded weight of the arm runs. The `gain-16` rows above use the primary step, which reproduced the archive byte for byte on the original and second libraries. No selection is made until these runs have finished.
+
+### Diagnostics fixed in advance
+
+"Leads" counts the cues for which the pattern of the target word held more weight than any other pattern. The pattern of a word of the complementary pair is both of its episodes together. The mean is the mean weight on the target's pattern over the 16 cues. These figures join the simulator's diagnostics with the targets on the evaluation side.
+
+| Library | Arm | Leads at release | Leads at t=40 | Mean weight at release | Mean weight at t=40 | Cues whose decoded word changed between t=30 and t=40 |
+|---|---|---:|---:|---:|---:|---|
+| Original | `power-2-gain-1` | 13/16 | 10/16 | 0.582 | 0.577 | 001, 004, 013 |
+| Original | `power-3-gain-1` | 16/16 | 16/16 | 0.735 | 0.798 | 006 |
+| Original | `power-5-gain-1` | 16/16 | 16/16 | 0.886 | 0.952 | None |
+| Original | `power-2-gain-4` | 13/16 | 10/16 | 0.582 | 0.491 | None |
+| Original | `power-3-gain-4` | 16/16 | 16/16 | 0.735 | 0.801 | None |
+| Original | `power-5-gain-4` | 16/16 | 16/16 | 0.886 | 0.952 | None |
+| Second | `power-2-gain-1` | 15/16 | 16/16 | 0.656 | 0.710 | 003, 008, 011, 015 |
+| Second | `power-3-gain-1` | 16/16 | 16/16 | 0.836 | 0.915 | None |
+| Second | `power-5-gain-1` | 16/16 | 16/16 | 0.950 | 0.994 | None |
+| Second | `power-2-gain-4` | 15/16 | 16/16 | 0.656 | 0.711 | None |
+| Second | `power-3-gain-4` | 16/16 | 16/16 | 0.836 | 0.915 | None |
+| Second | `power-5-gain-4` | 16/16 | 16/16 | 0.950 | 0.994 | None |
+| Third | `power-2-gain-1` | 14/16 | 14/16 | 0.611 | 0.653 | 007, 008, 011 |
+| Third | `power-3-gain-1` | 16/16 | 16/16 | 0.756 | 0.877 | None |
+| Third | `power-5-gain-1` | 16/16 | 16/16 | 0.900 | 0.984 | None |
+| Third | `power-2-gain-4` | 14/16 | 12/16 | 0.611 | 0.602 | None |
+| Third | `power-3-gain-4` | 16/16 | 16/16 | 0.756 | 0.877 | None |
+| Third | `power-5-gain-4` | 16/16 | 16/16 | 0.900 | 0.984 | None |
+
+At powers 3 and 5 the target's pattern led from the moment of release in every cue. No clean probe changed its decoded word between $t=30$ and $t=40$ in any arm. In the present memory the target's pattern leads only when the target belongs to the complementary pair, which holds half the weight. The power-one replays record this: 8 of 16 cues on each library.
+
+### Static references on the development libraries
+
+The dense associative rows with the pair counted twice are new. They work from the same four stored words as the competing memory. The rows with the pair counted once repeat the storage note and are shown only because that note quotes them.
+
+| Static reference | Original, 16 cues | Second, 16 cues | Third, 16 cues | Original, all 43,680 | Second, all 43,680 | Third, all 43,680 | Holds all four clean words |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Nearest stored word | 16 | 16 | 16 | 96.06% | 99.18% | 97.94% | Yes |
+| Hopfield network, present pair memory | 9 | 12 | 10 | 62.05% | 76.54% | 63.07% | No on the original and third libraries |
+| Dense associative memory, power 2, pair counted twice | 13 | 15 | 14 | 84.88% | 93.79% | 90.13% | Yes |
+| Dense associative memory, power 3, pair counted twice | 15 | 16 | 16 | 90.12% | 96.64% | 94.20% | Yes |
+| Dense associative memory, power 5, pair counted twice | 16 | 16 | 16 | 93.82% | 98.08% | 96.57% | Yes |
+| Dense associative memory, power 2, pair counted once | 13 | 14 | 14 | 89.01% | 97.26% | 94.63% | Yes |
+| Dense associative memory, power 3, pair counted once | 15 | 14 | 14 | 91.75% | 97.38% | 95.41% | Yes |
+| Dense associative memory, power 5, pair counted once | 15 | 14 | 14 | 92.48% | 97.38% | 95.64% | Yes |
+
+On the scheduled cues the oscillator at gain 1 recovered 12, 15 and 13 words at power 2, where the static reference recovers 13, 15 and 14. At power 3 it recovered 15, 16 and 16 at gain 1, the same counts as the static reference, and 16 on every library at gain 4. The one miss on the original library is not the same cue: the static reference misses cue `006` and the oscillator missed cue `004`. At power 5 both recover every cue. The oscillator was measured on the 16 scheduled cues only. Its rate over all 43,680 corruptions is not known. [Static reference](../../scripts/experiments/competing-pattern-reference.lean)
