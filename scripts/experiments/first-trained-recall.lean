@@ -27,6 +27,8 @@ The [decorrelating-memory experiment](../../docs/experiments/one-run-recall-with
 changes only how the memory is formed from the four prepared words.
 The [competing-patterns experiment](../../docs/experiments/one-run-recall-with-competing-patterns.md)
 keeps the four held episode summaries apart and weights them by their match with the field.
+The [error-driven experiment](../../docs/experiments/one-run-recall-with-error-driven-learning.md)
+gives every site one learning weight per word and leaves retrieval as it is.
 -/
 
 namespace FirstRecall
@@ -552,11 +554,11 @@ private def strengthReport (words : List String) (s : Stored) : String :=
 -- The fixed synthetic library of the controls. Its words are all zeros, all
 -- ones, and all zeros with the first or the second bit set. Their bit patterns
 -- span the first bit, the second bit and the other fourteen bits together.
-private def syntheticLibrary : List String :=
+private def storedSyntheticLibrary : List String :=
   ["0000000000000000", "1111111111111111", "1000000000000000", "0100000000000000"]
 
 private def storedControls : IO Unit := do
-  let words := syntheticLibrary
+  let words := storedSyntheticLibrary
   let s ← IO.ofExcept ((stored words).mapError IO.userError)
   if let some fault := storedFault words s then throw (IO.userError fault)
   unless s.wordKept.length == 3 && s.wholeKept.length == 4 do
@@ -590,6 +592,257 @@ private def storedControls : IO Unit := do
   unless (learnAll [b, nearly]).toOption.isNone &&
       ((learnAll [b, b, mirror]).toOption.map (·.2.length)) == some 1 do
     throw (IO.userError "dependence thresholds of the sequential rule")
+-- ED-01: a bit position owns the sites its stimulus reaches. No site is reached
+-- by two stimuli, and a site that none reaches is background.
+private def owner (site : Nat) : Option Nat :=
+  (List.range 16).find? fun bit => bump (64 * distanceSq site (center bit)) > 0
+
+private def owners : Array (Option Nat) := (Array.range sites).map owner
+
+private def bitSigns (word : String) : Array Int :=
+  word.toList.toArray.map fun c => if c == '1' then 1 else -1
+
+-- The reading of one position for one word, counted in learning steps: the
+-- stored agreement with the other fifteen positions times the word's bits.
+private def reading (links signs : Array Int) (k : Nat) : Int := Id.run do
+  let mut field := 0
+  for l in [:16] do
+    if l != k then field := field + links[k*16+l]! * signs[l]!
+  return signs[k]! * field
+
+-- `counts` holds the learning steps of every word, in file order, and position.
+-- `links` holds the agreement between positions in learning steps.
+private structure ErrorMemory where
+  counts : Array Nat
+  links : Array Int
+  passes : Nat
+  converged : Bool
+
+private def passCap := 100000
+
+-- The frozen training rule. One episode tests all sixteen positions against the
+-- memory as it stood before the episode, and every position that is not held
+-- takes one learning step. No margin means an open gate and one pass, which is
+-- the present design (ED-03). Training ends after a pass without learning.
+private def trainErrorDriven (words : List String) (margin : Option Int) (reversed : Bool)
+    (cap : Nat := passCap) : ErrorMemory := Id.run do
+  let indexed := words.zipIdx
+  let order := if reversed then indexed.reverse else indexed
+  let mut links := Array.replicate 256 (0 : Int)
+  let mut counts := Array.replicate (words.length*16) 0
+  let mut passes := 0
+  let mut converged := false
+  for _ in [:cap] do
+    let mut learned := false
+    for (word, w) in order do
+      let signs := bitSigns word
+      let notHeld := (List.range 16).filter fun k => match margin with
+        | some m => reading links signs k <= m
+        | none => true
+      for k in notHeld do
+        learned := true
+        counts := counts.modify (w*16+k) (· + 1)
+        for l in [:16] do
+          if l != k then
+            let step := signs[k]! * signs[l]!
+            links := links.modify (k*16+l) (· + step)
+            links := links.modify (l*16+k) (· + step)
+    if !learned then
+      converged := true
+      break
+    passes := passes + 1
+    if margin.isNone then
+      converged := true
+      break
+  return ⟨counts, links, passes, converged⟩
+
+private def meanCount (counts : Array Nat) : Float :=
+  (counts.foldl (· + ·) 0).toFloat / counts.size.toFloat
+
+-- ED-04: counts become weights with a mean of one eighth over the positions and
+-- words. A background site keeps one eighth for every word.
+private def siteWeight (counts : Array Nat) (mean : Float) (w site : Nat) : Float :=
+  match owners[site]! with
+  | some k => counts[w*16+k]!.toFloat / (8 * mean)
+  | none => 0.125
+
+-- Every link stores each word's signed pair statistic, weighted by the sum of
+-- the weights of its two sites. The statistic is formed as in `accumulate`, so
+-- equal counts return the held matrix entry for entry.
+private def weightedMemory (words : List String) (counts : Array Nat) : FloatArray := Id.run do
+  let mean := meanCount counts
+  let mut sum := vector (sites*sites) fun _ => 0
+  for (word, w) in words.zipIdx do
+    let field := phases (prepare word)
+    let weights := vector sites (siteWeight counts mean w)
+    for i in [:sites] do
+      let c := field.co[i]!
+      let s := field.si[i]!
+      for j in [:sites] do
+        let k := i*sites+j
+        sum := sum.set! k (sum[k]! + (weights[i]! + weights[j]!) * (c*field.co[j]! + s*field.si[j]!))
+  return sum
+
+-- Links between the sixteen bit centers, in the units of the stored memory.
+private def agreement (memory : ErrorMemory) (k l : Nat) : Float :=
+  Float.ofInt memory.links[k*16+l]! / (8 * meanCount memory.counts)
+
+-- ED-04: root-mean-square strength and largest row sum of the links between the
+-- bit centers, each relative to the reference memory.
+private def strengthRatios (memory reference : ErrorMemory) : Float × Float := Id.run do
+  let mut squares := 0.0
+  let mut referenceSquares := 0.0
+  let mut row := 0.0
+  let mut referenceRow := 0.0
+  for k in [:16] do
+    let mut sum := 0.0
+    let mut referenceSum := 0.0
+    for l in [:16] do
+      if l != k then
+        let a := agreement memory k l
+        let b := agreement reference k l
+        squares := squares + a*a
+        referenceSquares := referenceSquares + b*b
+        sum := sum + Float.abs a
+        referenceSum := referenceSum + Float.abs b
+    if sum > row then row := sum
+    if referenceSum > referenceRow then referenceRow := referenceSum
+  return (Float.sqrt (squares / referenceSquares), row / referenceRow)
+
+-- Total weight of each position over the four words, relative to the present
+-- memory, where it is one.
+private def positionWeights (memory : ErrorMemory) : List Float :=
+  let words := memory.counts.size / 16
+  (List.range 16).map fun k =>
+    ((List.range words).foldl (fun t w => t + memory.counts[w*16+k]!) 0).toFloat /
+      (words.toFloat * meanCount memory.counts)
+
+-- The depth of a word is the sum of its sixteen readings.
+private def depths (words : List String) (memory : ErrorMemory) : List Int :=
+  words.map fun word =>
+    (List.range 16).foldl (fun t k => t + reading memory.links (bitSigns word) k) 0
+
+private def smallestReading (word : String) (memory : ErrorMemory) : Int :=
+  ((List.range 16).map (reading memory.links (bitSigns word))).foldl min
+    (reading memory.links (bitSigns word) 0)
+
+-- Root of the summed squared link differences over the root of the summed
+-- squared reference links, off the diagonal.
+private def distance (matrix reference : FloatArray) : Float := Id.run do
+  let mut differences := 0.0
+  let mut squares := 0.0
+  for i in [:sites] do
+    for j in [:sites] do
+      if i != j then
+        let d := matrix[i*sites+j]! - reference[i*sites+j]!
+        differences := differences + d*d
+        squares := squares + reference[i*sites+j]! * reference[i*sites+j]!
+  return Float.sqrt (differences / squares)
+
+-- Static reading on the sixteen positions: asynchronous sign updates in index
+-- order until a full sweep changes nothing. A zero field leaves a position as
+-- it is, and an omitted position starts at zero.
+private def settleStatic (links : Array Int) (cue : String) : String := Id.run do
+  let mut x : Array Int := cue.toList.toArray.map fun c =>
+    if c == '1' then 1 else if c == '0' then -1 else 0
+  for _ in [:60] do
+    let mut changed := false
+    for j in [:16] do
+      let mut field : Int := 0
+      for a in [:16] do
+        if a != j then field := field + links[j*16+a]! * x[a]!
+      let next := if field > 0 then 1 else if field < 0 then -1 else x[j]!
+      if next != x[j]! then
+        x := x.set! j next
+        changed := true
+    if !changed then break
+  return String.ofList (x.toList.map fun v => if v > 0 then '1' else if v < 0 then '0' else '?')
+
+private def corruptWord (word : String) (m1 m2 f1 f2 : Nat) : String :=
+  String.ofList (word.toList.zipIdx.map fun (c, i) =>
+    if i == m1 || i == m2 then '?'
+    else if i == f1 || i == f2 then (if c == '1' then '0' else '1') else c)
+
+-- Every target, unordered pair of omissions and unordered pair of flips outside
+-- the omissions, each counted once: 10,920 cues per word.
+private def staticRate (words : List String) (links : Array Int) : List Nat := Id.run do
+  let mut hits := #[]
+  for word in words do
+    let mut exact := 0
+    for m1 in [:16] do
+      for m2 in [m1+1:16] do
+        for f1 in [:16] do
+          for f2 in [f1+1:16] do
+            if f1 == m1 || f1 == m2 || f2 == m1 || f2 == m2 then continue
+            if settleStatic links (corruptWord word m1 m2 f1 f2) == word then exact := exact + 1
+    hits := hits.push exact
+  return hits.toList
+
+-- ED-07: the synthetic word sets of the check made before the freeze. A fixed
+-- generator gives a word, its mirror image and two more distinct words.
+private def nextState (x : Nat) : Nat :=
+  (x * 6364136223846793005 + 1442695040888963407) % 2^64
+
+private def syntheticWord (x : Nat) : String :=
+  String.ofList ((List.range 16).map fun i => if (x >>> (40+i)) % 2 == 1 then '1' else '0')
+
+private def syntheticLibrary (seed : Nat) : List String := Id.run do
+  let mut x := nextState (nextState seed)
+  let first := syntheticWord x
+  let mut words := [first, first.map fun c => if c == '0' then '1' else '0']
+  for _ in [:1000] do
+    if words.length == 4 then break
+    x := nextState x
+    let candidate := syntheticWord x
+    if !words.contains candidate then words := words ++ [candidate]
+  return words
+
+-- ED-03 to ED-05: stop before any trajectory if the finished matrix is not the
+-- memory that was trained. The reading at every bit center is recomputed from
+-- the 128-site matrix and compared with the whole number the gate used.
+private def checkErrorMemory (words : List String) (margin : Option Int) (memory : ErrorMemory)
+    (matrix : FloatArray) : IO Unit := do
+  let owned (k : Nat) := (List.range sites).filter fun i => owners[i]! == some k
+  check ((List.range 16).all fun k => (owned k).length == 3 && owners[center k]! == some k)
+    "every position owns its center and two shoulder sites"
+  check ((List.range sites).countP (owners[·]!.isNone) == 80) "eighty background sites"
+  check ((List.range sites).all fun i =>
+      ((List.range 16).countP fun bit => bump (64 * distanceSq i (center bit)) > 0) <= 1)
+    "no site is reached by two stimuli"
+  let mean := meanCount memory.counts
+  check (mean > 0) "no learning step was taken"
+  let total := (List.range memory.counts.size).foldl
+    (fun t p => t + memory.counts[p]!.toFloat / (8 * mean)) 0
+  check (Float.abs (total - 8) < 1e-12) "total learning weight must equal the present one"
+  let signs := words.map bitSigns
+  check ((List.range 16).all fun k => (List.range 16).all fun l =>
+      k == l && memory.links[k*16+l]! == 0 ||
+      k != l && memory.links[k*16+l]! == (signs.zipIdx.foldl (fun t (s, w) =>
+        t + ((memory.counts[w*16+k]! + memory.counts[w*16+l]! : Nat) : Int) * (s[k]! * s[l]!)) (0 : Int)))
+    "links must be the counted agreements"
+  check (matrix.foldl (fun ok v => ok && v.isFinite) true) "memory must be finite"
+  check ((List.range sites).all fun i => (List.range sites).all fun j =>
+      Float.abs (matrix[i*sites+j]! - matrix[j*sites+i]!) < 1e-12 &&
+      (owners[i]!.isSome || owners[j]!.isSome || Float.abs (matrix[i*sites+j]! - 1) < 1e-12))
+    "memory must be symmetric with unit links between background sites"
+  check ((List.range 16).all fun k => (List.range 16).all fun l =>
+      k == l || Float.abs (matrix[center k * sites + center l]! - agreement memory k l) < 1e-12)
+    "links between bit centers must be the scaled counted agreements"
+  for (word, s) in words.zip signs do
+    let angle := prepare word
+    let factor (l : Nat) := (owned l).foldl (fun t j => t + Float.sin angle[j]! * Float.sin angle[j]!) 0
+    check ((List.range 16).all fun l => Float.abs (factor l - factor 0) < 1e-12 && factor l > 1)
+      "every position must enter the reading with the same factor"
+    for k in [:16] do
+      let fromGrid := (List.range sites).foldl (fun t j =>
+        if owners[j]! == some k then t
+        else t + matrix[center k * sites + j]! * Float.sin (angle[j]! - angle[0]!)) 0
+      let counted := reading memory.links s k
+      let expected := factor 0 * Float.ofInt counted / (8 * mean)
+      check (Float.abs (Float.ofInt s[k]! * fromGrid - expected) < 1e-9 * (1 + Float.abs expected))
+        s!"reading at position {k+1} of {word} differs between the matrix and the gate"
+      if let some m := margin then
+        check (!memory.converged || counted > m) s!"position {k+1} of {word} is not held"
 
 -- The synchronized trajectory and isolated positive pair torque catch sign,
 -- area, phase lag, and angular-update errors before running a whole library.
@@ -784,6 +1037,52 @@ private def controls : IO Unit := do
   let fast := velocity (coupling (vector (sites*sites) fun _ => 0) (some memory) 4) two
   check (Float.abs (fast[0]! - 4/sites.toFloat) < 1e-12 &&
     Float.abs (fast[1]! + 4/sites.toFloat) < 1e-12) "isolated pair at gain 4"
+
+  -- ED-03: an open gate and one pass give every position one learning step for
+  -- every word. The weighted builder then returns the held matrix entry for
+  -- entry, and the training order cannot matter.
+  let synthetic := syntheticLibrary 1
+  for library in [["0000000000000000", "0010000000000000", "1100000000000000",
+                   "0100000000000000"], synthetic] do
+    let present := trainErrorDriven library none false
+    let matrix := weightedMemory library present.counts
+    check (present.counts.all (· == 1) && present.passes == 1 && present.converged)
+      "an open gate takes one learning step everywhere"
+    check (matrix == trainHeld library && validMemory matrix)
+      "an open gate must return the held matrix"
+    let backwards := trainErrorDriven library none true
+    check (backwards.counts == present.counts && backwards.links == present.links)
+      "order cannot matter under equal weights"
+    checkErrorMemory library none present matrix
+
+  -- ED-05 and ED-09 on a synthetic word set: training ends in both orders, the
+  -- finished matrix carries the readings the gate used, every stored word is at
+  -- rest in the static reading, and the order changes what was learned.
+  check (synthetic.length == 4 && synthetic.eraseDups.length == 4 &&
+    synthetic[1]! == synthetic[0]!.map fun c => if c == '0' then '1' else '0')
+    "synthetic word set"
+  for margin in ([8, 64] : List Int) do
+    for reversed in [false, true] do
+      let memory := trainErrorDriven synthetic (some margin) reversed
+      check memory.converged s!"training at margin {margin} must end"
+      checkErrorMemory synthetic (some margin) memory (weightedMemory synthetic memory.counts)
+      check (synthetic.all fun w => settleStatic memory.links w == w)
+        "a held word is at rest in the static reading"
+  check ((trainErrorDriven synthetic (some 8) false).counts !=
+    (trainErrorDriven synthetic (some 8) true).counts)
+    "training order changes the error-driven memory"
+  -- ED-06: on an empty memory one episode teaches all sixteen positions together
+  -- and gives each of them thirty. A single word is then held, and its static
+  -- reading restores a flipped bit. An empty memory leaves every symbol as it is.
+  let single := trainErrorDriven [synthetic[0]!] (some 8) false
+  check (single.passes == 1 && single.converged && (List.range 16).all fun k =>
+      single.counts[k]! == 1 && reading single.links (bitSigns synthetic[0]!) k == 30)
+    "the first episode gives every position thirty"
+  let flipped := String.ofList (synthetic[0]!.toList.set 3
+    (if synthetic[0]!.toList[3]! == '1' then '0' else '1'))
+  check (settleStatic single.links flipped == synthetic[0]! &&
+    settleStatic (Array.replicate 256 0) "?000000000000000" == "?000000000000000")
+    "static reading"
 
 private def wordOK (s : String) (allowMask : Bool) : Bool :=
   s.length == 16 && s.toList.all fun c => c == '0' || c == '1' || (allowMask && c == '?')
@@ -1172,7 +1471,7 @@ private def competingVelocity (gain : Float) (power : Nat) (episodes : Array Pha
 -- PC-06: the separately written velocity. It takes the weights from the
 -- definition of the match, forms the weighted matrix entry by entry and
 -- applies the dense 1/N mean of ADR-128.
-private def weightedMemory (weights : FloatArray) (summaries : Array FloatArray) : FloatArray :=
+private def competingWeightedMemory (weights : FloatArray) (summaries : Array FloatArray) : FloatArray :=
   vector (sites*sites) fun k => Id.run do
     let mut m := 0.0
     for (summary, e) in summaries.zipIdx do m := m + weights[e]! * summary[k]!
@@ -1183,7 +1482,7 @@ private def matrixWeights (power : Nat) (summaries : Array FloatArray) (z : Phas
 
 private def matrixVelocity (gain : Float) (power : Nat) (summaries : Array FloatArray)
     (z : Phases) : FloatArray := Id.run do
-  let memory := weightedMemory (matrixWeights power summaries z) summaries
+  let memory := competingWeightedMemory (matrixWeights power summaries z) summaries
   let mut speeds := FloatArray.emptyWithCapacity sites
   for i in [:sites] do
     let mut re := 0.0
@@ -1286,7 +1585,7 @@ private def competingControls : IO Unit := do
       check (close w (matrixWeights power summaries z)) s!"two forms of the match at power {power}"
       -- PC-02: the weighted matrix is a valid memory, and every value stored
       -- with a background site is the present value.
-      let memory := weightedMemory w summaries
+      let memory := competingWeightedMemory w summaries
       check (validMemory memory && background.all fun j => (List.range sites).all fun i =>
         Float.abs (memory[i*sites+j]! - present[i*sites+j]!) < 1e-12 &&
         Float.abs (memory[j*sites+i]! - present[j*sites+i]!) < 1e-12)
@@ -1380,6 +1679,121 @@ private def runCompetingArm (arm : String) (steps : Nat) (words : List String)
     let episodes := episodeFields words
     writeCompetingRun directory (competingVelocity gain power episodes)
       (episodeWeights power episodes) words cues steps
+-- ED-07: the five memories of the frozen protocol, each with its margin and
+-- whether the words are presented in reversed order. No margin is the open gate.
+private def errorMemories : List (String × Option Int × Bool) :=
+  [("present", none, false), ("margin-8", some 8, false), ("margin-8-reversed", some 8, true),
+   ("margin-4096", some 4096, false), ("margin-4096-reversed", some 4096, true)]
+
+-- The three controls and six new arms: a memory and a learned gain. Margin 8 in
+-- reversed order is a static diagnostic and no arm.
+private def errorArms : List (String × String × Float) :=
+  [("present-gain-quarter", "present", 0.25), ("present-gain-1", "present", 1),
+   ("present-gain-4", "present", 4),
+   ("margin-8-gain-1", "margin-8", 1), ("margin-8-gain-4", "margin-8", 4),
+   ("margin-4096-gain-1", "margin-4096", 1), ("margin-4096-gain-4", "margin-4096", 4),
+   ("margin-4096-reversed-gain-1", "margin-4096-reversed", 1),
+   ("margin-4096-reversed-gain-4", "margin-4096-reversed", 4)]
+
+#guard (errorArms.map Prod.fst).eraseDups.length == 9
+#guard errorArms.all fun (_, memory, gain) => memory != "margin-8-reversed" &&
+  (errorMemories.lookup memory).isSome && (memory == "present" || gain == 1 || gain == 4)
+
+-- Train, build and check one memory. The open gate must return the present
+-- held matrix entry for entry (ED-03).
+private def buildErrorMemory (words : List String) (name : String) :
+    IO (ErrorMemory × FloatArray) := do
+  let some (margin, reversed) := errorMemories.lookup name
+    | throw (IO.userError s!"unknown memory '{name}'")
+  let memory := trainErrorDriven words margin reversed
+  let matrix := weightedMemory words memory.counts
+  checkErrorMemory words margin memory matrix
+  if margin.isNone then
+    check (matrix == trainHeld words && validMemory matrix)
+      "the open gate must return the present held matrix"
+  return (memory, matrix)
+
+-- One named arm per call. Retrieval is the one-run control at structural
+-- strength zero, and the step follows the gain as in the earlier branches.
+private def runErrorArm (name steps : String) (words : List String)
+    (cues : List (String × String)) (directory : System.FilePath) : IO Unit := do
+  controls
+  let some (memoryName, gain) := errorArms.lookup name
+    | throw (IO.userError s!"unknown arm '{name}'")
+  let resolution ← spatialResolution gain steps
+  let (_, matrix) ← buildErrorMemory words memoryName
+  writeOneRun (directory / name / s!"steps-{resolution}") matrix words cues resolution
+    (gain := gain)
+
+-- The diagnostics fixed in advance: a training report and the static reading of
+-- each memory on the visible cues and the clean words. They select nothing.
+private def describeErrorMemories (words : List String) (cues : List (String × String))
+    (directory : System.FilePath) (only : Option String := none) : IO Unit := do
+  controls
+  let names := (errorMemories.map Prod.fst).filter fun name => only.all (· == name)
+  check (!names.isEmpty) "expected one of the memories"
+  let (present, presentMatrix) ← buildErrorMemory words "present"
+  for name in names do
+    let (memory, matrix) ← buildErrorMemory words name
+    let dest := directory / "memory" / name
+    IO.FS.createDirAll dest
+    writePredictions (dest / "static.tsv") cues (settleStatic memory.links)
+    writePredictions (dest / "static-clean.tsv") (cleanProbes words) (settleStatic memory.links)
+    let weights := positionWeights memory
+    let (rootMeanSquare, row) := strengthRatios memory present
+    let scale := 8 * meanCount memory.counts
+    let hits := staticRate words memory.links
+    let mut lines := #[s!"memory: {name}",
+      s!"passes with learning: {memory.passes}",
+      s!"converged: {memory.converged}",
+      s!"learning steps in all: {memory.counts.foldl (· + ·) 0}",
+      s!"position weight relative to the present memory, smallest and largest: {weights.foldl min weights.head!} {weights.foldl max weights.head!}"]
+    for ((word, depth), w) in (words.zip (depths words memory)).zipIdx do
+      let smallest := smallestReading word memory
+      lines := lines.push s!"word {w+1}: depth {Float.ofInt depth / scale} ({depth} steps), smallest reading {Float.ofInt smallest / scale} ({smallest} steps)"
+    lines := lines.push s!"links between bit centers relative to the present memory: root-mean-square {rootMeanSquare}, largest row sum {row}"
+    lines := lines.push s!"distance from the present memory: {distance matrix presentMatrix}"
+    lines := lines.push s!"static reading over all 43680 corruptions: {hits.foldl (· + ·) 0} exact; per word {hits}; holds all clean words: {words.all fun w => settleStatic memory.links w == w}"
+    IO.FS.writeFile (dest / "report.txt") (String.intercalate "\n" lines.toList ++ "\n")
+    IO.eprintln s!"Wrote {dest / "report.txt"}"
+
+-- ED-07: the check made before the freeze, on 40 synthetic word sets in both
+-- orders. It uses whole numbers only, runs no trajectory and reads no library.
+private def syntheticReport : IO Unit := do
+  for margin in ([8, 64, 512, 4096, 32768] : List Int) do
+    let mut ended := true
+    let mut passes := 0
+    let mut spread := 0.0
+    let mut weightRatio := 0.0
+    let mut overMean := 0.0
+    let mut firstDeepest := 0
+    let mut low := 100.0
+    let mut high := 0.0
+    let mut rowHigh := 0.0
+    for seed in [1:41] do
+      let words := syntheticLibrary seed
+      let present := trainErrorDriven words none false
+      for reversed in [false, true] do
+        let memory := trainErrorDriven words (some margin) reversed 200000
+        if !memory.converged then ended := false
+        if memory.passes > passes then passes := memory.passes
+        let depth := depths words memory
+        let deepest := depth.foldl max depth.head!
+        let shallowest := depth.foldl min depth.head!
+        let relative := Float.ofInt (deepest - shallowest) / Float.ofInt deepest
+        if relative > spread then spread := relative
+        if depth[if reversed then 3 else 0]! == deepest then firstDeepest := firstDeepest + 1
+        let weights := positionWeights memory
+        let largest := weights.foldl max weights.head!
+        let ratio := largest / weights.foldl min weights.head!
+        if ratio > weightRatio then weightRatio := ratio
+        if largest > overMean then overMean := largest
+        let (rootMeanSquare, row) := strengthRatios memory present
+        if rootMeanSquare < low then low := rootMeanSquare
+        if rootMeanSquare > high then high := rootMeanSquare
+        if row > rowHigh then rowHigh := row
+    IO.println s!"margin {margin}: every training ended {ended}; most passes {passes}; largest relative spread of word depths {spread}; word trained first deepest in {firstDeepest} of 80"
+    IO.println s!"margin {margin}: largest position weight over smallest {weightRatio}, over the mean {overMean}; root-mean-square link strength over present {low} to {high}; largest row sum over present up to {rowHigh}"
 
 private def resolution (arg : String) : IO Nat := do
   let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
@@ -1450,6 +1864,16 @@ def main (args : List String) : IO UInt32 := do
     let some count := steps.toNat? | throw (IO.userError "expected steps per unit")
     FirstRecall.runCompetingArm arm count (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output true
+  | ["--error-driven", arm, steps, words, cues, output] =>
+    FirstRecall.runErrorArm arm steps (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output
+  | ["--error-driven-memory", words, cues, output] =>
+    FirstRecall.describeErrorMemories (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output
+  | ["--error-driven-memory", words, cues, output, memory] =>
+    FirstRecall.describeErrorMemories (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output (some memory)
+  | ["--error-driven-synthetic"] => FirstRecall.syntheticReport
   | [steps, words, cues, output] =>
     FirstRecall.run (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
@@ -1466,6 +1890,8 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "       first-recall --stored-memory ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --stored-strength WORDS"
     IO.eprintln "       first-recall (--competing-patterns|--competing-patterns-matrix) ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall --error-driven ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall --error-driven-memory WORDS VISIBLE_CUES OUTPUT_DIRECTORY [MEMORY] | --error-driven-synthetic"
     IO.eprintln "       first-recall --clean (20|40) WORDS OUTPUT_DIRECTORY | --visible-lookup WORDS VISIBLE_CUES"
     return 2
   return 0

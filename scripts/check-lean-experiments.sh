@@ -35,3 +35,5 @@ python3 scripts/generate-recall-library.py --check
 # Check the dense associative reference and the tallies of the competing-patterns
 # experiment.
 lake env lean --run scripts/experiments/competing-pattern-reference.lean --check
+# Check the controls of the deepest-word diagnostic of the error-driven experiment.
+lake env lean --run scripts/experiments/deepest-word-under-error-driven-memory.lean --check
