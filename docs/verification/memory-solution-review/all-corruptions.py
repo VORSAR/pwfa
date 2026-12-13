@@ -7,8 +7,9 @@ Subcommands:
                         project scorer's schedule format (ID, target, labels).
   compare WORDS SCHEDULE PREDICTIONS [PREDICTIONS ...]
                         for each prediction file (ID, 40, symbols) print exact-word
-                        counts and cue-by-cue agreement with nearest-word lookup and
-                        with the Hopfield network on the present pair memory.
+                        counts and cue-by-cue agreement with nearest-word lookup, with
+                        the Hopfield network on the present pair memory, and with the
+                        stored word or mirror image of largest absolute overlap.
   ising WORDS           brute force over all 65,536 words: the lowest Ising energy
                         under the present pair memory, and where the stored words sit.
   sample SCHEDULE N SEED OUT   draw N cue rows at random (fixed seed) from a cue file.
@@ -62,6 +63,23 @@ def nearest(words, cue):
     best = min(dist)
     hits = [w for w, d in zip(words, dist) if d == best]
     return hits[0] if len(hits) == 1 else "?" * BITS
+
+
+def mirror(word):
+    return "".join("1" if c == "0" else "0" for c in word)
+
+
+def nearest_or_mirror(words, cue):
+    """The stored word, or the mirror image of a stored word, with the largest absolute
+    overlap on the visible positions. None when two different answers tie."""
+    best, answers = -1, set()
+    for w in words:
+        o = sum((1 if c == b else -1) for c, b in zip(cue, w) if c != "?")
+        if abs(o) > best:
+            best, answers = abs(o), set()
+        if abs(o) == best:
+            answers.add(w if o > 0 else mirror(w) if o < 0 else None)
+    return answers.pop() if len(answers) == 1 else None
 
 
 def spins(s):
@@ -131,6 +149,7 @@ def main(argv):
         schedule = read_schedule(argv[3])
         hop = hopfield(words)
         look = {i: nearest(words, cue) for i, _, cue in schedule}
+        absl = {i: nearest_or_mirror(words, cue) for i, _, cue in schedule}
         hopf = {i: hop(cue) for i, _, cue in schedule}
         n = len(schedule)
         print(f"cues: {n}")
@@ -149,15 +168,18 @@ def main(argv):
             right_where_look_wrong = sum(pred[i] == t and look[i] != t for i, t, _ in ids)
             wrong_where_look_right = sum(pred[i] != t and look[i] == t for i, t, _ in ids)
             stored = set(words)
-            mirror = {"".join("1" if c == "0" else "0" for c in w) for w in words} - stored
+            mirrors = {mirror(w) for w in words} - stored
             to_other = sum(pred[i] != t and pred[i] in stored for i, t, _ in ids)
-            to_mirror = sum(pred[i] in mirror for i, _, _ in ids)
+            to_mirror = sum(pred[i] in mirrors for i, _, _ in ids)
             unresolved = sum("?" in pred[i] or pred[i] == "FAILED" for i, _, _ in ids)
+            unique = [i for i, _, _ in ids if absl[i] is not None]
+            same_abs = sum(pred[i] == absl[i] for i in unique)
             print(f"{path}: rows {m}; exact {exact}; lookup exact on these rows {look_exact}; "
                   f"Hopfield exact on these rows {hop_exact}; same answer as lookup {same_look}; "
                   f"same answer as Hopfield {same_hop}; exact where lookup is not {right_where_look_wrong}; "
                   f"not exact where lookup is {wrong_where_look_right}; another stored word {to_other}; "
-                  f"mirror image of a stored word that is not stored {to_mirror}; unresolved {unresolved}")
+                  f"mirror image of a stored word that is not stored {to_mirror}; unresolved {unresolved}; "
+                  f"same answer as the largest absolute overlap where that is unique {same_abs}/{len(unique)}")
     elif argv[1] == "ising":
         words = read_words(argv[2])
         pats = [sum((1 if c == "1" else 0) << i for i, c in enumerate(w)) for w in words]

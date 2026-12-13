@@ -39,7 +39,7 @@
 +  return cfg.beta * top + Float.log total
 +
 +/-- Reviewer's addition. Run one cue and report, per cue, the largest single-step drop of
-+the logarithm of `partition`, and the answers read at times 0, 1, 2, 5, 10, 20 and 40. -/
++the logarithm of `partition` (multiplied by 1e12 for printing), and the answers read at times 0, 1, 2, 5, 10, 20 and 40. -/
 +private def trace (eps : Array Episode) (rows : Array (Array (Nat × Float))) (cfg : Setting)
 +    (symbols : String) (resolution : Nat) : String := Id.run do
 +  let mut a := prepare symbols
@@ -56,11 +56,11 @@
 +    let done := step + 1
 +    if [1, 2, 5, 10, 20, 40].any fun t => done == t * resolution then
 +      readings := readings ++ s!" t{done / resolution}={decode a}"
-+  return s!"largest-drop={worst}\t{readings}"
++  return s!"largest-drop-times-1e12={worst * 1e12}\t{readings}"
  
  /-! ## MR-06. A static counterpart on sixteen symbols -/
  
-@@ -366,11 +412,27 @@
+@@ -366,11 +412,31 @@
      let active ← match siteSet with
        | "all" => pure MatchRecall.allSites
        | "centres" => pure MatchRecall.centreSites
@@ -71,6 +71,10 @@
      let g ← MatchRecall.number gain
      MatchRecall.runArm { beta := b, gain := g, active := active } count
        (← MatchRecall.readWords words) (← MatchRecall.readCues cues) output
++  | ["--sites"] =>
++    IO.println s!"all {MatchRecall.allSites.length}; centres {MatchRecall.centreSites.length}; bits {MatchRecall.bitSites.length}; no-shoulders {MatchRecall.noShoulderSites.length}"
++    IO.println s!"bits: {MatchRecall.bitSites}"
++    IO.println s!"site 0 in bits: {MatchRecall.bitSites.contains 0}; every centre in bits: {MatchRecall.centreSites.all MatchRecall.bitSites.contains}"
 +  | ["--trace", beta, gain, steps, siteSet, words, cues] =>
 +    let some count := steps.toNat? | throw (IO.userError "expected steps per unit")
 +    let active ← match siteSet with

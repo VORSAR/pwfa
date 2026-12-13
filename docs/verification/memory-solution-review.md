@@ -15,8 +15,14 @@ Kept current so that a later session can continue.
 - Done: setup, reading of the vision statement, review rules, contribution guide, ADR-100, ADR-109, ADR-132, ADR-133 and the Lean review skill. `lake build` completed at the pinned revision.
 - Done: step 1 of T-02. The three Lean files were read before the note and each statement is paraphrased below.
 - Done, results not yet written up below: the note and ledger were read. T-01: `bash scripts/check-lean-experiments.sh` exits 0 for all 24 files; every theorem of the two proof files depends only on the three standard foundations; CI run `49133202794` ran on `babdcb1` and run `49133731255` on the pinned revision, both successful. T-04: all 160 archived run files regenerate byte for byte from a fresh private build; the six static files and three nearest-word files regenerate; the scorer recount matches the table of L8; the well table matches. T-05: no path of the fourth or fifth word set appears in the branch history or scripts. T-06: the four sources were reopened.
-- Running when this was written: the project simulator on the present design, the headline arm on 600 sampled cues per set and on ten fresh reviewer word sets.
-- Not yet done: scouting reruns, the site-set runs for M-03, the write-up of T-01 to T-08 and M-01 to M-07, the verdict.
+- Running when this was written: the project simulator on the present design, the headline arm on 600 sampled cues per set and on ten fresh reviewer word sets, the scouting reruns.
+- Results in hand that the write-up must carry, in case this session stops here:
+  1. With the 80 sites that carry no bit removed and the 48 bit-carrying sites kept (reviewer's patch, site set `bits`), the headline arm still decodes 16, 16 and 16 of 16 and holds all clean words. With the 32 shoulder sites removed and the 80 no-bit sites kept (`no-shoulders`) it decodes 2, 4 and 0, the same as the workstream's centres arm. The note's sentence "The sites that carry no bit matter to the run" is therefore wrong; the shoulders, which carry a bit, are what matters.
+  2. On all 43,680 corruptions of each set the workstream's static update at sharpness 10.8 returns, on every cue where it is unique, the stored word or mirror image with the largest absolute overlap on the visible positions (41,634, 43,140 and 42,510 cues). It is exact on 42,516, 43,500 and 43,170 cues; the project's nearest-word row is exact on 41,958, 43,320 and 42,780. It returns a mirror image that was never stored on 150, 0 and 30 cues.
+  3. For a word and its mirror image the path of `not_both_isolated` is a common rotation, and such a pair can both be strict minima up to rotation (`memory-solution-review/mirror-words.lean`). "No two words" needs "unless they are mirror images".
+  4. The Krotov and Hopfield abstract does not contain the statement the note attributes to it. Lemma 2.1 of Taylor's paper, one page after the pages the note read, is the known necessary condition that C-01 implies.
+  5. The scouting source for textures has a second texture family and a mode without background rows that the note does not report.
+- Not yet done: the write-up of T-01 to T-08 and M-01 to M-07, the verdict.
 - Next: write the results into the sections below, then the verdict.
 
 ## T-02, step 1: what the Lean files say, written before the note was opened
