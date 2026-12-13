@@ -8,11 +8,10 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The experiment is complete. Protocol frozen at `ba98292`, implementation at `b203a8b`, development runs at `10c0ee9`, selection at `76c91ce`, confirmation at `4785af4`. The write-up below is final apart from the record of the Lean workflow run.
-- **Next step.** Dispatch the Lean workflow on this branch with `gh workflow run lean.yml --ref experiment/pattern-competition` and record the run ID, its result and the commit it ran on under "Lean workflow".
-- **Nothing else is open on this branch.** Selecting a storage rule, changing the comparator, or taking this approach further is for the owner. The comparison across the three branches belongs to the coordinator.
+- **State on 2026-12-13.** The experiment is complete and written up. Protocol frozen at `ba98292`, implementation at `b203a8b`, development runs at `10c0ee9`, selection at `76c91ce`, confirmation at `4785af4`, write-up at `f67919c`. The Lean workflow passed on `f67919c`. See "Lean workflow".
+- **Nothing is open on this branch.** Selecting a storage rule, changing the comparator, or taking this approach further is for the owner. The comparison across the three branches belongs to the coordinator.
 - **Not to be run.** Anything further on the fourth library. Any arm, power or gain outside the frozen tables.
-- **Build.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one. See "Shared build path" under the post-implementation check.
+- **If a run has to be repeated.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one, and follow "Reproduce the experiment". See "Shared build path" under the post-implementation check.
 
 ## The change to the memory
 
@@ -377,6 +376,10 @@ These points use the frozen runs after their results were known. They select not
 - **Where the shared protocol was read.** The shared selection rule does not say whether the controls are candidates or what the smaller departure is. This page fixed both before running. The shared protocol asks for archived controls on every library, and none existed for the third library at gains ¼ and 1. It does not define overall strength for a memory that changes with the field. This page matched the sum of the episode weights and added a bracket control, which the shared confirmation does not include.
 
 **Verification.** The frozen sections, from "The change to the memory" to the end of the internal review, are unchanged since `ba98292` apart from one added link. The Lean scorer and the Lean tally agree on every count that both report, for every archived run. The power-one replays equal the controls byte for byte, and the controls equal the earlier archives wherever one exists. Every symbol of every run agreed between step sizes, and the explicit-matrix replay reproduced every development arm. A trimmed copy of the reproduce commands below was run end to end from a fresh build and reproduced 37 archived files of the original library byte for byte, the selected arm and its explicit-matrix replay among them. The internal review is not independent, and Gate 1 remains open. [Review gates](../verification/review-gates.md)
+
+## Lean workflow
+
+The Lean workflow was dispatched by hand on this branch, because it runs by itself only on `main`. Run `49142087524` ran on commit `f67919c` on 2026-12-13 and finished with success in every step: the check for admitted proofs, the dependency manifest, the library build, the two audits and the research checks, which compile every file under `scripts/experiments/` with warnings treated as errors and run the listed controls. The only commit after it adds this section and changes no Lean file. The documentation check has no manual trigger. It was run locally before every commit that touched Markdown and passed each time. [Workflow run](https://github.com/VORSAR/pwfa/actions/runs/49142087524) · [Research checks](../../scripts/check-lean-experiments.sh)
 
 ## Reproduce the experiment
 
