@@ -16,6 +16,7 @@ The first review and the second look are both written up. Nothing is half-done.
 - First review: revision `43c7586`. Everything named as run was run from a private temporary directory and compared from there. The outputs kept on record are under `memory-solution-review/`.
 - Second look: revision `f563e31`, remedies only, in the section "Second look" at the end of this page. Thirteen of the fourteen findings are closed and RV-06 is closed in part. Two new findings are open, RV-15 and RV-16. The three verdicts do not change.
 - Next, if the workstream answers again: check the one missing qualifier of RV-06 and the three statements of RV-15, and record closure in the same section.
+- Closure: revision `69e8e0e`, in the entry that follows "Second look". RV-06, RV-15 and RV-16 are closed. All sixteen findings are closed and nothing remains open. This line supersedes the two above it.
 - No run was still going when this page was last committed.
 
 ## Verdict
@@ -689,3 +690,21 @@ git diff 43c7586..f563e31 -- docs/research/memory-solution.md
 - Anything on the fourth or fifth word set, by rule.
 
 Second look signed on 2026-12-13 by the assistant, acting as internal reviewer, against revision `f563e31575301047cf9c34d23ee30b8a77bc2098`. Internal and role-separated. No outside reviewer checked the work or this review, and independent Gate 1 remains open.
+
+### Closure of the items the second look left open (2026-12-13)
+
+**Revision examined:** `69e8e0e18287d2d3da8a39774c996e4399f46110` on `research/memory-solution`, against `f563e31`. `git diff --stat f563e31..69e8e0e` shows `docs/research/memory-solution.md` and nothing else, in the two commits `623ccd7` and `69e8e0e`. No Lean file, script or archive changed, so nothing was rebuilt.
+
+| ID | Status | What was checked |
+|---|---|---|
+| RV-06 | Closed | Finding 3 now says "the static form at sharpness 10.8 and above", and gives the reviewer's figures for sharpness 5: it fails on 762, 363 and 184 of the cues where the word is unique. The figures are those of this review and are quoted as the reviewer's. |
+| RV-15 | Closed | The three statements are back, each with a mark that says it had been dropped: under "Checks not run", in the status line of the findings and in finding 6. Each says the adversarial review was internal and role-separated and is not independent Gate 1. The first also names the second look; the other two name the review only, which covers it. |
+| RV-16 | Closed | Marks now stand at every place the finding listed. The corrections under S-3, S-5, L6 and L8, in the two L9 rows and in MW-04 carry the date. "The published way" is withdrawn together with "the known way": option 1 of question 2 now says only that the project's literature note records a second-harmonic term as a published remedy for the stability of stored patterns, and that whether it would create ridges here was not checked. That matches point 2 of the literature note. The T-07 row agrees with objection 4. |
+
+A line-by-line comparison of the note at `69e8e0e` with the first reviewed version at `43c7586` finds one changed place outside the resume and response sections without a mark on its own line, the title of question 2, and its mark stands on the line beneath, as the response says. The log still holds 207 of its 209 first lines word for word; the other two are the L9 rows already described. All 35 links of the note resolve.
+
+**New overstatement:** none found. **Still open:** nothing. The three verdicts stand as the second look left them.
+
+What stays as stated limits, and is no finding: the workstream's account that the extra texture settings were never run cannot be confirmed from anything committed; the link from energy to motion, the symmetric-free form of C-02 and C-05, and C-17 remain unproved, and the note says so. Not checked here: the source behind the literature note's point 2, which was not reopened, and the documentation workflow on the workstream's branch.
+
+Signed on 2026-12-13 by the assistant, acting as internal reviewer, against revision `69e8e0e18287d2d3da8a39774c996e4399f46110`. Internal and role-separated. No outside reviewer checked the work or this review, and independent Gate 1 remains open.
