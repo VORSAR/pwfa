@@ -18,7 +18,7 @@ The subsequent [held-training strength sweep](structural-coupling-at-retrieval.m
 | Evaluation cues | Held-out, deterministic |
 | Recall endpoint | Decode at $t=40$ relative to the simultaneous phase at the origin |
 
-**Damage level for the criterion.** The mission criterion is measured on cues with three flips and three omissions. The recovered setting, two flips and two omissions, is reported beside it. At the recovered setting a comparator with good storage leaves 4.73 to 8.31 points below the best possible score on the development word sets. At three and three it leaves 19.07 to 20.99. [Decision](../decisions/ADR-134.md) · [Room study](../research/room-for-an-advantage.md)
+**Damage level for the criterion.** The mission criterion is measured on cues with three flips and three omissions. The recovered setting, two flips and two omissions, is reported beside it. At the recovered setting a comparator with good storage leaves 4.73 to 8.31 points below the best possible score on the development word sets. At three and three it leaves 19.07 to 20.99. [Decision](../decisions/ADR-134.md) · [Room study](../research/room-for-an-advantage.md) · [Development cue lists](three-and-three-cue-lists.md)
 
 The primary accuracy question is how often the trained system recovers the **entire original 16-bit word** from a corrupted cue at $t=40$, including the flipped and masked positions. A clean encoder score at cue preparation measures the input signal. A high score there can faithfully encode a flipped input. The hidden target is used for scoring after recall. [Recall time and anchor](../decisions/ADR-116.md) · [Held-out benchmark](../decisions/ADR-099.md) · [Clean encoder results](../research/bit-to-phase-map.md#checked-clean-readout-at-the-candidate-radii)
 

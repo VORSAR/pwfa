@@ -29,3 +29,6 @@ lake env lean --run scripts/experiments/mirrored-network-reference.lean --check
 # Check the room-for-an-advantage calculation against the recorded references
 # and its ceiling against a full count of distinct cues.
 lake env lean --run scripts/experiments/recall-headroom.lean --check
+# Check that the cue generator still reproduces the second word set and writes
+# well-formed lists with three flips and three omissions.
+python3 scripts/generate-recall-library.py --check
