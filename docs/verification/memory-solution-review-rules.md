@@ -67,3 +67,7 @@ A report that no solution was found is reviewed in the same way and can stand.
 ## Limits
 
 The assistant that briefed the workstream also wrote these rules, so they guard against a result being fitted to the review and not against a shared blind spot. They quote no figure and rest on common sense, so there was nothing for a Lean program to evaluate. [Standing rule](../decisions/ADR-131.md)
+
+## Amendments
+
+- **2026-12-13:** The owner directed that the three storage branches resume beside this workstream. They use the fourth word set for their own confirmation, so a fifth was generated and committed for one later confirmation of a candidate from this workstream. Its Python Random seeds are 129052 for words and 129053 for corruption and order. Nothing has been run on it and no reference figure has been computed from it. The workstream, the three storage branches and the reviewer do not open it. This amendment was made before any result of the workstream had been read. [Words](../experiments/fifth-library/words.txt) · [Schedule](../experiments/fifth-library/schedule.tsv) · [Generator](../../scripts/generate-recall-library.py) · [Storage branches](../experiments/parallel-storage-branches.md)
