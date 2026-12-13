@@ -6,7 +6,7 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 ## Resume here
 
-**Last updated:** 2026-12-13, session 2, entry L6.
+**Last updated:** 2026-12-13, session 2, entry L7.
 
 **Done**
 
@@ -15,15 +15,15 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 **In progress**
 
-- `scripts/experiments/match-weighted-well.lean`: review MW written, file being written. If it is absent from the branch, it did not yet compile.
+- Nothing half-written. The executable of step 1 below is not started.
 
-**Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4): a match-weighted memory reaches 48/48 in scouting, a textured-background idea failed; placement recorded (L5); block-rotation identity proved in Lean, compiled clean, ledger rows C-01 to C-07 (L6).
+**Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4); placement recorded (L5); block-rotation identity proved (L6, C-01 to C-06); well of the match-weighted energy proved (L7, C-08 to C-10). Both Lean files compile clean locally. CI has not been run yet.
 
 **Next three steps**
 
-1. Review, then write `scripts/experiments/match-weighted-well.lean`: for the match-weighted energy on abstract symbols, the overlap bound $I_\mu+I_\nu\le 1+q^2$ and the well inequality that makes a stored word a strict minimum, with a trapping corollary.
-2. Review, then write `scripts/experiments/match-weighted-recall.lean`: a Lean executable that reruns S-1 to S-4 on the grid at two step sizes, checks that sharpness 0 replays the archived present-design predictions, and archives predictions under `docs/experiments/memory-solution/` for the scorer.
-3. Open the sources for the modern Hopfield energy and the dense associative memory before citing them; then write the findings, the owner questions and the objections, and dispatch CI.
+1. Review, then write `scripts/experiments/match-weighted-recall.lean`: a Lean executable with a `--check` mode, a `--well` mode that evaluates $N(x_0)$ and $N(1)$ on a word file (closes MW-03 and MW-06), and a run mode that writes predictions on the grid for a given sharpness, gain, step count and site set. Sharpness 0 must replay the archived present-design predictions symbol for symbol.
+2. Run it on the three development sets at two step sizes, archive predictions under `docs/experiments/memory-solution/`, recount with the project scorer, and add the `--check` line to `scripts/check-lean-experiments.sh`.
+3. Open the sources for the modern Hopfield energy and the dense associative memory before citing them; write the findings, the owner questions and the objections; dispatch CI and record the run.
 
 ## Log
 
@@ -140,9 +140,15 @@ The lead of L2 is now a set of Lean theorems, rows C-01 to C-06 of the ledger. W
 
 **What this rules out, and what it does not.** It rules out isolated resting states for two or more words under *any* symmetric pair memory with the present retrieval law on symbols. It does not rule out correct decoding at a fixed time, and it says nothing yet about the grid, where the prepared fields have shoulders and are no exact equilibria. **What it points to:** a barrier needs either an energy that is not linear in the squared overlaps or a coupling beyond the first harmonic.
 
+### L7. The well of the match-weighted energy is proved (2026-12-13)
+
+Rows C-08 to C-10. In plain words, for abstract symbols: when each episode's say grows exponentially with its match, a stored word sits at the bottom of a region of states, all of which have strictly higher energy than the word, provided one explicit inequality between two finite sums holds. The region is described by the match with that word alone. A word and its mirror image are one pattern for this energy and are counted together. A path whose energy never rises cannot leave the region once it is inside with low enough energy. The proof uses one new inequality, C-08: the matches of a state with two different words cannot both be large.
+
+What is still missing at this point: numbers showing that the hypothesis holds on the development sets (L8), and any link between this symbol-level statement and the grid.
+
 ## Claims ledger
 
-Every row names its kind, its artifact, the command that reproduces it, what would show it false, what it does not show, and the system it concerns. "Symbols" means a finite set of abstract phase oscillators with no grid. `BR` stands for `scripts/experiments/block-rotation-energy.lean`, reproduced by `lake lean scripts/experiments/block-rotation-energy.lean -- -DwarningAsError=true`.
+Every row names its kind, its artifact, the command that reproduces it, what would show it false, what it does not show, and the system it concerns. "Symbols" means a finite set of abstract phase oscillators with no grid. `BR` stands for `scripts/experiments/block-rotation-energy.lean` and `MW` for `scripts/experiments/match-weighted-well.lean`; each is reproduced by `lake lean <file> -- -DwarningAsError=true`.
 
 | ID | Claim | Kind | Artifact | Would be shown false by | Does not show | System |
 |---|---|---|---|---|---|---|
@@ -152,6 +158,9 @@ Every row names its kind, its artifact, the command that reproduces it, what wou
 | C-04 | A word with strictly higher Ising energy than another word has falling energy from the first partial turn toward it. | Proved in Lean | BR, `higher_word_descends`, `descends_monotonically` | As C-01. | That the flow goes to that particular word. | Symbols |
 | C-05 | A pair coupling that returns two words exactly gives them equal energy and joins them by a path of constant energy. | Proved in Lean | BR, `ising_of_fixed`, `fixed_words_flat` | As C-01. | Anything about a specific decorrelating implementation; the hypothesis is only that the coupling returns each word. | Symbols |
 | C-06 | Under the present pair memory on the sixteen centres, the sum of squared overlaps is 592, 592, 304, 400 on the original set, 544, 544, 288, 288 on the second and 552, 552, 344, 280 on the third, so the complementary pair has strictly the lowest Ising energy on all three. | Exact calculation | BR, `#guard` block | A different count from the three `words.txt` files. | Anything about the 112 other sites. | Sixteen symbols |
+| C-08 | For two words and any state, the two matches satisfy $I_\sigma+I_\tau\le 1+q^2$, where $q$ is the overlap of the words. | Proved in Lean | MW, `two_word_bound`, `match_bound` | A build failure. | A bound for words that are not at $\pm1$, or for fields with shoulders. | Symbols |
+| C-09 | With episodes weighted by $\exp(\beta\cdot\text{match})$: if the explicit number $N(x_0)$ is below $N(1)$, every state whose match with a stored word lies in $[x_0,1)$ has strictly higher energy than that word; and a state with match 1 has the word's pair cosines. | Proved in Lean | MW, `well`, `well_energy`, `full_power_is_word` | A build failure, or a library for which $N(x_0)<N(1)$ fails for every $x_0<1$ (then the theorem says nothing there). | That the hypothesis holds for a given library and $\beta$; see C-11. That a trajectory converges to the word. | Symbols |
+| C-10 | A path along which the energy never rises, started above match $x_0$ with `partition` above $N(x_0)$, keeps its match above $x_0$. | Proved in Lean, conditional | MW, `trapped` | A build failure. | That the retrieval law's trajectories have non-rising energy; that is assumed (`hmono`) and rests on a pencil calculation. | Symbols |
 | C-07 | Scouting figures S-1 to S-5 of L4. | Simulation outside Lean, exploratory | `scripts/scouting/*.c`, commands in L4 | A rerun that differs. | Not reproduced in Lean; not to be quoted as results. | 128-site grid |
 
 
@@ -188,6 +197,8 @@ Every row names its kind, its artifact, the command that reproduces it, what wou
 - **MW-05, trapping is conditional.** The statement about paths assumes that $Z$ does not decrease along the path. That the retrieval law has this property is a pencil calculation (it is a gradient flow of $\log Z$) and is not proved in the file. Say so in the theorem's comment, in the ledger and in the note. *Closed by* the hypothesis `hmono` and that wording.
 - **MW-06, no claim about the benchmark damage.** Two flips and two omissions leave a match of about 0.39 to 0.41. The bound used here cannot certify a region that large when two stored words overlap by a half. Report the damage that is certified and say that the benchmark damage rests on simulation. *Closed by* the table in L8 and the findings.
 - **MW-07, known result.** The energy is the log-sum-exp energy of the modern Hopfield network with a quadratic match. Do not present the well as new mathematics about that energy in general; present it as the statement the mission asks for, in this setting. *Closed by* the wording of the findings and by opening the source before citing it.
+
+**Post-implementation check, 2026-12-13.** `lake lean scripts/experiments/match-weighted-well.lean -- -DwarningAsError=true` exits 0 with no output. The first build failed on one rewriting step in `full_power_is_word` and on two unused-variable warnings; the closing dependency audit reported the unfinished proof, which shows that the audit works. After the fix the audit of the fifteen named theorems passes with only `propext`, `Classical.choice` and `Quot.sound`. The word filter finds nothing. Statement against sentence: `well` compares `partition` at a state with `partition` at the stored word, under the single numeric hypothesis `hN`; it does not say the hypothesis holds for any particular library, which is the job of the calculation in L8. `trapped` assumes `hmono` and continuity of the match along the path. MW-03 and MW-06 stay open until L8.
 
 ## Owner questions
 
