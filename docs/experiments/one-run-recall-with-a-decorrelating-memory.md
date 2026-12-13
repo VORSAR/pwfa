@@ -6,9 +6,9 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol below is frozen. Nothing has been implemented and nothing has been run on any library.
-- **Next step.** Implement: the Lean statements in a new file under `scripts/experiments/`, then the new mode in the simulator, then the post-implementation check on this page.
-- **Then.** Run the six new arms, the three controls and the present-design setting on the three development libraries. Select. Only after the selection is pushed, run the fourth library once.
+- **State on 2026-12-13.** The protocol is frozen at `bc42f13`. The Lean statements, the new simulator mode and the separate checks are implemented and committed. The post-implementation check is not yet recorded on this page. No new arm has been run on any library.
+- **Next step.** Finish the post-implementation check and record it here: the controls of the executable, the three controls and the present-design setting on the three development libraries against the archives, the strength reports, and the replays of earlier modes. All of it must come from a native build in a directory that this branch alone uses, because a first build at a shared scratch path was overwritten by another worker's build. Nothing from that first build may be archived or cited before it is rerun and compared.
+- **Then.** Run the six new arms on the three development libraries. Select. Only after the selection is pushed, run the fourth library once.
 - **Not yet opened.** The fourth library has not been opened, read, listed or run.
 
 ## Background
