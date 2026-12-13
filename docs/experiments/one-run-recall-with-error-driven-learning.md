@@ -6,10 +6,10 @@ This is an authorized experiment and not a design change. The signed pair statis
 
 ## Resume here
 
-**State on 2026-12-13.** The protocol is frozen at `523e988` and the implementation at `25f8d5a`. All nine arms have run on the three development libraries at both step sizes, and their files are archived and scored. The selection has not been made, and the fourth library has not been opened.
+**State on 2026-12-13.** The protocol is frozen at `523e988` and the implementation at `25f8d5a`. All nine arms have run on the three development libraries, and the frozen rule has selected `margin-4096-gain-4`. The fourth library has not been opened.
 
-1. Next step: apply the frozen selection rule to the sums in the results below, write the selection into this page, commit and push it.
-2. Then run the fourth library once with the selected arm and the present memory at the same gain, from two fresh private builds, archive under `docs/experiments/error-driven-learning/fourth/`, score and write up the headline, limits and reproduce commands.
+1. Next step: once this selection is pushed, run the fourth library once with `margin-4096-gain-4` and `present-gain-4` at 320 and 640 steps per time unit, and the memory reports for `margin-4096` and `present` only, from two fresh private builds. Archive under `docs/experiments/error-driven-learning/fourth/` and score.
+2. Then write the headline, limits and reproduce commands, dispatch CI and record the run.
 
 ## Frozen protocol
 
@@ -314,3 +314,11 @@ The simulator was built twice from `25f8d5a` in a private directory, and all 57 
 ### A diagnostic added after the measurement
 
 **DI-01, is a binary word deeper than the stored words?** Finding ED-02 says that a binary word which is shallower than another binary word is no resting state on the bit centers. After the development results were known, the assistant, acting as internal reviewer, asked whether the lost words went to a deeper binary word. A separate Lean executable repeats the frozen training rule and compares the depth of the stored words with the depth of all 65,536 binary words. It was written and run after the results, and it selects nothing. Under the present memory and under margins 8 and 4,096, on all three libraries, no binary word is deeper than the deepest stored word. The deepest binary word is always a stored word or the mirror image of one. The word `0101011010101010`, where the third library ended at margin 4,096, is not deeper than the stored words. The path statement therefore does not explain why the equalized memory lost its words. It concerns binary words on the bit centers only, and the states the oscillator moved to need not be binary there. At margin 8 the clean words that were lost are among the shallower ones on each library, which agrees with the expectation in ED-02. At margin 4,096 on the original library the one clean word that was kept is the shallowest. [Lean executable](../../scripts/experiments/deepest-word-under-error-driven-memory.lean)
+
+## Selection
+
+The frozen rule selects among the six new arms by exact words summed over the three development libraries at the primary step. The sums are 8, 21, 2, 24, 2 and 24 for `margin-8-gain-1`, `margin-8-gain-4`, `margin-4096-gain-1`, `margin-4096-gain-4`, `margin-4096-reversed-gain-1` and `margin-4096-reversed-gain-4`. Two arms tie at 24. Both run at gain 4, so the first tie rule does not separate them. The second tie rule takes the smaller distance from the present memory, summed over the three libraries: 0.501915 for margin 4,096 in file order and 0.502208 in reversed order. The selected arm is **`margin-4096-gain-4`**: margin 4,096, file order, learned gain 4. The last tie rule, file order before reversed, would have chosen the same arm.
+
+Three things stand beside this selection. The selected arm ties with the present memory at the same gain, 24 words each, and does not beat it. Its 24 words are 11, 13 and 0, so it failed completely on one of the three libraries. The two tied arms decoded every symbol alike, so the choice between them changes no prediction on the development libraries.
+
+The confirmation pairs `margin-4096-gain-4` with `present-gain-4` on the fourth library. This selection was committed and pushed before the fourth library was opened.
