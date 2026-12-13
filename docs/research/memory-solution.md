@@ -6,7 +6,7 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 ## Resume here
 
-**Last updated:** 2026-12-13, session 2, entry L2.
+**Last updated:** 2026-12-13, session 2, entry L5.
 
 **Done**
 
@@ -15,14 +15,15 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 **In progress**
 
-- Required reading: all listed research, experiment and mathematics pages and the simulator are read (L1). Still to read: the listed decisions (ADR-093 to ADR-133), the Lean verification guide, and the static reference executables.
-- Theory: one lead on paper (L2), nothing in Lean yet.
+- Lean file for the block-rotation identity: review BR written, file not yet written.
+
+**Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4): a match-weighted memory reaches 48/48 in scouting, a textured-background idea failed; placement recorded (L5).
 
 **Next three steps**
 
-1. Read the listed decisions and the Lean guide; reproduce the simulator controls and the static reference figures and record the outputs.
-2. Check L2 on the smallest exact case, then write the bounded review and the Lean file for the block-rotation identity and its corollaries.
-3. Scout a candidate whose energy is convex in the squared overlaps on sixteen symbols, on the three development sets, before any Lean work on it.
+1. Write and compile `scripts/experiments/block-rotation-energy.lean` (review BR), record the post-implementation check, add ledger rows.
+2. Review, then write the well theorem for the match-weighted energy on abstract symbols.
+3. Review, then write the Lean executable that reruns S-1 to S-4 on the grid at two step sizes and archives predictions for the scorer.
 
 ## Log
 
@@ -66,13 +67,87 @@ This would explain why every variant recovers the complementary pair only (it ha
 
 A second pencil result says what would create a barrier. Write $I_\mu=|\tfrac1n\sum_i\xi^\mu_ie^{i\theta_i}|^2$ for the squared overlap with word $\mu$. A pair memory has energy linear in the $I_\mu$. An energy that is convex in the $I_\mu$ (each word's say grows faster than its match) is concave in $\cos\varphi$ along a block rotation, so both ends can be strict minima with a ridge between them. A second-harmonic term does the same by another route. Both are known memory designs in oscillator form and will be reported as such.
 
+### L3. Review rules read; decisions and remaining setup (2026-12-13)
+
+The coordinator reported three things: a fifth word set exists on main and is off limits like the fourth; the three storage branches have resumed under other workers and are not to be read or built on; and the rules for reviewing this work are fixed on main. The rules page was read with `git show origin/main:docs/verification/memory-solution-review-rules.md` after `git fetch origin main`. Main was not merged. Nothing under the fourth or fifth word set was opened, listed or searched, here or in the main checkout.
+
+The decisions ADR-093, 096, 100, 109, 123, 124, 128, 129, 131, 132 and 133 were read (first 24 non-empty lines of each, which covers the decision and its alternatives). ADR-115, 116, 118, 119, 122 and 125 to 127 were read only through the pages that summarise them. The simulator controls ran clean: `lake env lean --run scripts/experiments/first-trained-recall.lean --check` exits 0.
+
+Two facts from the decisions matter below. ADR-123 lists squared alignment (option B) and a directional statistic (option C) as alternatives that were not selected. ADR-124 gives each episode equal weight in one merged pair memory.
+
+### L4. Scouting outside Lean (2026-12-13, exploratory, not citable figures)
+
+No numerical library is installed for Python, so scouting used two small C programs. Their sources are archived so that every setting tried can be rerun. None of the figures in this entry is reproduced in Lean, and none is quoted as a result. Figures that are quoted later come from the Lean executable of L7. [Scout source](../../scripts/scouting/memory-solution-scout.c) · [Texture scout source](../../scripts/scouting/memory-solution-textures.c)
+
+```sh
+cc -O2 -o scout scripts/scouting/memory-solution-scout.c -lm
+cc -O2 -o tex scripts/scouting/memory-solution-textures.c -lm
+# scout MODE BETA GAIN STEPS_PER_UNIT WORDS SCHEDULE [v|q STRENGTH LAG]   MODE 0 = all 128 sites, 1 = the 16 centres only
+# tex   EPS GAIN STEPS_PER_UNIT WORDS SCHEDULE TEXTURE_KIND
+```
+
+The scout reads the schedule only to build each visible cue and to count hits afterwards. The retrieval function receives the visible cue alone.
+
+**S-1, replay of the present design.** With sharpness 0 the scout is the present design. Exact words on the original, second and third sets: gain ¼ gives 0, 0, 0; gain 1 gives 7, 5, 5; gain 4 gives 8, 8, 8, with 2 of 4 clean words held on each set. These agree with the figures on main.
+
+**S-2, match-weighted episodes (the lead of L2, second paragraph).** Keep the four episode statistics apart and weight episode $\mu$ at each instant by $p_\mu\propto\exp(\beta J_\mu)$, where $J_\mu=z^\dagger m^\mu z/N^2$ is how well the current field matches that episode. $\beta=0$ is the present design. Sum over the three sets, exact words out of 48 and clean words out of 12, at the primary step and at half the step:
+
+| $\beta$ | gain ¼ | gain ½ | gain 1 | gain 2 | gain 4 |
+|---|---|---|---|---|---|
+| 40 | 0 | 16 | 36 | 44 | 45 |
+| 50 | 0 | 26 | 47 | 48 | 48 |
+| 60 | 0 | 39 | 48 | 48 | 48 |
+| 80 | 2 | 45 | 48 | 48 | 48 |
+| 100 | 3 | 45 | 48 | 48 | 48 |
+| 150 | 4 | 46 | 48 | 48 | 48 |
+| 200 | 8 | 46 | 48 | 48 | 48 |
+| 300 | 10 | 46 | 47 | 48 | 48 |
+| 500 | 10 | 46 | 46 | 48 | 48 |
+| 1000 | 10 | 46 | 46 | 47 | 48 (47 at half step) |
+| 3000 | 10 | 46 | 46 | 46 | 46 |
+
+All 12 clean words were held in every cell. The two step sizes agreed in every cell except the one marked. Earlier coarse runs at $\beta=30$ gave 12, 8, 10 at gain 1 and 13, 9, 10 at gain 4 on the three sets.
+
+**S-3, the same with the 112 sites that carry no bit centre removed (MODE 1).** At gain 4: $\beta=30$ gives 5, 7, 5; $\beta=100$ gives 8, 11, 7; $\beta=300$ gives 11, 12, 10; $\beta=1000$ gives 11, 12, 10. At gain 1 the counts are between 0 and 7. All clean words were held. So the shoulders and background change the answer a great deal. The likely reason is observation 3 of L1: without them a wrong bit starts exactly on an equilibrium. This reading is a conjecture.
+
+**S-4, the same with the structural wave coupling switched on.** Sum over the three sets at $\beta=100$ (and the present design at $\beta=0$ in brackets):
+
+| Structural strength and lag | gain 1 | gain 4 |
+|---|---|---|
+| 0.05, zero lag | 47 (22) | 48 (24) |
+| 0.25, zero lag | 12 (24) | 48 (24) |
+| 1, zero lag | 0 (0) | 0 (0) |
+| 0.05, recovered lag | 48 (13) | 48 (24) |
+
+The run at 0.25 and 1 with the recovered lag was cut off by a time limit after one cell (present design, gain 1, strength 0.25: 0) and was not repeated. Weak wave coupling is tolerated. Nowhere did it improve recall.
+
+**S-5, a wave-field idea that failed.** Idea: keep the present storage rule and the present retrieval law unchanged, and hold each training word on its own smooth background phase texture, so that the background can record which word is being recalled. Textures $\varepsilon\sin(2\pi kx/16)$ for $k=1,2,4$ and $\varepsilon\sin(\pi y/4)$ on the rows between the bit rows, with $\varepsilon\in\{0,0.5,1,1.5,1.84,2.4\}$ and gains 1 and 4. Result on the three sets: between 5 and 9 exact words everywhere, never better than the present design by more than one word, and clean words were lost at the larger amplitudes. **Ruled out in this form.** A pencil argument says why: the stored textures enter the memory as real patterns, and two real patterns can always share a phase field in quadrature, so nothing makes one texture win. Only this one family of textures was tried. Winding carriers with a phase-keeping statistic were considered on paper and not run: with a full carrier the origin loses its fixed phase and a word and its mirror image tie exactly.
+
+### L5. Where a candidate of this kind stands under the review rules (2026-12-13)
+
+The review rules place a candidate by the first description that applies. The match-weighted memory of S-2 keeps each episode's statistic apart and consults each one during retrieval. Each episode's statistic determines its word up to mirror image. So the honest placement is **lookup in disguise**, or at best **known method in oscillator form**: its energy is the log-sum-exp energy of the modern Hopfield network applied to quadratic matches, and in the sharp limit it follows the best-matching episode, which is nearest-word lookup. This is recorded now, before any Lean work on it, so that nothing later reads as if it had been discovered afterwards.
+
 ## Claims ledger
 
 No claims yet.
 
 ## Internal reviews
 
-None yet.
+### BR: block-rotation identity (`scripts/experiments/block-rotation-energy.lean`)
+
+**Reviewed 2026-12-13 against `36004e7`, before the file was written.** The assistant, acting as internal reviewer. The review is internal and role-separated. No outside reviewer checked it, and independent Gate 1 remains open. [Review policy](../decisions/ADR-109.md) · [Reviewer identity](../decisions/ADR-132.md)
+
+**Bounded contract.** A finite set of phase oscillators with a real symmetric coupling $C$, energy $E(\theta)=-\tfrac12\sum_{ij}C_{ij}\cos(\theta_i-\theta_j)$ and velocity $v_i=\sum_jC_{ij}\sin(\theta_j-\theta_i)$. The file proves an identity for $E$ along the rigid rotation of a subset, its consequences at an equilibrium, and their specialisation to words written as $\pm90°$. It concerns abstract symbols only. It makes no statement about trajectories, the 128-site grid, shoulders, the readout time, or any coupling that is not first-harmonic with zero lag.
+
+- **BR-01, symmetry is used once and must be visible.** The cosine part of the identity holds for any $C$. Symmetry is needed only to identify the sine coefficient with the net torque on the block. State it as a hypothesis of exactly the theorems that use it. *Closed by* the hypothesis `hC : ∀ i j, C i j = C j i` on those theorems only.
+- **BR-02, "equilibrium" must be the simulator's notion.** Define velocity as the simulator does with structure off, up to the positive factor $g/N$, and define equilibrium as every velocity being zero. *Closed by* `velocity` and the hypothesis `h0 : ∀ i, velocity C θ i = 0`.
+- **BR-03, do not overstate "not a minimum".** From $E(\varphi)=E(0)$ for all $\varphi$ one gets "not a strict minimum", and from $E(\pi)<E(0)$ one gets "not a minimum". Neither says where a trajectory goes. State the conclusions as inequalities on $E$ along the path, and prove separately that the path changes a relative phase, so that it is no global rotation. *Closed by* `no_barrier`, `flat_line`, `never_rises` and `rotate_changes_relative_phase`.
+- **BR-04, words.** A word is a function into $\{1,-1\}$ with phase $\tfrac{\pi}{2}\sigma_i$. Prove that it is an equilibrium for every $C$, that its energy is the Ising energy, and that the half-turn of $S$ gives the energy of the word flipped on $S$. Do not assume anything about how $C$ was learned. *Closed by* `word_equilibrium`, `energy_word`, `energy_half_turn_word`.
+- **BR-05, the statement "at most one".** The claim must be a disjunction for two arbitrary distinct words: for at least one of them the energy never rises along the path to the other. It must not be stated for the grid. A word and its mirror image differ on every symbol; whether that path is a global rotation depends on whether a reference symbol is included, so say so in the note. *Closed by* `not_both_isolated` and the note's wording.
+- **BR-06, the decorrelating memory.** Any $C$ that returns two words exactly gives them the same Ising energy. Prove that, so that the flat line between them is a theorem and no numerical observation. *Closed by* `ising_of_fixed` and `fixed_words_flat`.
+- **BR-07, development sets.** The link to the three sets is an exact integer calculation on the sixteen centres with the present pair memory, checked with `#guard`. Label it a calculation. Hard-code the twelve words and say that they duplicate the three `words.txt` files. *Closed by* the `#guard` block and this label.
+- **BR-08, smallest exact case.** Include a two-oscillator instance where everything can be checked by hand. *Closed by* the `example` at the end of the file.
+
 
 ## Owner questions
 
