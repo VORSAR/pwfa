@@ -6,10 +6,10 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol is frozen at `bc42f13` and the implementation is at `db39090`. The development runs are recorded at `ccc27fd`. The selection below is made by the frozen rule: `field-gain-4`, with `present-gain-4` as its paired control.
-- **Next step.** Run the fourth library once, from a private build of the simulator at `db39090`: `field-gain-4` and `present-gain-4`, each at 320 and 640 steps per time unit, on the 16 cues and four clean probes. Archive, score and tally. Then repeat `field-gain-4` on it with the separate calculation, and compute the static decorrelating reference on its 16 cues.
-- **Then.** Write the headline pair, the limits and the reproduce commands, and dispatch CI.
-- **Not yet opened.** At the time of the selection the fourth library has not been opened, read, listed or run. No arm other than the selected one and its control may be run on it.
+- **State on 2026-12-13.** The experiment is complete. The protocol was frozen at `bc42f13`, the implementation is at `db39090`, the development runs are recorded at `ccc27fd` and the selection at `2aee928`. The fourth library was then run once with `field-gain-4` and `present-gain-4`, and the headline pair, the limits and the reproduce commands are recorded below.
+- **Result in brief.** On the fourth library the selected whole-field memory recovered 16/16 words in one run and the present memory at the same gain 8/16. These are development results. [Headline](#confirmation-on-the-fourth-library)
+- **Next step.** Dispatch the Lean workflow on this branch and record the run ID and the commit it ran on in the last section of this page. Nothing else is open on this branch.
+- **Not to be done.** No further arm may be run on the fourth library. Selecting a storage rule is a separate owner decision.
 - **Build path.** Build and run only in a directory that this branch alone uses, as the reproduce commands do with `mktemp -d`. The reason is recorded at the end of the post-implementation check.
 
 ## Background
@@ -312,3 +312,110 @@ On every library `field` returns each kept pattern with a smaller factor than fo
 Summed over the three development libraries at the primary step, the six new arms recovered 3, 29, 45, 46, 21 and 46 words out of 48, in the order `words-gain-1`, `words-gain-4`, `field-gain-1`, `field-gain-4`, `field-light-gain-1` and `field-light-gain-4`. `field-gain-4` and `field-light-gain-4` tie at 46. Both run at gain 4, so the rule for the lower gain does not separate them. The frozen order of departure places `field` before `field-light`. **The selected arm is `field-gain-4`.** Its paired control on the fourth library is `present-gain-4`, which recovered 24 of the same 48 words.
 
 Every symbol of the selected arm agreed between the two step sizes on all three libraries, and the separate calculation reproduced every one. `field-gain-1` recovered one word fewer, 45, with a quarter of the integration steps. It is not run on the fourth library, because the shared protocol allows the selected arm and its control only. The selection was made before the fourth library was opened, read, listed or run.
+
+## Confirmation on the fourth library
+
+**Headline.** On the fourth library the selected arm, `field-gain-4`, recovered **16/16** corrupted words in one run. The present memory at the same gain, `present-gain-4`, recovered **8/16** on the same cues. Both ran once, after the selection was pushed at `2aee928`, with the simulator at `db39090`. Both are development results. [Predictions](decorrelating-memory/fourth) · [Fourth library](fourth-library/schedule.tsv)
+
+| Fourth library | Exact words | Coverage | Initially correct bits retained | Flips corrected | Omitted bits recovered | Exact clean probes | All four clean words held | Weakest anchored score | Integration steps per cue |
+|---|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| `field-gain-4`, selected arm | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | yes | 0.999619 | 12,800 |
+| `present-gain-4`, paired control | 8/16 | 16/16 | 147/192 | 27/32 | 26/32 | 2/4 | no | 0.068711 | 12,800 |
+| Hopfield network on the present memory, static reference | 15/16 | | | | | | | | |
+| Static decorrelating rule, reference | 16/16 | | | | | | | | |
+| Nearest stored word, static reference | 16/16 | | | | | | | | |
+
+The table uses the primary step. Every symbol of both runs repeated at the refined step, with 25,600 steps per cue. Every answer was complete.
+
+- **The pair, cue by cue.** Eight cues are exact in both runs and eight in the selected arm only: `001`, `002`, `005`, `006`, `008`, `009`, `014` and `015`. None is exact in the control only, and none is missed by both. The eight cues gained are the eight cues of the two words outside the complementary pair. The control decoded each of them exactly as a word of the pair, six or eight bits from its target. Its clean probes `word-3` and `word-4` decode as word 1 and word 2, with six and eight bits changed.
+- **The static references.** The Hopfield network on the present memory recovers 15 of these 16 cues, as the shared protocol states. In one run the oscillator with the present memory reached 8, so on this library it stays well below what its own memory allows in a static calculation. The selected arm reached the 16 that the static decorrelating rule and nearest-word lookup also recover. Against the Hopfield reference it is one cue ahead. That margin is no measure of the mission criterion. [Static executable](../../scripts/experiments/memory-rule-reference.lean)
+- **Strength on this library.** The ranks are 3 and 4 and the strengths per pattern are 32 and 14.021279, as on the development libraries. The present memory returns the common pattern with factor 86.021 and the three kept word patterns with 21.919, 11.830 and 10.746. `field` returns each with 32, less than four times the present factor in every case. [Strength report](decorrelating-memory/fourth/strength.txt)
+- **Checks on the archived run.** The separate calculation reproduced all 320 symbols of the selected arm, with mean anchored scores of +1.0000 for the correctly presented, flipped and omitted positions. The Lean scorer and the separate tally agree on every count. The scorer finds 16 distinct visible cues and none shared between targets, as the shared protocol states.
+- **What was run on the fourth library.** The strength report, the two arms at two step sizes each, the separate calculation of the selected arm, the static reference executable and the scorer. Nothing else. The control has no earlier archive on this library. It is new, and nothing earlier vouches for it.
+
+**All four libraries.** With the selected arm one run recovered 16, 15 and 15 of 16 words on the three development libraries and 16 on the fourth. The present memory at the same gain recovered 8 on each. The selected arm kept every clean word on all four libraries. The three development figures took part in the selection, and the fourth did not.
+
+**Verification.** The protocol was frozen before the implementation, the implementation before any run of a new arm, and the selection before the fourth library was opened. Every symbol agreed between the two step sizes in all 36 pairs of arm and library on the development libraries, the controls and the present-design setting included, and in the two runs of the fourth library, with 320 symbols each. The separate calculation reproduced all 5,760 symbols of the new arms on the development libraries and the 320 of the selected arm on the fourth. The Lean scorer reproduced the exact-word, coverage, flip and omitted-bit counts from the archived files, and the separate tally agreed and supplied the retained bits, the clean-probe words and the destinations of the misses. A fresh native build in another private directory reproduced the archived files of one control and one new arm on the original library, and its strength report, byte for byte. These are development results. The held-out benchmark and independent Gate 1 remain open. [Review gates](../verification/review-gates.md)
+
+## Limits
+
+- **Development results.** The figures rest on 48 development cues and 16 confirmation cues, on four libraries of four 16-bit words with one complementary pair each, under one corruption rule. The selection was made among six arms on the development libraries, and the headline comes from one run of the fourth library. Nothing here speaks to the mission criterion. The held-out benchmark stays untouched. [Mission criterion](../decisions/ADR-100.md)
+- **The memory is computed and is not learned by the oscillator.** The sequential step needs what the memory already returns for the held word and one number shared by all sites. No oscillator dynamics that carries out such a step was tested. The words were held clean while the memory was formed, as in the present held training.
+- **Capacity is untested.** The rule needs independent patterns. With four words the whole-field projection has rank 4 on 128 sites. How recall changes with more words, longer words or other corruption rates is open.
+- **Mirror images.** A real symmetric memory holds the mirror image of every stored word. For the two words outside the complementary pair that image is not a stored word, and one development cue settled on one. Nearest-word lookup among the four stored words does not face these extra states.
+- **Strength is matched by one convention.** By the trace of the whole memory `field` equals the present memory. By strength per word pattern it is 2.28 times the mean of the present word part, 32 against 14.02. `field-light` removes that advantage and recovered the same words at gain 4 on the development libraries. It was not run on the fourth library.
+- **One family of trajectories.** The four whole-field arms read one family at four effective times. The experiment separates the storage rule from effective time only through the paired control at the same gain.
+- **The comparator changes with the memory.** The matched comparator of ADR-133 is a Hopfield network on the same stored memory. On the decorrelating memory the static sign updates recover more than on the present one, so the comparison that the mission criterion needs is against that figure and is not made here. Nearest-word lookup recovers every scheduled cue of all four libraries. [Comparator](../decisions/ADR-133.md)
+- **Departure from accepted decisions.** The arms give up the equal episode weights of ADR-124, because the complementary pair no longer counts twice, and they run at learned gains above the ¼ of ADR-093. Both remain in force. Adopting a storage rule or a gain is a separate owner decision. [Episode weights](../decisions/ADR-124.md) · [Gain law](../decisions/ADR-093.md)
+- **Clean probes under the whole-field memory.** A clean word is at rest there by construction. A held probe shows a resting state and rules out only instabilities fast enough to grow from rounding within the run.
+- **Review.** The review is internal. The separate calculation was written by the same hand as the simulator, so it guards against slips in the code and not against a shared misreading. Independent Gate 1 remains open. [Review gates](../verification/review-gates.md)
+
+## Reproduce the runs
+
+Build the [Lean simulator](../../scripts/experiments/first-trained-recall.lean) in a directory of your own. The new mode takes one named arm and its steps per time unit, which must be 80 or 160 times the gain of the arm. Each arm is its own process, so arms can run side by side. Each output folder holds the predictions, the clean probes and the weakest anchored score, as in the archive.
+
+```sh
+run_dir=$(mktemp -d)
+scorer=scripts/experiments/recall-scoring.lean
+checks=scripts/decorrelating-memory-checks.py
+lake lean scripts/experiments/decorrelating-memory.lean -- -DwarningAsError=true
+lean -c "$run_dir/simulator.c" scripts/experiments/first-trained-recall.lean
+leanc -O3 -o "$run_dir/simulator" "$run_dir/simulator.c"
+"$run_dir/simulator" --check
+for pair in original:docs/experiments/first-recall \
+    second:docs/experiments/queried-bit-recall/replication third:docs/experiments/third-library; do
+  lib=${pair#*:}; out="$run_dir/${pair%%:*}"; mkdir -p "$out"
+  lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$out/cues.tsv"
+  awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$out/clean.tsv"
+  "$run_dir/simulator" --stored-strength "$lib/words.txt" > "$out/strength.txt"
+  for arm in present-gain-quarter:20 present-gain-1:80 present-gain-4:320 \
+      patterns-present-gain-quarter:20 patterns-present-gain-1:80 patterns-present-gain-4:320 \
+      words-gain-1:80 words-gain-4:320 field-gain-1:80 field-gain-4:320 \
+      field-light-gain-1:80 field-light-gain-4:320; do
+    name=${arm%%:*}; primary=${arm#*:}; refined=$((2 * primary))
+    for steps in "$primary" "$refined"; do
+      "$run_dir/simulator" --stored-memory "$name" "$steps" "$lib/words.txt" "$out/cues.tsv" \
+        "$out/$name/steps-$steps"
+    done
+    lean --run "$scorer" "$lib/schedule.tsv" "$out/$name/steps-$primary/direct.tsv"
+    lean --run "$scorer" "$out/clean.tsv" "$out/$name/steps-$primary/direct-clean.tsv"
+    python3 "$checks" agree "$out/$name/steps-$primary/direct.tsv" "$out/$name/steps-$refined/direct.tsv"
+    python3 "$checks" tally "$lib/schedule.tsv" "$lib/words.txt" \
+      "$out/$name/steps-$primary/direct.tsv" "$out/$name/steps-$primary/direct-clean.tsv"
+    case "$name" in present-*|patterns-*) continue ;; esac
+    python3 "$checks" factored "$name" "$lib/words.txt" "$out/cues.tsv" "$out/$name/separate.tsv" \
+      "$out/$name/scores.tsv"
+    cat "$out/$name/steps-$primary/direct.tsv" "$out/$name/steps-$primary/direct-clean.tsv" \
+      > "$out/$name/simulator.tsv"
+    python3 "$checks" agree "$out/$name/simulator.tsv" "$out/$name/separate.tsv"
+    lean --run "$scorer" --compare-durations "$lib/schedule.tsv" \
+      "$out/present-gain-${name##*-}/steps-$primary/direct.tsv" "$out/$name/steps-$primary/direct.tsv"
+  done
+done
+```
+
+The paired scorer labels its two inputs by training duration. Here the first input is the control and the second is the new arm. The confirmation used the selected arm and its paired control only.
+
+```sh
+lib=docs/experiments/fourth-library; out="$run_dir/fourth"; mkdir -p "$out"
+lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$out/cues.tsv"
+awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$out/clean.tsv"
+"$run_dir/simulator" --stored-strength "$lib/words.txt" > "$out/strength.txt"
+for name in field-gain-4 present-gain-4; do
+  for steps in 320 640; do
+    "$run_dir/simulator" --stored-memory "$name" "$steps" "$lib/words.txt" "$out/cues.tsv" \
+      "$out/$name/steps-$steps"
+  done
+  lean --run "$scorer" "$out/clean.tsv" "$out/$name/steps-320/direct-clean.tsv"
+  python3 "$checks" agree "$out/$name/steps-320/direct.tsv" "$out/$name/steps-640/direct.tsv"
+  python3 "$checks" tally "$lib/schedule.tsv" "$lib/words.txt" \
+    "$out/$name/steps-320/direct.tsv" "$out/$name/steps-320/direct-clean.tsv"
+done
+lean --run "$scorer" --compare-durations "$lib/schedule.tsv" \
+  "$out/present-gain-4/steps-320/direct.tsv" "$out/field-gain-4/steps-320/direct.tsv"
+python3 "$checks" factored field-gain-4 "$lib/words.txt" "$out/cues.tsv" "$out/separate.tsv" "$out/scores.tsv"
+cat "$out/field-gain-4/steps-320/direct.tsv" "$out/field-gain-4/steps-320/direct-clean.tsv" \
+  > "$out/simulator.tsv"
+python3 "$checks" agree "$out/simulator.tsv" "$out/separate.tsv"
+lake env lean --run scripts/experiments/memory-rule-reference.lean --roster "$lib/words.txt" "$lib/schedule.tsv"
+```
