@@ -6,10 +6,11 @@ This is an authorized experiment and not a design change. The signed pair statis
 
 ## Resume here
 
-**State on 2026-12-13.** The protocol is frozen at `523e988` and the implementation at `25f8d5a`. All nine arms have run on the three development libraries, and the frozen rule has selected `margin-4096-gain-4`. The fourth library has not been opened.
+**State on 2026-12-13.** The experiment is complete. The protocol was frozen at `523e988`, the implementation at `25f8d5a`, the development runs were archived at `7214a0f`, and the selection was pushed at `aef1963` before the fourth library was opened. The fourth library was then run once.
 
-1. Next step: once this selection is pushed, run the fourth library once with `margin-4096-gain-4` and `present-gain-4` at 320 and 640 steps per time unit, and the memory reports for `margin-4096` and `present` only, from two fresh private builds. Archive under `docs/experiments/error-driven-learning/fourth/` and score.
-2. Then write the headline, limits and reproduce commands, dispatch CI and record the run.
+- **Headline.** On the fourth library the selected arm `margin-4096-gain-4` recovered 11/16 words in one run and the present memory at the same gain 8/16. On the three development libraries the same arm recovered 11, 13 and 0 words against 8, 8 and 8. [Confirmation](#confirmation-on-the-fourth-library) · [Development results](#results-on-the-development-libraries)
+- **Nothing is left to run in this branch.** No arm may be added and the fourth library may not be run again. Choosing a storage rule is a separate owner decision. [Limits](#limits)
+- **If work resumes here,** start from the reproduce commands and build in a private directory. [Reproduce](#reproduce-the-runs)
 
 ## Frozen protocol
 
@@ -322,3 +323,132 @@ The frozen rule selects among the six new arms by exact words summed over the th
 Three things stand beside this selection. The selected arm ties with the present memory at the same gain, 24 words each, and does not beat it. Its 24 words are 11, 13 and 0, so it failed completely on one of the three libraries. The two tied arms decoded every symbol alike, so the choice between them changes no prediction on the development libraries.
 
 The confirmation pairs `margin-4096-gain-4` with `present-gain-4` on the fourth library. This selection was committed and pushed before the fourth library was opened.
+
+## Confirmation on the fourth library
+
+**Headline.** On the fourth library the selected arm, `margin-4096-gain-4`, recovered **11/16** corrupted words in one run. The present memory at the same gain, the paired control, recovered **8/16**. Both used 12,800 integration steps per cue. On the same cues the Hopfield network on the present pair memory recovers 15/16 and nearest-word lookup 16/16. [Predictions](error-driven-learning/fourth) · [Static references](parallel-storage-branches.md#shared-protocol)
+
+| Memory | Gain | Steps per cue | Exact words | Coverage | Initially correct bits kept | Flips corrected | Omitted bits recovered | Exact clean probes | All four clean words held | Weakest anchored score |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| Margin 4,096, selected | 4 | 12,800 | 11/16 | 16/16 | 167/192 | 26/32 | 30/32 | 3/4 | no | 0.000737 |
+| Present, paired control | 4 | 12,800 | 8/16 | 16/16 | 147/192 | 27/32 | 26/32 | 2/4 | no | 0.068711 |
+
+The table uses the primary step. Every symbol of both arms repeated at the refined step with 25,600 steps per cue, and both weakest scores repeated to the last printed digit. Every answer was complete. The fourth library was run once, with these two arms only, after the selection had been pushed at `aef1963`.
+
+**Paired by cue ID.** Seven cues were exact in both arms. Four were exact only with the selected arm: 002, 008, 014 and 015. One was exact only with the control: 016. Four were exact in neither. The difference is three words out of sixteen.
+
+**By target word.** The control's eight exact cues are the eight cues of the complementary pair, words 1 and 2. The selected arm recovered 3, 4, 4 and 0 cues of words 1 to 4. It recovered every cue of word 3 and no cue of word 4.
+
+**Clean probes.** With the selected arm, clean word 4 decoded as `1110100101010101`, which is no stored word and differs from word 4 in five bits. Words 1, 2 and 3 were exact. With the control, clean words 3 and 4 decoded as words 1 and 2. Neither arm held all four clean words at $t=40$.
+
+**The memory.** Training at margin 4,096 converged in 217 passes on the fourth library. The total weight of a position lies between 0.854 and 1.243 times the present one. The links between bit centers have 0.905 of the present root-mean-square strength and 0.929 of its largest row sum, so neither strength ratio exceeds one. The distance from the present memory is 0.115. The depths of the four words are 70.47, 70.47, 70.47 and 67.23. Word 4, the one that was lost, is the shallowest. Under the present memory the depths are 116, 116, 56 and 48.
+
+**Static reading of the same memories.** The static reading of the present memory recovers 15/16 scheduled cues and 81.66% of all 43,680 corruptions, which equals the two figures fixed in the shared protocol. The static reading of the selected memory recovers 16/16 scheduled cues and 93.89% of all corruptions, and it holds all four clean words. As frozen, these two memories are the only ones for which a report was made on the fourth library.
+
+**Reading.** On this library the error-driven memory recovered three more words than the present memory at the same gain and the same number of steps, and it recovered a word outside the complementary pair. It did not reach the static reading of its own memory, 16/16, and it lost one stored word. Its weakest anchored score is 0.000737, so at least one symbol was read very close to the decision line, about 700 times the dead band. Over all four libraries the selected arm recovered 11, 13, 0 and 11 words, 35 of 64, and the present memory at gain 4 recovered 8 on each, 32 of 64. The failure on the third library is part of this result.
+
+**Verification.** The simulator was built twice more from the unchanged source in a private directory, and its controls passed on both builds. Both builds gave identical files, and the archive is one of the two sets. The Lean scorer and the separate tally agree on every count in the table.
+
+## Limits
+
+- **Small and partly used data.** Every figure rests on 16 cues per library and one run per cue. The three development libraries had been used before, and the selection was made on them. The fourth library is one unseen library. The held-out benchmark stays untouched, and nothing here is a claim about the mission criterion. [Mission criterion](../decisions/ADR-100.md)
+- **No gain in total on the development libraries.** The selected arm tied with the present memory at the same gain, 24 words each, and it recovered nothing on the third library. Why the third library fails is not explained. The diagnostic DI-01 rules out one explanation and offers no other.
+- **Not at rest.** The readout is at $t=40$ only. The error-driven arms at gain 4 have weak anchored scores, and on the original library the selected arm returned eleven exact cues while three of its four clean words had moved. An exact cue here is a reading at one time and no proof of a resting state.
+- **Slow at gain 1.** With total weight matched, the error-driven memories have 80% to 93% of the present memory's root-mean-square link strength. At gain 1 they corrected fewer flips than the present memory and recovered 8 and 2 words against 17. No gain between 1 and 4 and none above 4 was run.
+- **The oscillator stays below the static reading.** The static reading of the selected memory allows 14, 12, 15 and 16 scheduled cues on the four libraries. One run reached 11, 13, 0 and 11.
+- **One gate, static.** The gate reads the memory with the word held. A gate that tests the running oscillator was not tried. Margin 8 in reversed order was not run on the oscillator.
+- **More than the agreement between positions changes.** A position that learns more gets stronger links to its own shoulders and to the background as well. The experiment does not separate this from the change in the agreement between positions.
+- **Order was tested where it matters least.** At margin 4,096 the reversed order changed no symbol. At margin 8 the order changes the memory and its static reading, and that case was not run on the oscillator.
+- **Lean covers the algebra.** The statements concern finite sums and the bit centers alone. They model neither the 128-site grid nor a trajectory. DI-01 was added after the results were known.
+- **Internal review only.** The protocol, the implementation and the results were checked by the assistant acting as internal reviewer. No outside reviewer checked them, and independent Gate 1 remains open. [Review gates](../verification/review-gates.md)
+- **Comparator.** A better pair memory improves the classical comparator too. The static reading of the selected memory is above the oscillator on three of the four libraries. [Comparator](../decisions/ADR-133.md)
+
+## Reproduce the runs
+
+Build the [Lean simulator](../../scripts/experiments/first-trained-recall.lean) in a private directory. An arm is named with its steps per time unit, and its files go to a folder named after both. The memory mode writes the training reports and static readings.
+
+```sh
+run_dir=$(mktemp -d)
+scorer=scripts/experiments/recall-scoring.lean
+lake lean scripts/experiments/error-driven-memory.lean -- -DwarningAsError=true
+lean -c "$run_dir/pilot.c" scripts/experiments/first-trained-recall.lean
+leanc -O3 -o "$run_dir/pilot" "$run_dir/pilot.c"
+"$run_dir/pilot" --check
+"$run_dir/pilot" --error-driven-synthetic
+arms="present-gain-quarter:20 present-gain-1:80 present-gain-4:320 margin-8-gain-1:80 margin-8-gain-4:320"
+arms="$arms margin-4096-gain-1:80 margin-4096-gain-4:320 margin-4096-reversed-gain-1:80 margin-4096-reversed-gain-4:320"
+for pair in original:docs/experiments/first-recall second:docs/experiments/queried-bit-recall/replication \
+    third:docs/experiments/third-library; do
+  name=${pair%%:*}; lib=${pair#*:}; out="$run_dir/$name"
+  mkdir -p "$out"
+  lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$run_dir/$name-cues.tsv"
+  awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$run_dir/$name-clean.tsv"
+  "$run_dir/pilot" --error-driven-memory "$lib/words.txt" "$run_dir/$name-cues.tsv" "$out"
+  for spec in $arms; do
+    arm=${spec%%:*}; steps=${spec#*:}
+    for n in "$steps" $((2 * steps)); do
+      "$run_dir/pilot" --error-driven "$arm" "$n" "$lib/words.txt" "$run_dir/$name-cues.tsv" "$out"
+    done
+    lean --run "$scorer" "$lib/schedule.tsv" "$out/$arm/steps-$steps/direct.tsv"
+    lean --run "$scorer" "$run_dir/$name-clean.tsv" "$out/$arm/steps-$steps/direct-clean.tsv"
+  done
+  for memory in present margin-8 margin-8-reversed margin-4096 margin-4096-reversed; do
+    lean --run "$scorer" "$lib/schedule.tsv" "$out/memory/$memory/static.tsv"
+  done
+  lean --run "$scorer" --compare-durations "$lib/schedule.tsv" \
+    "$out/present-gain-4/steps-320/direct.tsv" "$out/margin-4096-gain-4/steps-320/direct.tsv"
+  python3 scripts/tally-error-driven-recall.py "$lib" "$out"
+  diff -r "$out" "docs/experiments/error-driven-learning/$name"
+done
+```
+
+The paired scorer labels its two inputs by training duration. Here the first input is the control and the second is the new arm. The static prediction files carry the endpoint label `40` because the scorer's format requires it. A static reading has no time. The last line of the loop compares the new files with the archive. The controls can be compared with the earlier archives in the same way.
+
+```sh
+for name in original second; do
+  for spec in quarter:20 1:80 4:320; do
+    gain=${spec%%:*}; steps=${spec#*:}
+    for n in "$steps" $((2 * steps)); do
+      diff -r "$run_dir/$name/present-gain-$gain/steps-$n" \
+        "docs/experiments/longer-effective-time/$name/gain-$gain/steps-$n"
+    done
+  done
+done
+for n in 320 640; do
+  diff -r "$run_dir/third/present-gain-4/steps-$n" "docs/experiments/second-harmonic-term/third/gain-4/steps-$n"
+done
+```
+
+The confirmation used the selected arm, the paired control and their two memory reports only.
+
+```sh
+name=fourth; lib=docs/experiments/fourth-library; out="$run_dir/$name"
+mkdir -p "$out"
+lean --run "$scorer" --export-cues "$lib/schedule.tsv" > "$run_dir/$name-cues.tsv"
+awk '{printf "word-%d\t%s\t................\n", NR, $0}' "$lib/words.txt" > "$run_dir/$name-clean.tsv"
+for arm in margin-4096-gain-4 present-gain-4; do
+  for n in 320 640; do
+    "$run_dir/pilot" --error-driven "$arm" "$n" "$lib/words.txt" "$run_dir/$name-cues.tsv" "$out"
+  done
+  lean --run "$scorer" "$lib/schedule.tsv" "$out/$arm/steps-320/direct.tsv"
+  lean --run "$scorer" "$run_dir/$name-clean.tsv" "$out/$arm/steps-320/direct-clean.tsv"
+done
+for memory in margin-4096 present; do
+  "$run_dir/pilot" --error-driven-memory "$lib/words.txt" "$run_dir/$name-cues.tsv" "$out" "$memory"
+  lean --run "$scorer" "$lib/schedule.tsv" "$out/memory/$memory/static.tsv"
+done
+lean --run "$scorer" --compare-durations "$lib/schedule.tsv" \
+  "$out/present-gain-4/steps-320/direct.tsv" "$out/margin-4096-gain-4/steps-320/direct.tsv"
+python3 scripts/tally-error-driven-recall.py "$lib" "$out"
+diff -r "$out" docs/experiments/error-driven-learning/fourth
+```
+
+The diagnostic DI-01 has its own executable.
+
+```sh
+lean --run scripts/experiments/deepest-word-under-error-driven-memory.lean --check
+for lib in docs/experiments/first-recall docs/experiments/queried-bit-recall/replication \
+    docs/experiments/third-library; do
+  lean --run scripts/experiments/deepest-word-under-error-driven-memory.lean "$lib/words.txt"
+done
+```
