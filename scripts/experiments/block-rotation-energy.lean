@@ -297,9 +297,10 @@ theorem flip_differ (σ τ : ι → ℝ) (hσ : ∀ i, σ i = 1 ∨ σ i = -1)
       ring
     · exact absurd (hs.trans ht.symm) h
 
-/-- BR-05. **No two words are both isolated.** Take any symmetric pair coupling and any two
-words. For at least one of them, the energy never rises along the path that turns it into
-the other. That word is no strict minimum of the energy. -/
+/-- BR-05. Take any symmetric pair coupling and any two words. For at least one of them,
+the energy never rises along the path that turns it into the other. Narrowed after review
+(RV-01): for a word and its mirror image the path is a common rotation and this statement
+has no content; `distinct_words_not_both_isolated` below states the case that has. -/
 theorem not_both_isolated (C : ι → ι → ℝ) (hC : ∀ i j, C i j = C j i) (σ τ : ι → ℝ)
     (hσ : ∀ i, σ i = 1 ∨ σ i = -1) (hτ : ∀ i, τ i = 1 ∨ τ i = -1) :
     (∀ φ, energy C (rotate (differ σ τ) φ (wordPhase σ)) ≤ energy C (wordPhase σ)) ∨
@@ -315,6 +316,51 @@ theorem not_both_isolated (C : ι → ι → ℝ) (hC : ∀ i j, C i j = C j i) 
     apply never_rises C hC (wordPhase τ) (word_equilibrium C τ hτ)
     rw [energy_half_turn_word C τ hτ, flip_differ τ σ hτ hσ, energy_word C τ hτ]
     exact h
+
+omit [DecidableEq ι] in
+/-- RV-01, added after review. Two words that are neither equal nor mirror images differ
+on some symbol and agree on some symbol. The block that turns one into the other is then
+neither empty nor everything, so by `rotate_changes_relative_phase` the path changes a
+relative phase. -/
+theorem differ_proper (σ τ : ι → ℝ) (hσ : ∀ i, σ i = 1 ∨ σ i = -1)
+    (hτ : ∀ i, τ i = 1 ∨ τ i = -1) (hne : σ ≠ τ) (hmirror : σ ≠ fun i => -τ i) :
+    (∃ i, i ∈ differ σ τ) ∧ (∃ j, j ∉ differ σ τ) := by
+  constructor
+  · obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
+    exact ⟨i, by simp [differ, hi]⟩
+  · obtain ⟨j, hj⟩ := Function.ne_iff.mp hmirror
+    have hj' : σ j ≠ -τ j := hj
+    have hsame : σ j = τ j := by
+      rcases hσ j with hs | hs <;> rcases hτ j with ht | ht
+      · rw [hs, ht]
+      · exact absurd (by rw [hs, ht]; norm_num) hj'
+      · exact absurd (by rw [hs, ht]) hj'
+      · rw [hs, ht]
+    exact ⟨j, by simp [differ, hsame]⟩
+
+/-- RV-01, added after review. Turning every oscillator is a common rotation and leaves the
+energy unchanged for every coupling. For a word and its mirror image the block of
+`not_both_isolated` is everything, so that theorem holds for them with equality and
+excludes nothing. -/
+theorem energy_rotate_all (C : ι → ι → ℝ) (θ : ι → ℝ) (φ : ℝ) :
+    energy C (rotate Finset.univ φ θ) = energy C θ := by
+  unfold energy
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  simp [rotate]
+
+/-- RV-01, added after review. **The narrowed statement.** For a symmetric pair coupling and
+two words that are neither equal nor mirror images, the turning block is neither empty nor
+everything, and for at least one of the two words the energy never rises along the path
+that turns it into the other. This concerns the energy along one path. It says nothing
+about where a trajectory goes. -/
+theorem distinct_words_not_both_isolated (C : ι → ι → ℝ) (hC : ∀ i j, C i j = C j i)
+    (σ τ : ι → ℝ) (hσ : ∀ i, σ i = 1 ∨ σ i = -1) (hτ : ∀ i, τ i = 1 ∨ τ i = -1)
+    (hne : σ ≠ τ) (hmirror : σ ≠ fun i => -τ i) :
+    ((∃ i, i ∈ differ σ τ) ∧ (∃ j, j ∉ differ σ τ)) ∧
+    ((∀ φ, energy C (rotate (differ σ τ) φ (wordPhase σ)) ≤ energy C (wordPhase σ)) ∨
+     (∀ φ, energy C (rotate (differ τ σ) φ (wordPhase τ)) ≤ energy C (wordPhase τ))) :=
+  ⟨differ_proper σ τ hσ hτ hne hmirror, not_both_isolated C hC σ τ hσ hτ⟩
 
 /-- A word of strictly higher Ising energy than another is no local minimum: every partial
 turn toward the other word already lowers the energy. -/
@@ -405,7 +451,9 @@ run_cmd do
       ``BlockRotation.descends_monotonically, ``BlockRotation.word_equilibrium,
       ``BlockRotation.energy_word, ``BlockRotation.energy_half_turn_word,
       ``BlockRotation.word_path, ``BlockRotation.flip_differ,
-      ``BlockRotation.not_both_isolated, ``BlockRotation.higher_word_descends,
+      ``BlockRotation.not_both_isolated, ``BlockRotation.differ_proper,
+      ``BlockRotation.energy_rotate_all, ``BlockRotation.distinct_words_not_both_isolated,
+      ``BlockRotation.higher_word_descends,
       ``BlockRotation.ising_of_fixed, ``BlockRotation.fixed_words_flat] do
     let deps ← Lean.collectAxioms name
     unless deps.all (fun dep => allowed.contains dep) do
