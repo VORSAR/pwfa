@@ -11,6 +11,7 @@ This is an authorized experiment and not a design change. The signed pair statis
 - **Headline.** On the fourth library the selected arm `margin-4096-gain-4` recovered 11/16 words in one run and the present memory at the same gain 8/16. On the three development libraries the same arm recovered 11, 13 and 0 words against 8, 8 and 8. [Confirmation](#confirmation-on-the-fourth-library) · [Development results](#results-on-the-development-libraries)
 - **Nothing is left to run in this branch.** No arm may be added and the fourth library may not be run again. Choosing a storage rule is a separate owner decision. [Limits](#limits)
 - **If work resumes here,** start from the reproduce commands and build in a private directory. [Reproduce](#reproduce-the-runs)
+- **Checks.** The Lean workflow passed on the implementation and on the confirmation commit. [Continuous integration](#continuous-integration)
 
 ## Frozen protocol
 
@@ -452,3 +453,14 @@ for lib in docs/experiments/first-recall docs/experiments/queried-bit-recall/rep
   lean --run scripts/experiments/deepest-word-under-error-driven-memory.lean "$lib/words.txt"
 done
 ```
+
+## Continuous integration
+
+The Lean workflow was dispatched by hand on this branch, because it runs by itself on `main` only. It rejects admitted proofs and custom axioms, builds the library, runs the two audit files and runs the whole collection of research checks, which now includes the control of the DI-01 executable.
+
+| Run | Commit | What the commit holds | Result |
+|---|---|---|---|
+| 49131751784 | `25f8d5a` | Implementation and post-implementation check | Passed |
+| 49142623263 | `86ef926` | Development runs, selection, DI-01 and the confirmation | Passed |
+
+The commit that adds this section changes this page only. The documentation check was run locally before every commit that touched Markdown and passed each time. The text of the frozen protocol and of the bounded review is unchanged since `523e988`, except that the path of the Lean file in the checks made before the freeze became a link.
