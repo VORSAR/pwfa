@@ -6,23 +6,25 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 ## Resume here
 
-**Last updated:** 2026-12-13, session 2, after entry L10.
+**Last updated:** 2026-12-13, session 3, after the adversarial review.
 
-**State.** The workstream has reached the first stop condition of its charter in the narrow sense: a candidate meets points 1 to 3 on the three development sets. By this note's own judgement the candidate is lookup in disguise, or at best a known method in oscillator form, so point 4 is not met. A whole class, merged pair memories under the present retrieval law, is proved unable to make two words isolated resting states on abstract symbols. One wave-field idea was tried and failed. Nothing is half-written.
+**State.** The review of this note is finished and every finding, RV-01 to RV-14, is answered in "Response to the review" at the end. All fourteen are accepted; none is disputed. The reviewer looks again at the remedies before any merge. Nothing is half-written.
 
-**Done, in order.** Required reading (L1, L3). Pencil lead (L2). Scouting in C (L4). Placement recorded before any Lean work on the candidate (L5). Block-rotation identity proved (L6; C-01 to C-06). Well of the match-weighted energy proved (L7; C-08 to C-10). Grid executable written, thirteen arms run on three sets at two step sizes, archived and counted with the project scorer (L8; C-11 to C-15). Sources opened (L9). Working directories recorded (L10). Findings, owner questions and objections written.
+**What stands after review, in one paragraph.** *This paragraph replaces the earlier state line, which read "a candidate meets points 1 to 3 on the three development sets"; RV-03 and RV-05 narrow that.* One candidate is nominated with the lowest placement, lookup in disguise. Point 1 of the charter is met on the three development sets and their 48 scheduled cues only; on ten fresh word sets the reviewer found 144 of 160. Point 2 is met on abstract symbols only, conditionally, and by a statement that does not reach recall. Point 3 is met: no advantage is shown. Point 4 is not met: the spatial medium takes no part. The class result is narrower than first written: on abstract symbols, for a merged symmetric pair memory and two words that are neither equal nor mirror images, at least one of the two is no strict minimum of the energy up to a common rotation. It is a statement about energy and not about motion.
 
-**Files.** `scripts/experiments/block-rotation-energy.lean`, `scripts/experiments/match-weighted-well.lean`, `scripts/experiments/match-weighted-recall.lean`, one added line in `scripts/check-lean-experiments.sh`, `scripts/scouting/` (two C scouts), `docs/experiments/memory-solution/` (archived predictions), and this note.
+**Done, in order.** Required reading (L1, L3). Pencil lead (L2). Scouting in C (L4). Placement recorded (L5). Block-rotation identity proved (L6). Well of the match-weighted energy proved (L7). Grid runs archived and counted (L8). Sources (L9). Working directories (L10). Findings, owner questions, objections. Review read at `13b744b` of `review/memory-solution`, not merged. Remedies: one Lean addition at `28405a9`; note corrections at `c0bbd2c` and in the commit that adds this paragraph; response table in the commit after it.
 
-**CI.** The Lean workflow was dispatched by hand as run `49133202794` on `babdcb1`, the last commit that changes a Lean file or script. Result: success (green). A second run is dispatched on the branch head after this note is final; its ID is in the hand-back report, since a commit cannot record its own run. Commits after `babdcb1` change this note only.
+**Files.** `scripts/experiments/block-rotation-energy.lean` (changed after review), `scripts/experiments/match-weighted-well.lean`, `scripts/experiments/match-weighted-recall.lean`, one added line in `scripts/check-lean-experiments.sh`, `scripts/scouting/` (two C scouts), `docs/experiments/memory-solution/` (archived predictions), and this note. No experiment was run for the response. The one check made was a look at three archived clean-probe files.
 
-**Checks not run.** No exhaustive count over all corruptions for the candidate. No proof of C-17. No grid-level theorem. No second-harmonic or phase-keeping simulation. No run on unseen words. No independent review. The documentation workflow has no manual trigger; `python3 scripts/check-docs.py` passes locally.
+**CI.** Before the review: runs `49133202794` on `babdcb1`, `49133655927` on `a40d564` and `49133731255` on `43c7586`, all green. After the review one Lean file changed, so the workflow is dispatched once on the commit that holds the response table. CI_AFTER_REVIEW_PLACEHOLDER
+
+**Checks not run.** No exhaustive count over all corruptions by this workstream. No proof of C-17. No grid-level theorem. No second-harmonic or phase-keeping simulation. No run by this workstream on any word set beyond the three development sets. The reviewer's figures quoted in this note were not rerun here. The documentation workflow has no manual trigger; `python3 scripts/check-docs.py` passes locally.
 
 **Next three steps for whoever continues.**
 
-1. Answer the reviewer's findings on this note one by one; withdraw any claim that does not survive.
-2. If the owner answers question 2: scout the chosen option on sixteen symbols first, with the block-rotation path as the test (does a ridge appear between two words?), before any grid run.
-3. If the candidate is kept as a yardstick: add an exhaustive count over all 43,680 corruptions for its static form, and prove C-17.
+1. Answer whatever the reviewer finds on the second look at the remedies.
+2. If the owner answers question 2: scout the chosen option on sixteen symbols first, with the block-rotation path as the test, before any grid run.
+3. If the candidate is kept as a yardstick: prove C-17, and state the mirror-image wells explicitly wherever the yardstick is used.
 
 ## Findings
 
@@ -259,6 +261,8 @@ lake env lean --run scripts/experiments/pair-memory-reference.lean --roster docs
 
 A cue with two flips and two omissions has match between 0.39 and 0.41 with its target. From sharpness 10 upward that lies inside the well of every stored word of all three sets, meaning that the target has lower energy than the cue and than every other state of at least that match. **The trapping statement never covers two flips and two omissions.** For that damage the evidence is the simulation alone.
 
+*Correction after review (RV-03).* "Damage covered by trapping" in the table above means only that the start condition of `trapped` holds for that damage. `trapped` then says that the match with the target stays above a level. It does not say that the word is recalled, and the table certifies no recall. The reviewer also found, on a fresh word set, that a well reported by this calculation on symbols does not carry to the grid run.
+
 ```sh
 lake env lean --run scripts/experiments/match-weighted-recall.lean --well 10 docs/experiments/first-recall/words.txt
 ```
@@ -407,7 +411,7 @@ The first list is this note's own view of its weakest points. The second answers
 
 | Test | Answer |
 |---|---|
-| T-01 rebuild | The three new Lean files compile locally with warnings as errors. The two proof files end with an audit that fails the build on any dependency beyond the three standard ones. The Lean workflow was dispatched by hand on `babdcb1`, the last commit that changed a Lean file or script; its run ID and result are in "Resume here". Later commits change this note only. |
+| T-01 rebuild | The three new Lean files compile locally with warnings as errors. The two proof files end with an audit that fails the build on any dependency beyond the three standard ones. *Changed after review.* Before the review the Lean workflow passed on `babdcb1`, `a40d564` and `43c7586`. After the review one Lean file changed, at `28405a9` (RV-01). The workflow is dispatched once more after the response is committed; the run and its commit are in "Resume here". |
 | T-02 statement against sentence | Each ledger row names its theorem; the post-implementation checks say what `not_both_isolated`, `well` and `trapped` do and do not state. `trapped` carries an assumed hypothesis, flagged in three places. |
 | T-03 which system | Stated per ledger row. Theorems: symbols. Runs: grid. No proved link. |
 | T-04 rerun | Commands are in L4 (scouting) and L8 (Lean). The project simulator was not edited, so its controls are untouched. Sharpness 0 replays fourteen archived present-design files byte for byte. No arm differs between step sizes. |
