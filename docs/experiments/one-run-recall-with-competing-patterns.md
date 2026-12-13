@@ -6,8 +6,8 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol is frozen at `ba98292` and the implementation is at `b203a8b`. The six arms have run at both step sizes on the three development libraries, and their results are in "Results on the development libraries". Still running: the `gain-16` control at its refined step, and 12 of the 18 replays with the explicit matrix. No selection has been made.
-- **Next step.** When those runs finish, archive them, compare them with `--differences`, complete the "Numerics" paragraph, and commit. Then apply the frozen selection rule to the table of sums and commit the selection on its own.
+- **State on 2026-12-13.** The protocol is frozen at `ba98292` and the implementation is at `b203a8b`. Every arm, control and replay has run on the three development libraries and is archived. The results are in "Results on the development libraries". No selection has been made.
+- **Next step.** Apply the frozen selection rule to the table of sums and commit the selection on its own.
 - **After that, in order.** Only after the selection is pushed, run the fourth library once: the selected arm and the present memory at the same gain, both at both step sizes. Write up, dispatch the Lean workflow and record the run.
 - **Not to be touched.** `docs/experiments/fourth-library/` before the selection is committed and pushed. Any arm, power, gain, step or readout outside the tables below.
 - **Build.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one. See "Shared build path" under the post-implementation check.
@@ -261,9 +261,13 @@ All four clean words were still held at $t=40$ in `power-2-gain-1`, `power-3-gai
 
 ### Numerics
 
-Every symbol of every arm, and of the controls at gains ¼, 1 and 4, agreed between the two step sizes, in the corrupted cues and in the clean probes. The recorded weakest scores agree to the six printed decimals except in two runs, where the last digit differs: 0.067523 against 0.067520 for `power-3-gain-1` on the original library, and 0.015262 against 0.015263 for `power-2-gain-1` on the third.
+Every symbol of every arm and of every control agreed between the two step sizes, in the corrupted cues and in the clean probes. That covers 30 pairs of runs on the development libraries, with 320 symbols each. The recorded weakest scores agree to the six printed decimals except in two runs, where the last digit differs: 0.067523 against 0.067520 for `power-3-gain-1` on the original library, and 0.015262 against 0.015263 for `power-2-gain-1` on the third.
 
-**Still running when this section was first committed.** The `gain-16` control at its refined step on the three libraries, and 12 of the 18 replays with the explicit matrix. The six replays that had finished, the gain-1 arms on the original and second libraries, reproduced every symbol, every weakest score and every recorded weight of the arm runs. The `gain-16` rows above use the primary step, which reproduced the archive byte for byte on the original and second libraries. No selection is made until these runs have finished.
+The replay that forms the weighted matrix explicitly reproduced all 18 arm runs at the primary step: every symbol, every weakest score and every recorded weight, so that the diagnostics files are identical byte for byte. The `gain-16` control reproduced its archive byte for byte at both step sizes on the original and second libraries. On the third library it had no archive and is new.
+
+In every archived run the four recorded weights add up to one at release and at $t=40$, to within one millionth. The weights are printed to six decimals.
+
+**Measured cost.** The runs shared the machine with other work, and each process had between a third and a half of a processor. Summed over processes, the wall-clock time was 19 minutes for the 36 arm runs, 7 minutes for the 18 power-one replays, 5.7 hours for the 24 control runs and 7.2 hours for the 18 replays with the explicit matrix. The estimate stated in advance, under three hours of processor time, was too low. The replay with the explicit matrix cost several times more per step than the present simulator, where the protocol expected somewhat more: about 6.6 milliseconds of wall-clock time per step on the loaded machine, against 0.8 to 1.5 for the `gain-1` control. No arm was dropped and no run was shortened.
 
 ### Diagnostics fixed in advance
 

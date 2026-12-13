@@ -373,6 +373,7 @@ private def diagnostics (words : List String) (scheduleFile diagnosticsFile : St
   let mut leadsAtEnd := 0
   let mut sumAtRelease := 0
   let mut sumAtEnd := 0
+  let mut offTotal := 0
   let mut rows := 0
   for line in ← readLines diagnosticsFile do
     let fields := line.splitOn "\t"
@@ -386,6 +387,12 @@ private def diagnostics (words : List String) (scheduleFile diagnosticsFile : St
       words.all fun w => w == row.target || w == opposite row.target || patternWeight words ws w < own
     let released := weights.take 4
     let final := weights.drop 4
+    -- PC-03: the four weights add up to one. Each is printed to six decimals,
+    -- so a sum may be off by a few millionths.
+    for ws in [released, final] do
+      let total := ws.foldl (· + ·) 0
+      let off := if total > 1000000 then total - 1000000 else 1000000 - total
+      if off > offTotal then offTotal := off
     if leads released then leadsAtRelease := leadsAtRelease + 1
     if leads final then leadsAtEnd := leadsAtEnd + 1
     sumAtRelease := sumAtRelease + patternWeight words released row.target
@@ -397,6 +404,7 @@ private def diagnostics (words : List String) (scheduleFile diagnosticsFile : St
   IO.println s!"Target's pattern holds the largest weight at t=40: {leadsAtEnd}/{rows}"
   IO.println s!"Mean weight on the target's pattern at release: {decimal (sumAtRelease / rows)}"
   IO.println s!"Mean weight on the target's pattern at t=40: {decimal (sumAtEnd / rows)}"
+  IO.println s!"Largest departure of four recorded weights from a sum of one: {offTotal} millionths"
 
 end CompetingPatternReference
 
