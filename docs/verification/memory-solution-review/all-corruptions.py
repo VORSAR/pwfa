@@ -147,6 +147,9 @@ def main(argv):
     elif argv[1] == "compare":
         words = read_words(argv[2])
         schedule = read_schedule(argv[3])
+        wanted = set().union(*(read_predictions(path) for path in argv[4:])) if argv[4:] else None
+        if wanted is not None:  # the references are computed only for the cues that were run
+            schedule = [row for row in schedule if row[0] in wanted]
         hop = hopfield(words)
         look = {i: nearest(words, cue) for i, _, cue in schedule}
         absl = {i: nearest_or_mirror(words, cue) for i, _, cue in schedule}

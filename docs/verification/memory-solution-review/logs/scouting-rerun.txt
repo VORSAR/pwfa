@@ -1,0 +1,558 @@
+S-1	original	mode=0 beta=0 gain=0.25 res=20  exact=0/16 clean=4/4
+S-1	original	mode=0 beta=0 gain=0.25 res=40  exact=0/16 clean=4/4
+S-1	original	mode=0 beta=0 gain=1 res=160  exact=7/16 clean=4/4
+S-1	original	mode=0 beta=0 gain=1 res=80  exact=7/16 clean=4/4
+S-1	original	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-1	original	mode=0 beta=0 gain=4 res=640  exact=8/16 clean=2/4
+S-1	second	mode=0 beta=0 gain=0.25 res=20  exact=0/16 clean=4/4
+S-1	second	mode=0 beta=0 gain=0.25 res=40  exact=0/16 clean=4/4
+S-1	second	mode=0 beta=0 gain=1 res=160  exact=5/16 clean=4/4
+S-1	second	mode=0 beta=0 gain=1 res=80  exact=5/16 clean=4/4
+S-1	second	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-1	second	mode=0 beta=0 gain=4 res=640  exact=8/16 clean=2/4
+S-1	third	mode=0 beta=0 gain=0.25 res=20  exact=0/16 clean=4/4
+S-1	third	mode=0 beta=0 gain=0.25 res=40  exact=0/16 clean=4/4
+S-1	third	mode=0 beta=0 gain=1 res=160  exact=5/16 clean=3/4
+S-1	third	mode=0 beta=0 gain=1 res=80  exact=5/16 clean=3/4
+S-1	third	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-1	third	mode=0 beta=0 gain=4 res=640  exact=8/16 clean=2/4
+S-2	original	mode=0 beta=100 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=0.5 res=40  exact=13/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=0.5 res=80  exact=13/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=1 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=100 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=0.25 res=20  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=0.25 res=40  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=0.5 res=40  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=0.5 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=1 res=160  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=1 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=2 res=160  exact=15/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=2 res=320  exact=15/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=1000 gain=4 res=640  exact=15/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=0.25 res=20  exact=2/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=0.25 res=40  exact=2/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=0.5 res=40  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=0.5 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=1 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=1 res=80  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=150 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=0.25 res=20  exact=4/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=0.25 res=40  exact=4/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=0.5 res=40  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=0.5 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=1 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=1 res=80  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=200 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=0.25 res=20  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=0.25 res=40  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=0.5 res=40  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=0.5 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=1 res=160  exact=15/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=1 res=80  exact=15/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=300 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=0.25 res=20  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=0.25 res=40  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=0.5 res=40  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=0.5 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=1 res=160  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=1 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=2 res=160  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=2 res=320  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=4 res=320  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=3000 gain=4 res=640  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=0.5 res=40  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=0.5 res=80  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=1 res=160  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=1 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=2 res=160  exact=15/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=2 res=320  exact=15/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=40 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=0.5 res=40  exact=8/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=0.5 res=80  exact=8/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=1 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=1 res=80  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=50 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=0.25 res=20  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=0.25 res=40  exact=5/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=0.5 res=40  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=0.5 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=1 res=160  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=1 res=80  exact=14/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=500 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=0.5 res=40  exact=10/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=0.5 res=80  exact=10/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=1 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=1 res=80  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=60 gain=4 res=640  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=0.5 res=40  exact=13/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=0.5 res=80  exact=13/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=1 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=1 res=80  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=2 res=160  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=2 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=4 res=320  exact=16/16 clean=4/4
+S-2	original	mode=0 beta=80 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=100 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=1000 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=150 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=200 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=300 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=3000 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=0.5 res=40  exact=7/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=0.5 res=80  exact=7/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=1 res=160  exact=8/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=1 res=80  exact=8/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=2 res=160  exact=13/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=2 res=320  exact=13/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=4 res=320  exact=13/16 clean=4/4
+S-2	second	mode=0 beta=40 gain=4 res=640  exact=13/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=0.5 res=40  exact=8/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=0.5 res=80  exact=8/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=1 res=160  exact=15/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=1 res=80  exact=15/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=50 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=500 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=0.5 res=40  exact=13/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=0.5 res=80  exact=13/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=60 gain=4 res=640  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=1 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=1 res=80  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=2 res=160  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=2 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=4 res=320  exact=16/16 clean=4/4
+S-2	second	mode=0 beta=80 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=100 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=0.25 res=20  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=0.25 res=40  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=1000 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=150 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=0.25 res=20  exact=3/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=0.25 res=40  exact=3/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=200 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=0.25 res=20  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=0.25 res=40  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=300 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=0.25 res=20  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=0.25 res=40  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=3000 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=0.5 res=40  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=0.5 res=80  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=1 res=160  exact=14/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=1 res=80  exact=14/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=40 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=0.5 res=40  exact=10/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=0.5 res=80  exact=10/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=50 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=0.25 res=20  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=0.25 res=40  exact=4/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=500 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=0.25 res=20  exact=0/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=0.25 res=40  exact=0/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=60 gain=4 res=640  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=0.25 res=20  exact=1/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=0.25 res=40  exact=1/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=0.5 res=40  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=0.5 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=1 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=1 res=80  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=2 res=160  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=2 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=4 res=320  exact=16/16 clean=4/4
+S-2	third	mode=0 beta=80 gain=4 res=640  exact=16/16 clean=4/4
+S-2-coarse	original	mode=0 beta=30 gain=1 res=80  exact=12/16 clean=4/4
+S-2-coarse	original	mode=0 beta=30 gain=4 res=320  exact=13/16 clean=4/4
+S-2-coarse	second	mode=0 beta=30 gain=1 res=80  exact=8/16 clean=4/4
+S-2-coarse	second	mode=0 beta=30 gain=4 res=320  exact=9/16 clean=3/4
+S-2-coarse	third	mode=0 beta=30 gain=1 res=80  exact=10/16 clean=4/4
+S-2-coarse	third	mode=0 beta=30 gain=4 res=320  exact=10/16 clean=3/4
+S-3	original	mode=1 beta=100 gain=1 res=80  exact=2/16 clean=4/4
+S-3	original	mode=1 beta=100 gain=4 res=320  exact=8/16 clean=4/4
+S-3	original	mode=1 beta=1000 gain=1 res=80  exact=4/16 clean=4/4
+S-3	original	mode=1 beta=1000 gain=4 res=320  exact=11/16 clean=4/4
+S-3	original	mode=1 beta=30 gain=1 res=80  exact=2/16 clean=4/4
+S-3	original	mode=1 beta=30 gain=4 res=320  exact=5/16 clean=4/4
+S-3	original	mode=1 beta=300 gain=1 res=80  exact=5/16 clean=4/4
+S-3	original	mode=1 beta=300 gain=4 res=320  exact=11/16 clean=4/4
+S-3	second	mode=1 beta=100 gain=1 res=80  exact=4/16 clean=4/4
+S-3	second	mode=1 beta=100 gain=4 res=320  exact=11/16 clean=4/4
+S-3	second	mode=1 beta=1000 gain=1 res=80  exact=7/16 clean=4/4
+S-3	second	mode=1 beta=1000 gain=4 res=320  exact=12/16 clean=4/4
+S-3	second	mode=1 beta=30 gain=1 res=80  exact=1/16 clean=4/4
+S-3	second	mode=1 beta=30 gain=4 res=320  exact=7/16 clean=4/4
+S-3	second	mode=1 beta=300 gain=1 res=80  exact=7/16 clean=4/4
+S-3	second	mode=1 beta=300 gain=4 res=320  exact=12/16 clean=4/4
+S-3	third	mode=1 beta=100 gain=1 res=80  exact=0/16 clean=4/4
+S-3	third	mode=1 beta=100 gain=4 res=320  exact=7/16 clean=4/4
+S-3	third	mode=1 beta=1000 gain=1 res=80  exact=3/16 clean=4/4
+S-3	third	mode=1 beta=1000 gain=4 res=320  exact=10/16 clean=4/4
+S-3	third	mode=1 beta=30 gain=1 res=80  exact=0/16 clean=4/4
+S-3	third	mode=1 beta=30 gain=4 res=320  exact=5/16 clean=4/4
+S-3	third	mode=1 beta=300 gain=1 res=80  exact=3/16 clean=4/4
+S-3	third	mode=1 beta=300 gain=4 res=320  exact=10/16 clean=4/4
+S-4 strength=0.05 lag=recovered	original	mode=0 beta=0 gain=1 res=80  exact=5/16 clean=2/4
+S-4 strength=0.05 lag=recovered	original	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.05 lag=recovered	original	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=recovered	original	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=recovered	second	mode=0 beta=0 gain=1 res=80  exact=4/16 clean=1/4
+S-4 strength=0.05 lag=recovered	second	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.05 lag=recovered	second	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=recovered	second	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=recovered	third	mode=0 beta=0 gain=1 res=80  exact=4/16 clean=1/4
+S-4 strength=0.05 lag=recovered	third	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.05 lag=recovered	third	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=recovered	third	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=zero	original	mode=0 beta=0 gain=1 res=80  exact=8/16 clean=2/4
+S-4 strength=0.05 lag=zero	original	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.05 lag=zero	original	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=zero	original	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=zero	second	mode=0 beta=0 gain=1 res=80  exact=6/16 clean=3/4
+S-4 strength=0.05 lag=zero	second	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.05 lag=zero	second	mode=0 beta=100 gain=1 res=80  exact=15/16 clean=4/4
+S-4 strength=0.05 lag=zero	second	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=zero	third	mode=0 beta=0 gain=1 res=80  exact=8/16 clean=3/4
+S-4 strength=0.05 lag=zero	third	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.05 lag=zero	third	mode=0 beta=100 gain=1 res=80  exact=16/16 clean=4/4
+S-4 strength=0.05 lag=zero	third	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.25 lag=recovered	original	mode=0 beta=0 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	original	mode=0 beta=0 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	original	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	original	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.25 lag=recovered	second	mode=0 beta=0 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	second	mode=0 beta=0 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	second	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	second	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.25 lag=recovered	third	mode=0 beta=0 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	third	mode=0 beta=0 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	third	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=recovered	third	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.25 lag=zero	original	mode=0 beta=0 gain=1 res=80  exact=8/16 clean=2/4
+S-4 strength=0.25 lag=zero	original	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.25 lag=zero	original	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=0.25 lag=zero	original	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.25 lag=zero	second	mode=0 beta=0 gain=1 res=80  exact=8/16 clean=2/4
+S-4 strength=0.25 lag=zero	second	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.25 lag=zero	second	mode=0 beta=100 gain=1 res=80  exact=8/16 clean=2/4
+S-4 strength=0.25 lag=zero	second	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=0.25 lag=zero	third	mode=0 beta=0 gain=1 res=80  exact=8/16 clean=2/4
+S-4 strength=0.25 lag=zero	third	mode=0 beta=0 gain=4 res=320  exact=8/16 clean=2/4
+S-4 strength=0.25 lag=zero	third	mode=0 beta=100 gain=1 res=80  exact=4/16 clean=3/4
+S-4 strength=0.25 lag=zero	third	mode=0 beta=100 gain=4 res=320  exact=16/16 clean=4/4
+S-4 strength=1 lag=recovered	original	mode=0 beta=0 gain=1 res=80  exact=3/16 clean=0/4
+S-4 strength=1 lag=recovered	original	mode=0 beta=0 gain=4 res=320  exact=0/16 clean=1/4
+S-4 strength=1 lag=recovered	original	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=recovered	original	mode=0 beta=100 gain=4 res=320  exact=2/16 clean=0/4
+S-4 strength=1 lag=recovered	second	mode=0 beta=0 gain=1 res=80  exact=2/16 clean=0/4
+S-4 strength=1 lag=recovered	second	mode=0 beta=0 gain=4 res=320  exact=3/16 clean=1/4
+S-4 strength=1 lag=recovered	second	mode=0 beta=100 gain=1 res=80  exact=1/16 clean=0/4
+S-4 strength=1 lag=recovered	second	mode=0 beta=100 gain=4 res=320  exact=3/16 clean=0/4
+S-4 strength=1 lag=recovered	third	mode=0 beta=0 gain=1 res=80  exact=1/16 clean=0/4
+S-4 strength=1 lag=recovered	third	mode=0 beta=0 gain=4 res=320  exact=2/16 clean=0/4
+S-4 strength=1 lag=recovered	third	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=recovered	third	mode=0 beta=100 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	original	mode=0 beta=0 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	original	mode=0 beta=0 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	original	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	original	mode=0 beta=100 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	second	mode=0 beta=0 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	second	mode=0 beta=0 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	second	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	second	mode=0 beta=100 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	third	mode=0 beta=0 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	third	mode=0 beta=0 gain=4 res=320  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	third	mode=0 beta=100 gain=1 res=80  exact=0/16 clean=0/4
+S-4 strength=1 lag=zero	third	mode=0 beta=100 gain=4 res=320  exact=0/16 clean=0/4
+S-5 kind 0	original	eps=0 gain=1 res=80 tex=0 nobg=0 exact=7/16 clean=4/4
+S-5 kind 0	original	eps=0 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	original	eps=0.5 gain=1 res=80 tex=0 nobg=0 exact=7/16 clean=4/4
+S-5 kind 0	original	eps=0.5 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	original	eps=1 gain=1 res=80 tex=0 nobg=0 exact=8/16 clean=4/4
+S-5 kind 0	original	eps=1 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	original	eps=1.5 gain=1 res=80 tex=0 nobg=0 exact=8/16 clean=3/4
+S-5 kind 0	original	eps=1.5 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	original	eps=1.84 gain=1 res=80 tex=0 nobg=0 exact=8/16 clean=3/4
+S-5 kind 0	original	eps=1.84 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	original	eps=2.4 gain=1 res=80 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	original	eps=2.4 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	second	eps=0 gain=1 res=80 tex=0 nobg=0 exact=5/16 clean=4/4
+S-5 kind 0	second	eps=0 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	second	eps=0.5 gain=1 res=80 tex=0 nobg=0 exact=7/16 clean=3/4
+S-5 kind 0	second	eps=0.5 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	second	eps=1 gain=1 res=80 tex=0 nobg=0 exact=8/16 clean=3/4
+S-5 kind 0	second	eps=1 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	second	eps=1.5 gain=1 res=80 tex=0 nobg=0 exact=7/16 clean=3/4
+S-5 kind 0	second	eps=1.5 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	second	eps=1.84 gain=1 res=80 tex=0 nobg=0 exact=8/16 clean=3/4
+S-5 kind 0	second	eps=1.84 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	second	eps=2.4 gain=1 res=80 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	second	eps=2.4 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	third	eps=0 gain=1 res=80 tex=0 nobg=0 exact=5/16 clean=3/4
+S-5 kind 0	third	eps=0 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	third	eps=0.5 gain=1 res=80 tex=0 nobg=0 exact=5/16 clean=3/4
+S-5 kind 0	third	eps=0.5 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	third	eps=1 gain=1 res=80 tex=0 nobg=0 exact=7/16 clean=3/4
+S-5 kind 0	third	eps=1 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+S-5 kind 0	third	eps=1.5 gain=1 res=80 tex=0 nobg=0 exact=9/16 clean=3/4
+S-5 kind 0	third	eps=1.5 gain=4 res=320 tex=0 nobg=0 exact=9/16 clean=2/4
+S-5 kind 0	third	eps=1.84 gain=1 res=80 tex=0 nobg=0 exact=9/16 clean=3/4
+S-5 kind 0	third	eps=1.84 gain=4 res=320 tex=0 nobg=0 exact=9/16 clean=2/4
+S-5 kind 0	third	eps=2.4 gain=1 res=80 tex=0 nobg=0 exact=9/16 clean=2/4
+S-5 kind 0	third	eps=2.4 gain=4 res=320 tex=0 nobg=0 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	original	eps=0 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	original	eps=0 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	original	eps=0.5 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	original	eps=0.5 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	original	eps=1 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	original	eps=1 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	original	eps=1.5 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	original	eps=1.5 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	original	eps=1.84 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	original	eps=1.84 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	original	eps=2.4 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	original	eps=2.4 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	second	eps=0 gain=1 res=80 tex=0 nobg=1 exact=7/16 clean=3/4
+unreported: kind 0, background rows removed	second	eps=0 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	second	eps=0.5 gain=1 res=80 tex=0 nobg=1 exact=7/16 clean=3/4
+unreported: kind 0, background rows removed	second	eps=0.5 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	second	eps=1 gain=1 res=80 tex=0 nobg=1 exact=7/16 clean=3/4
+unreported: kind 0, background rows removed	second	eps=1 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	second	eps=1.5 gain=1 res=80 tex=0 nobg=1 exact=7/16 clean=3/4
+unreported: kind 0, background rows removed	second	eps=1.5 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	second	eps=1.84 gain=1 res=80 tex=0 nobg=1 exact=7/16 clean=3/4
+unreported: kind 0, background rows removed	second	eps=1.84 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	second	eps=2.4 gain=1 res=80 tex=0 nobg=1 exact=7/16 clean=3/4
+unreported: kind 0, background rows removed	second	eps=2.4 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	third	eps=0 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	third	eps=0 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	third	eps=0.5 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	third	eps=0.5 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	third	eps=1 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	third	eps=1 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	third	eps=1.5 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	third	eps=1.5 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	third	eps=1.84 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	third	eps=1.84 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 0, background rows removed	third	eps=2.4 gain=1 res=80 tex=0 nobg=1 exact=9/16 clean=3/4
+unreported: kind 0, background rows removed	third	eps=2.4 gain=4 res=320 tex=0 nobg=1 exact=8/16 clean=2/4
+unreported: kind 1	original	eps=0 gain=1 res=80 tex=1 nobg=0 exact=7/16 clean=4/4
+unreported: kind 1	original	eps=0 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	original	eps=0.5 gain=1 res=80 tex=1 nobg=0 exact=7/16 clean=4/4
+unreported: kind 1	original	eps=0.5 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	original	eps=1 gain=1 res=80 tex=1 nobg=0 exact=8/16 clean=4/4
+unreported: kind 1	original	eps=1 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	original	eps=1.5 gain=1 res=80 tex=1 nobg=0 exact=8/16 clean=3/4
+unreported: kind 1	original	eps=1.5 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	original	eps=1.84 gain=1 res=80 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	original	eps=1.84 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	original	eps=2.4 gain=1 res=80 tex=1 nobg=0 exact=9/16 clean=3/4
+unreported: kind 1	original	eps=2.4 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	second	eps=0 gain=1 res=80 tex=1 nobg=0 exact=5/16 clean=4/4
+unreported: kind 1	second	eps=0 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	second	eps=0.5 gain=1 res=80 tex=1 nobg=0 exact=7/16 clean=3/4
+unreported: kind 1	second	eps=0.5 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	second	eps=1 gain=1 res=80 tex=1 nobg=0 exact=8/16 clean=3/4
+unreported: kind 1	second	eps=1 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	second	eps=1.5 gain=1 res=80 tex=1 nobg=0 exact=7/16 clean=3/4
+unreported: kind 1	second	eps=1.5 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	second	eps=1.84 gain=1 res=80 tex=1 nobg=0 exact=9/16 clean=4/4
+unreported: kind 1	second	eps=1.84 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	second	eps=2.4 gain=1 res=80 tex=1 nobg=0 exact=11/16 clean=3/4
+unreported: kind 1	second	eps=2.4 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	third	eps=0 gain=1 res=80 tex=1 nobg=0 exact=5/16 clean=3/4
+unreported: kind 1	third	eps=0 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	third	eps=0.5 gain=1 res=80 tex=1 nobg=0 exact=5/16 clean=3/4
+unreported: kind 1	third	eps=0.5 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	third	eps=1 gain=1 res=80 tex=1 nobg=0 exact=8/16 clean=3/4
+unreported: kind 1	third	eps=1 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	third	eps=1.5 gain=1 res=80 tex=1 nobg=0 exact=9/16 clean=3/4
+unreported: kind 1	third	eps=1.5 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	third	eps=1.84 gain=1 res=80 tex=1 nobg=0 exact=9/16 clean=3/4
+unreported: kind 1	third	eps=1.84 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4
+unreported: kind 1	third	eps=2.4 gain=1 res=80 tex=1 nobg=0 exact=9/16 clean=3/4
+unreported: kind 1	third	eps=2.4 gain=4 res=320 tex=1 nobg=0 exact=8/16 clean=2/4

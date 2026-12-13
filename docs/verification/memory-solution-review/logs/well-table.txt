@@ -1,0 +1,60 @@
+original	word-1	beta=5.000000	well-from=178/1000	trapped: 0F1M 0F2M 1F0M
+original	word-2	beta=5.000000	well-from=178/1000	trapped: 0F1M 0F2M 1F0M
+original	word-3	beta=5.000000	well-from=283/1000	trapped: 0F1M
+original	word-4	beta=5.000000	well-from=425/1000	trapped: 0F1M
+second	word-1	beta=5.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M
+second	word-2	beta=5.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M
+second	word-3	beta=5.000000	well-from=264/1000	trapped: 0F1M
+second	word-4	beta=5.000000	well-from=264/1000	trapped: 0F1M
+third	word-1	beta=5.000000	well-from=88/1000	trapped: 0F1M 0F2M 1F0M
+third	word-2	beta=5.000000	well-from=88/1000	trapped: 0F1M 0F2M 1F0M
+third	word-3	beta=5.000000	well-from=338/1000	trapped: 0F1M
+third	word-4	beta=5.000000	well-from=253/1000	trapped: 0F1M 0F2M 1F0M
+original	word-1	beta=10.000000	well-from=195/1000	trapped: 0F1M 0F2M 1F0M
+original	word-2	beta=10.000000	well-from=195/1000	trapped: 0F1M 0F2M 1F0M
+original	word-3	beta=10.000000	well-from=173/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-4	beta=10.000000	well-from=327/1000	trapped: 0F1M 0F2M 1F0M
+second	word-1	beta=10.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-2	beta=10.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-3	beta=10.000000	well-from=156/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-4	beta=10.000000	well-from=156/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-1	beta=10.000000	well-from=97/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-2	beta=10.000000	well-from=97/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-3	beta=10.000000	well-from=231/1000	trapped: 0F1M 0F2M 1F0M
+third	word-4	beta=10.000000	well-from=144/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-1	beta=10.800000	well-from=198/1000	trapped: 0F1M 0F2M 1F0M
+original	word-2	beta=10.800000	well-from=198/1000	trapped: 0F1M 0F2M 1F0M
+original	word-3	beta=10.800000	well-from=165/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-4	beta=10.800000	well-from=321/1000	trapped: 0F1M 0F2M 1F0M
+second	word-1	beta=10.800000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-2	beta=10.800000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-3	beta=10.800000	well-from=148/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-4	beta=10.800000	well-from=148/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-1	beta=10.800000	well-from=98/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-2	beta=10.800000	well-from=98/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-3	beta=10.800000	well-from=223/1000	trapped: 0F1M 0F2M 1F0M
+third	word-4	beta=10.800000	well-from=136/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-1	beta=20.000000	well-from=217/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-2	beta=20.000000	well-from=217/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-3	beta=20.000000	well-from=118/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-4	beta=20.000000	well-from=286/1000	trapped: 0F1M 0F2M 1F0M
+second	word-1	beta=20.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-2	beta=20.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-3	beta=20.000000	well-from=104/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-4	beta=20.000000	well-from=104/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-1	beta=20.000000	well-from=110/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-2	beta=20.000000	well-from=110/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-3	beta=20.000000	well-from=181/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-4	beta=20.000000	well-from=92/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-1	beta=40.000000	well-from=233/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-2	beta=40.000000	well-from=233/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+original	word-3	beta=40.000000	well-from=90/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M 0F4M 1F2M 2F0M
+original	word-4	beta=40.000000	well-from=268/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+second	word-1	beta=40.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M 0F4M 1F2M 2F0M
+second	word-2	beta=40.000000	well-from=63/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M 0F4M 1F2M 2F0M
+second	word-3	beta=40.000000	well-from=81/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M 0F4M 1F2M 2F0M
+second	word-4	beta=40.000000	well-from=81/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M 0F4M 1F2M 2F0M
+third	word-1	beta=40.000000	well-from=124/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-2	beta=40.000000	well-from=124/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-3	beta=40.000000	well-from=159/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M
+third	word-4	beta=40.000000	well-from=70/1000	trapped: 0F1M 0F2M 1F0M 0F3M 1F1M 0F4M 1F2M 2F0M

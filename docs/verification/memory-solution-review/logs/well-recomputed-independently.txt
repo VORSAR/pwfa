@@ -1,0 +1,22 @@
+grid share of the symbol match: 0.10799355801439339  ratio all sites to centres: 6.911587712921177
+original overlap counts: [[16, -16, 4, 8], [-16, 16, -4, -8], [4, -4, 16, 4], [8, -8, 4, 16]]
+  beta 5: well edges [178, 178, 283, 425]  worst 0.425
+  beta 10: well edges [195, 195, 173, 327]  worst 0.327
+  beta 10.8: well edges [198, 198, 165, 321]  worst 0.321
+  beta 20: well edges [217, 217, 118, 286]  worst 0.286
+  beta 40: well edges [233, 233, 90, 268]  worst 0.268
+  two flips and two omissions covered by the trapping start condition for some sharpness up to 1000: False
+second overlap counts: [[16, -16, 4, 4], [-16, 16, -4, -4], [4, -4, 16, 0], [4, -4, 0, 16]]
+  beta 5: well edges [63, 63, 264, 264]  worst 0.264
+  beta 10: well edges [63, 63, 156, 156]  worst 0.156
+  beta 10.8: well edges [63, 63, 148, 148]  worst 0.148
+  beta 20: well edges [63, 63, 104, 104]  worst 0.104
+  beta 40: well edges [63, 63, 81, 81]  worst 0.081
+  two flips and two omissions covered by the trapping start condition for some sharpness up to 1000: False
+third overlap counts: [[16, -16, -6, -2], [-16, 16, 6, 2], [-6, 6, 16, 4], [-2, 2, 4, 16]]
+  beta 5: well edges [88, 88, 338, 253]  worst 0.338
+  beta 10: well edges [97, 97, 231, 144]  worst 0.231
+  beta 10.8: well edges [98, 98, 223, 136]  worst 0.223
+  beta 20: well edges [110, 110, 181, 92]  worst 0.181
+  beta 40: well edges [124, 124, 159, 70]  worst 0.159
+  two flips and two omissions covered by the trapping start condition for some sharpness up to 1000: False

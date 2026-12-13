@@ -1,0 +1,31 @@
+== original
+Target-labelled cases: 43680
+Nearest stored word: 41958/43680 (96.06%); per word [10146, 10920, 10746, 10146]; holds all clean words: true
+Pair memory, present rule: 27105/43680 (62.05%); per word [10920, 10920, 5265, 0]; holds all clean words: false
+Pair memory, decorrelating rule: 39338/43680 (90.06%); per word [9667, 9667, 10594, 9410]; holds all clean words: true
+Pair memory, error-driven rule, margin 1: 35261/43680 (80.73%); per word [9819, 9819, 6719, 8904]; holds all clean words: true
+Pair memory, error-driven rule, margin 8: 35883/43680 (82.15%); per word [9066, 9066, 8782, 8969]; holds all clean words: true
+Pattern memory, power 2: 38881/43680 (89.01%); per word [9574, 9574, 10423, 9310]; holds all clean words: true
+Pattern memory, power 3: 40078/43680 (91.75%); per word [9854, 9854, 10531, 9839]; holds all clean words: true
+Pattern memory, power 5: 40397/43680 (92.48%); per word [9959, 9959, 10694, 9785]; holds all clean words: true
+== second
+Target-labelled cases: 43680
+Nearest stored word: 43320/43680 (99.18%); per word [10740, 10920, 10830, 10830]; holds all clean words: true
+Pair memory, present rule: 33431/43680 (76.54%); per word [10920, 10920, 5294, 6297]; holds all clean words: true
+Pair memory, decorrelating rule: 41434/43680 (94.86%); per word [10306, 10306, 10309, 10513]; holds all clean words: true
+Pair memory, error-driven rule, margin 1: 34927/43680 (79.96%); per word [7097, 7097, 9837, 10896]; holds all clean words: true
+Pair memory, error-driven rule, margin 8: 39571/43680 (90.59%); per word [9117, 9117, 10709, 10628]; holds all clean words: true
+Pattern memory, power 2: 42482/43680 (97.26%); per word [10545, 10545, 10749, 10643]; holds all clean words: true
+Pattern memory, power 3: 42537/43680 (97.38%); per word [10550, 10550, 10756, 10681]; holds all clean words: true
+Pattern memory, power 5: 42537/43680 (97.38%); per word [10550, 10550, 10756, 10681]; holds all clean words: true
+== third
+Target-labelled cases: 43680
+Nearest stored word: 42780/43680 (97.94%); per word [10920, 10560, 10470, 10830]; holds all clean words: true
+Pair memory, present rule: 27549/43680 (63.07%); per word [10920, 10920, 0, 5709]; holds all clean words: false
+Pair memory, decorrelating rule: 40596/43680 (92.94%); per word [10159, 10159, 10018, 10260]; holds all clean words: true
+Pair memory, error-driven rule, margin 1: 32253/43680 (73.84%); per word [10157, 10157, 5130, 6809]; holds all clean words: true
+Pair memory, error-driven rule, margin 8: 38586/43680 (88.34%); per word [9630, 9630, 9371, 9955]; holds all clean words: true
+Pattern memory, power 2: 41333/43680 (94.63%); per word [10171, 10171, 10413, 10578]; holds all clean words: true
+Pattern memory, power 3: 41676/43680 (95.41%); per word [10290, 10290, 10355, 10741]; holds all clean words: true
+Pattern memory, power 5: 41776/43680 (95.64%); per word [10323, 10323, 10377, 10753]; holds all clean words: true
+finished

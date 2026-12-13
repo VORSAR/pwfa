@@ -1,0 +1,21 @@
+== original
+cues: 43680
+nearest-word lookup exact: 41958/43680; unresolved ties: 1422
+Hopfield on the present pair memory exact: 27105/43680
+original.static-5.tsv: rows 43680; exact 41742; lookup exact on these rows 41958; Hopfield exact on these rows 27105; same answer as lookup 41346; same answer as Hopfield 28371; exact where lookup is not 696; not exact where lookup is 912; another stored word 1788; mirror image of a stored word that is not stored 150; unresolved 0; same answer as the largest absolute overlap where that is unique 40872/41634
+original.static-10.8.tsv: rows 43680; exact 42516; lookup exact on these rows 41958; Hopfield exact on these rows 27105; same answer as lookup 42108; same answer as Hopfield 27585; exact where lookup is not 708; not exact where lookup is 150; another stored word 1014; mirror image of a stored word that is not stored 150; unresolved 0; same answer as the largest absolute overlap where that is unique 41634/41634
+original.static-1000.tsv: rows 43680; exact 42516; lookup exact on these rows 41958; Hopfield exact on these rows 27105; same answer as lookup 42108; same answer as Hopfield 27585; exact where lookup is not 708; not exact where lookup is 150; another stored word 1014; mirror image of a stored word that is not stored 150; unresolved 0; same answer as the largest absolute overlap where that is unique 41634/41634
+== second
+cues: 43680
+nearest-word lookup exact: 43320/43680; unresolved ties: 360
+Hopfield on the present pair memory exact: 33431/43680
+second.static-5.tsv: rows 43680; exact 43137; lookup exact on these rows 43320; Hopfield exact on these rows 33431; same answer as lookup 42957; same answer as Hopfield 33974; exact where lookup is not 180; not exact where lookup is 363; another stored word 543; mirror image of a stored word that is not stored 0; unresolved 0; same answer as the largest absolute overlap where that is unique 42777/43140
+second.static-10.8.tsv: rows 43680; exact 43500; lookup exact on these rows 43320; Hopfield exact on these rows 33431; same answer as lookup 43320; same answer as Hopfield 33611; exact where lookup is not 180; not exact where lookup is 0; another stored word 180; mirror image of a stored word that is not stored 0; unresolved 0; same answer as the largest absolute overlap where that is unique 43140/43140
+second.static-1000.tsv: rows 43680; exact 43500; lookup exact on these rows 43320; Hopfield exact on these rows 33431; same answer as lookup 43320; same answer as Hopfield 33611; exact where lookup is not 180; not exact where lookup is 0; another stored word 180; mirror image of a stored word that is not stored 0; unresolved 0; same answer as the largest absolute overlap where that is unique 43140/43140
+== third
+cues: 43680
+nearest-word lookup exact: 42780/43680; unresolved ties: 840
+Hopfield on the present pair memory exact: 27549/43680
+third.static-5.tsv: rows 43680; exact 42986; lookup exact on these rows 42780; Hopfield exact on these rows 27549; same answer as lookup 42626; same answer as Hopfield 28033; exact where lookup is not 420; not exact where lookup is 214; another stored word 664; mirror image of a stored word that is not stored 30; unresolved 0; same answer as the largest absolute overlap where that is unique 42326/42510
+third.static-10.8.tsv: rows 43680; exact 43170; lookup exact on these rows 42780; Hopfield exact on these rows 27549; same answer as lookup 42810; same answer as Hopfield 27849; exact where lookup is not 420; not exact where lookup is 30; another stored word 480; mirror image of a stored word that is not stored 30; unresolved 0; same answer as the largest absolute overlap where that is unique 42510/42510
+third.static-1000.tsv: rows 43680; exact 43170; lookup exact on these rows 42780; Hopfield exact on these rows 27549; same answer as lookup 42810; same answer as Hopfield 27849; exact where lookup is not 420; not exact where lookup is 30; another stored word 480; mirror image of a stored word that is not stored 30; unresolved 0; same answer as the largest absolute overlap where that is unique 42510/42510
