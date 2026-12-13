@@ -32,3 +32,6 @@ lake env lean --run scripts/experiments/recall-headroom.lean --check
 # Check that the cue generator still reproduces the second word set and writes
 # well-formed lists with three flips and three omissions.
 python3 scripts/generate-recall-library.py --check
+# Check the dense associative reference and the tallies of the competing-patterns
+# experiment.
+lake env lean --run scripts/experiments/competing-pattern-reference.lean --check
