@@ -15,7 +15,7 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 **In progress**
 
-- Nothing half-written. The executable of step 1 below is not started.
+- `scripts/experiments/match-weighted-recall.lean`: review MR written, file being written. If it is absent from the branch, it did not yet compile.
 
 **Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4); placement recorded (L5); block-rotation identity proved (L6, C-01 to C-06); well of the match-weighted energy proved (L7, C-08 to C-10). Both Lean files compile clean locally. CI has not been run yet.
 
@@ -199,6 +199,21 @@ Every row names its kind, its artifact, the command that reproduces it, what wou
 - **MW-07, known result.** The energy is the log-sum-exp energy of the modern Hopfield network with a quadratic match. Do not present the well as new mathematics about that energy in general; present it as the statement the mission asks for, in this setting. *Closed by* the wording of the findings and by opening the source before citing it.
 
 **Post-implementation check, 2026-12-13.** `lake lean scripts/experiments/match-weighted-well.lean -- -DwarningAsError=true` exits 0 with no output. The first build failed on one rewriting step in `full_power_is_word` and on two unused-variable warnings; the closing dependency audit reported the unfinished proof, which shows that the audit works. After the fix the audit of the fifteen named theorems passes with only `propext`, `Classical.choice` and `Quot.sound`. The word filter finds nothing. Statement against sentence: `well` compares `partition` at a state with `partition` at the stored word, under the single numeric hypothesis `hN`; it does not say the hypothesis holds for any particular library, which is the job of the calculation in L8. `trapped` assumes `hmono` and continuity of the match along the path. MW-03 and MW-06 stay open until L8.
+
+### MR: grid executable for match-weighted episodes (`scripts/experiments/match-weighted-recall.lean`)
+
+**Reviewed 2026-12-13 against `c27fe8c`, before the file was written.** The assistant, acting as internal reviewer. The review is internal and role-separated. No outside reviewer checked it, and independent Gate 1 remains open. [Review policy](../decisions/ADR-109.md) · [Reviewer identity](../decisions/ADR-132.md)
+
+**Bounded contract.** A standalone executable on the 128-site grid. It prepares fields, decodes and steps exactly as the project simulator does (same encoder, same midpoint step, same readout at $t=40$ against the origin with the same dead band). It keeps the four held episode statistics apart and weights episode $\mu$ by $p_\mu\propto\exp(\beta J_\mu)$, $J_\mu=z^\dagger m^\mu z/N^2$, $\sum_\mu p_\mu=1$. The runs are exploratory development runs on the three development sets. The executable does not touch the project simulator.
+
+- **MR-01, the control.** At $\beta=0$ the weights are all ¼ and the law must be the present design. Require the executable to reproduce archived present-design predictions symbol for symbol before any other figure is trusted, and list which archives were replayed. *Closed by* the replay table in L8.
+- **MR-02, strength and time.** A new memory must not win by being stronger or by running longer. The weights sum to one at every instant, the gain and the readout time are those of the control at the same gain, and gain times step is the archived value. Check the weight sum and the $\beta=0$ velocity against a direct pairwise sum in `--check`. *Closed by* the controls.
+- **MR-03, leakage.** The retrieval function receives the visible symbols only. The run mode reads a visible-cue file exported by the project scorer, never the schedule. Targets and corruption labels enter only when the project scorer counts. *Closed by* the command lines in L8.
+- **MR-04, two step sizes.** Every arm runs at the primary step (80 times the gain per time unit) and at half that step. Report disagreement cue by cue if any. *Closed by* the tables in L8.
+- **MR-05, arms are named before running and all are reported.** Scouting already looked at many settings (L4). The Lean arms are fixed here: sharpness 0 and 100 at gains ¼, 1 and 4 on all sites; sharpness 100 at gain 1 on the sixteen centres only; sharpness 60 and 200 at gain 1 as a sensitivity pair; and, if time allows, sharpness 100 at gain 1 with structural strength 0.05 at zero lag. The headline arm is sharpness 100 at gain 1, chosen from scouting on these same three sets, so it is a tuned development figure and no test. *Closed by* reporting every arm run and naming any arm not run.
+- **MR-06, what the dynamics add.** Provide a static counterpart on sixteen symbols: repeated sign updates under the same match-weighted field, started from the cue. Compare cue by cue with the run. *Closed by* the `--static` mode and its table.
+- **MR-07, the theorem's hypothesis.** Provide a `--well` mode that evaluates $N(x_0)$ and $N(1)$ of the Lean theorem for each stored word of a word file and reports the smallest certified $x_0$ and which damage classes the trapping statement covers. It uses floating point and is a calculation. *Closed by* the table in L8.
+- **MR-08, cost of CI.** Add only the `--check` line to the CI script. Roster runs stay out of CI.
 
 ## Owner questions
 
