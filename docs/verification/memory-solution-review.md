@@ -11,9 +11,11 @@
 
 ## Resume here
 
-The review is written up. Nothing is half-done. A later session that reopens it should start from the findings table, since the rules require the reviewer to look again after the workstream answers each finding.
+The first review and the second look are both written up. Nothing is half-done.
 
-- Everything named below as run was run from a private temporary directory and compared from there. The outputs kept on record are under `memory-solution-review/`.
+- First review: revision `43c7586`. Everything named as run was run from a private temporary directory and compared from there. The outputs kept on record are under `memory-solution-review/`.
+- Second look: revision `f563e31`, remedies only, in the section "Second look" at the end of this page. Thirteen of the fourteen findings are closed and RV-06 is closed in part. Two new findings are open, RV-15 and RV-16. The three verdicts do not change.
+- Next, if the workstream answers again: check the one missing qualifier of RV-06 and the three statements of RV-15, and record closure in the same section.
 - No run was still going when this page was last committed.
 
 ## Verdict
@@ -609,3 +611,81 @@ What a sentence about these must respect:
 1. `distinct_words_not_both_isolated` is the conjunction of `differ_proper` and `not_both_isolated`. It still concerns the energy along one path. The words "isolated" and "strict minimum" appear in no statement. That one of the two words is no strict minimum up to a common rotation follows by a short step that the file leaves to the reader: by `rotate_changes_relative_phase` a small turn of a block that is neither empty nor everything is no common rotation.
 2. `energy_rotate_all` does not say that the differing set of a word and its mirror image is every symbol. The comment above it says so, and it is true, but no theorem of the file states it. The reviewer's own check `mirror-words.lean` proves it as `differ_mirror`.
 3. The system is abstract symbols of any number, as before.
+
+### The Lean change: rebuild and statement against sentence
+
+| Check | Command | Result |
+|---|---|---|
+| The changed file with warnings as errors | `git show f563e31:scripts/experiments/block-rotation-energy.lean > "$run_dir/block-rotation-energy.lean"`, then `lake env lean -DwarningAsError=true "$run_dir/block-rotation-energy.lean"` | Exit 0, no output. The file's closing audit, now over twenty-two names, passes. |
+| Dependencies of the new theorems | `#print axioms` for `differ_proper`, `energy_rotate_all`, `distinct_words_not_both_isolated` and `not_both_isolated` in a scratch copy | Each depends on `propext`, `Classical.choice` and `Quot.sound` and nothing else. |
+| Words for a gap or an added assumption | `git grep -n -w -E` with the three words of the Lean workflow on the file at `f563e31` | No match. |
+| The CI run the note cites | `gh run view 49144215182 --json headSha,conclusion` | `ab7e22e4a32bb8bed7729cd3b34e09eeeb016f08`, success. That commit holds the Lean change. `git diff --stat ab7e22e..f563e31` shows the note only, two lines. |
+| Nothing else changed | `git diff --stat 43c7586..f563e31` | The note and this one Lean file. No script, no archive, no other Lean file. |
+
+Statement against sentence, after reading the corrected note. Ledger row C-03 now reads: for a symmetric pair coupling and two words that are neither equal nor mirror images, the turning block is neither empty nor everything, and at least one of the two is no strict energy minimum up to a common rotation, since the energy never rises on the path that turns it into the other. The part after "since" and the part about the block are what `distinct_words_not_both_isolated` states. "No strict minimum up to a common rotation" is one step further, from `rotate_changes_relative_phase`, and is not itself a Lean statement; the row lists the theorems it combines. The sentence that a word and its mirror image "can both be strict minima up to rotation" is true and is proved in the reviewer's file, not in the workstream's. Neither point keeps RV-01 open.
+
+### Closure of each finding
+
+Each row was checked against `git diff 43c7586..f563e31` and against the full text of the note at `f563e31`.
+
+| ID | Status | What the remedy does | What remains |
+|---|---|---|---|
+| RV-01 | Closed | The narrowed statement is in Lean. C-03, findings 1 and 5, objection 8, the T-08 row and the premise of owner question 2 now say "neither equal nor mirror images" and "on abstract symbols", and say that a mirror pair can both be strict minima. L6 keeps its text and carries a correction beneath it. | Nothing. |
+| RV-02 | Closed | "Slides" and "proved direction of slide" are withdrawn. Findings 1 and 5 speak of energy along one path and say that a held word has zero velocity. Finding 2 is renamed and called a pencil argument. Owner question 2 says that the need for a change is the note's judgement and no theorem. | The link from energy to motion is still unproved, and the note says so. |
+| RV-03 | Closed | Finding 3, row C-10, objection 6 and a correction under the well table say that trapping concludes only that the match stays above a level, that other resting states are not excluded, and that point 2 of the charter is met on abstract symbols only, conditionally and without reaching recall. | Nothing. |
+| RV-04 | Closed | The sentence is withdrawn in all three places named, finding 4, objection 2 and the M-03 row, each with the old wording shown. Row C-15 and row 5 of finding 5 are narrowed, and S-3 carries a correction beneath its text. A search of the corrected note for the phrase finds it only inside marked corrections and in the original text of S-3. | Nothing in the note. The workstream's first hand-back report repeated the sentence and lies outside the repository. |
+| RV-05 | Closed | The fresh-set figures are quoted as the reviewer's in finding 3, row C-11, owner question 1 and objection 4. The status line and the resume section say that point 1 is met on the three development sets and their 48 scheduled cues only. | The T-07 answer row still reads "'These words' is not excluded"; objection 4 now says they are part of the explanation. |
+| RV-06 | Closed in part | The enumeration, the samples and the never-stored mirror images are quoted as the reviewer's in finding 3, row C-13, owner question 1, objection 7 and under L8. | Finding 3 says the static form returns the word of largest absolute overlap "wherever that is unique". That holds at sharpness 10.8 and above. At sharpness 5 it fails on 762, 363 and 184 of those cues. The qualifier is missing. |
+| RV-07 | Closed | S-5 carries a correction with the gain 1 sums 19, 23, 24, 25 and 25 against 17, which match the reviewer's rerun. Row C-18 no longer says "does not improve recall". The note states that the second family and the mode without background rows were written and never run. | That last statement is the workstream's own account. Nothing committed can confirm it. |
+| RV-08 | Closed | The sentence is struck through in the L9 row and replaced by what the abstract says. | Nothing. |
+| RV-09 | Closed | The L9 row for Taylor records Lemma 2.1 as the reviewer's reading. | Nothing. |
+| RV-10 | Closed | C-02 and C-05 say "symmetric". | Whether the statements hold without symmetry is unproved, and the note says so. |
+| RV-11 | Closed | MW-04 names `full_power_is_word` and shows the old name. | Nothing. |
+| RV-12 | Closed | Row C-17 records the traces and says they prove nothing. C-17 stays a conjecture. | Nothing. |
+| RV-13 | Closed | Recorded in row C-11 and under L8 as the reviewer's figures. | Nothing. |
+| RV-14 | Closed | The M-06 row gives 1,024 numbers and shows the old count. | Nothing. |
+
+**Provenance.** No log entry was rewritten. Of the 209 lines of the log at `43c7586`, 207 are present word for word at `f563e31`; the other two are the L9 rows for Krotov and Hopfield, where the old sentence is struck through, and for Taylor, where text is added. Corrections under S-3, S-5, L6 and L8 stand beneath the original text. Review entry MW-04 is changed in place with the old name shown. All 30 links of the corrected note resolve, six of them to this review at `13b744b`.
+
+**The two owner questions.** Both now rest on correctly stated premises. Question 1 adds the fresh-set figure and the never-stored mirror images, and its options no longer say that the candidate reaches the lookup ceiling. Question 2 states the result for abstract symbols and for words that are not mirror images, as a statement about energy, and says that neither a need for change nor the choice of change is proved.
+
+### New findings from the second look
+
+| ID | Severity | Touches | Finding |
+|---|---|---|---|
+| RV-15 | Narrows the claim | The status line of the findings; finding 6; "Checks not run" in the resume section | The remedies removed three statements that no independent review exists, without a mark. |
+| RV-16 | Record only | The statements "Each changed place names the finding that changed it", "the changed places are marked" and "carry a dated correction" | Several changed places carry no mark, and the corrections under the log entries carry no date. |
+
+**RV-15.** At `43c7586` the note said "No independent review" under "Checks not run" and in finding 6, and its findings opened with "nothing here is adopted or independently reviewed". At `f563e31` all three are gone and none of the removals is marked. The review that took place between the two revisions is this one. It is internal and role-separated and is not independent Gate 1, and it says so. The page's first line and the three internal review entries still say that nothing is independently reviewed, so the fact is not lost from the page. It is lost from the findings, which is the part that goes to the owner. [Review policy](../decisions/ADR-109.md)
+
+```sh
+git show 43c7586:docs/research/memory-solution.md | grep -n -i "independent"
+git show f563e31:docs/research/memory-solution.md | grep -n -i "independent"
+```
+
+**What would close it:** restore the three statements, and say beside them that the adversarial review was internal.
+
+**RV-16.** The findings say that each changed place names its finding, the owner questions say that the changed places are marked, and the response says that log entries carry a dated correction. Changed without a mark: the first paragraph of finding 4; two sentences of finding 6; options 1, 2 and 3 and the ranking sentence of question 1; the title, options 1 and 3 and the closing paragraph of question 2. In option 1 of question 2 "the known way" became "the published way". The corrections under S-3, S-5, L6 and L8 name their finding and carry no date. None of these changes adds a claim that the evidence does not support, apart from RV-15, and the first wording stays in the history. This is for the record.
+
+```sh
+git diff 43c7586..f563e31 -- docs/research/memory-solution.md
+```
+
+### Do the three verdicts change?
+
+1. **Each claim.** The table of the first review stands for the revision it reviewed. For the ledger as corrected: C-03, C-15 and C-18 are now worded in the narrower form and are confirmed as worded. C-02 and C-05 carry "symmetric". C-07 is confirmed with the correction beneath S-5. C-17 is a conjecture, as before. No other row changes.
+2. **The candidate on truth.** Unchanged: stands in part. The wording errors are corrected. What makes it "in part" is now stated by the note itself and is a property of the candidate: full recall on the three development sets and their scheduled cues only, and a theorem about another system that does not reach recall.
+3. **Its place against the mission.** Unchanged: lookup in disguise. The memory is formed from each word alone and kept apart by the program. No advantage is shown. The workstream accepts the placement.
+
+### Not checked in the second look
+
+- No experiment was rerun. The workstream ran none for its response, and no figure of the archive changed.
+- `bash scripts/check-lean-experiments.sh` and `lake build` were not rerun at `f563e31`. The one changed Lean file was compiled from a private copy; the others are unchanged, and CI passed on `ab7e22e`.
+- The workstream's statement that the second texture family and the mode without background rows were never run, and that the texture program was invoked 36 times.
+- Whether the gain 1 sums in the correction under S-5 come from the workstream's own record. They equal the reviewer's rerun.
+- The source behind "the published way" in option 1 of owner question 2. The sources of the project's earlier notes were not reopened.
+- The workstream's second hand-back report, which is not in the repository.
+- The documentation workflow on the workstream's branch. The links of the corrected note were resolved by a separate script against the tree at `f563e31`.
+- Anything on the fourth or fifth word set, by rule.
+
+Second look signed on 2026-12-13 by the assistant, acting as internal reviewer, against revision `f563e31575301047cf9c34d23ee30b8a77bc2098`. Internal and role-separated. No outside reviewer checked the work or this review, and independent Gate 1 remains open.
