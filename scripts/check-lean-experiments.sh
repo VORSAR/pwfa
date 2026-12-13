@@ -37,3 +37,7 @@ python3 scripts/generate-recall-library.py --check
 lake env lean --run scripts/experiments/competing-pattern-reference.lean --check
 # Check the controls of the deepest-word diagnostic of the error-driven experiment.
 lake env lean --run scripts/experiments/deepest-word-under-error-driven-memory.lean --check
+# Check the controls of the match-weighted retrieval executable: the weights sum
+# to one, sharpness zero is the present learned field, and the static counterpart
+# and the well calculation behave on fixtures. Roster runs stay out of CI.
+lake env lean --run scripts/experiments/match-weighted-recall.lean --check
