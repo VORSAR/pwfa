@@ -23,6 +23,8 @@ The [second-harmonic experiment](../../docs/experiments/one-run-recall-with-a-se
 adds a pull between bit centers at retrieval and raises the learned gain in named arms.
 The [spatial-coupling experiment](../../docs/experiments/one-run-recall-with-spatial-coupling.md)
 makes the structural lag a parameter of the retrieval operator and ties the step to the gain.
+The [competing-patterns experiment](../../docs/experiments/one-run-recall-with-competing-patterns.md)
+keeps the four held episode summaries apart and weights them by their match with the field.
 -/
 
 namespace FirstRecall
@@ -99,6 +101,7 @@ private def coupling (weights : FloatArray) (learned : Option FloatArray) (gain 
 private structure Phases where
   co : FloatArray
   si : FloatArray
+  deriving Inhabited
 
 private def phases (a : FloatArray) : Phases :=
   ⟨vector sites (fun i => Float.cos a[i]!), vector sites (fun i => Float.sin a[i]!)⟩
@@ -739,6 +742,304 @@ private def runSpatial (resolution : Nat) (words : List String) (cues : List (St
   writeOneRun directory memory words cues resolution
     (gain := gain) (strength := strength) (lag := lag)
 
+-- PC-02: the match of one episode with the field, measured at the sixteen bit
+-- centers. It is half the squared overlap with the word plus half the squared
+-- overlap with its mirror image, divided by 16². `e` holds the prepared phases
+-- of the word and `z` the present phases.
+private def episodeMatch (e z : Phases) : Float := Id.run do
+  let mut wordRe := 0.0
+  let mut wordIm := 0.0
+  let mut mirrorRe := 0.0
+  let mut mirrorIm := 0.0
+  for b in [:16] do
+    let k := center b
+    let ec := e.co[k]!
+    let es := e.si[k]!
+    let zc := z.co[k]!
+    let zs := z.si[k]!
+    wordRe := wordRe + (ec*zc + es*zs)
+    wordIm := wordIm + (ec*zs - es*zc)
+    mirrorRe := mirrorRe + (ec*zc - es*zs)
+    mirrorIm := mirrorIm + (ec*zs + es*zc)
+  return (wordRe*wordRe + wordIm*wordIm + mirrorRe*mirrorRe + mirrorIm*mirrorIm) / 512
+
+-- The same match from its definition: the stored pair alignment of the episode
+-- times the present pair alignment, averaged over the 256 pairs of bit centers.
+-- Rounding can leave a tiny negative number where the match is zero.
+private def summaryMatch (summary : FloatArray) (z : Phases) : Float := Id.run do
+  let mut total := 0.0
+  for a in [:16] do
+    let k := center a
+    for b in [:16] do
+      let l := center b
+      total := total + summary[k*sites+l]! * (z.co[k]!*z.co[l]! + z.si[k]!*z.si[l]!)
+  return if total > 0 then total / 256 else 0
+
+-- PC-01 and PC-03: each weight is the root of the match to the power p - 1,
+-- divided by the sum, so the weights add up to one. At power one the loop runs
+-- no multiplication and every weight is exactly 1/4. PC-06: if every match is
+-- zero, or the state is no longer finite, the weights are equal.
+private def weightsOf (power : Nat) (matched : Array Float) : FloatArray := Id.run do
+  let mut raw := FloatArray.emptyWithCapacity matched.size
+  let mut total := 0.0
+  for a in matched do
+    let m := Float.sqrt a
+    let mut x := 1.0
+    for _ in [:power-1] do x := x * m
+    raw := raw.push x
+    total := total + x
+  if total > 0 && total.isFinite then
+    return vector matched.size fun k => raw[k]! / total
+  return vector matched.size fun _ => 1 / matched.size.toFloat
+
+private def episodeWeights (power : Nat) (episodes : Array Phases) (z : Phases) : FloatArray :=
+  weightsOf power (episodes.map (episodeMatch · z))
+
+-- The learned field of the weighted memory, from the four prepared fields and
+-- without a matrix. Each episode acts through the overlap of the field with
+-- the word and the overlap with its mirror image, both over all sites. The
+-- result is the gain times the imaginary part of conjugate(z_i) times the field.
+private def competingVelocity (gain : Float) (power : Nat) (episodes : Array Phases)
+    (z : Phases) : FloatArray := Id.run do
+  let weights := episodeWeights power episodes z
+  let mut fieldRe := vector sites fun _ => 0
+  let mut fieldIm := vector sites fun _ => 0
+  for (e, k) in episodes.zipIdx do
+    let mut wordRe := 0.0
+    let mut wordIm := 0.0
+    let mut mirrorRe := 0.0
+    let mut mirrorIm := 0.0
+    for j in [:sites] do
+      let ec := e.co[j]!
+      let es := e.si[j]!
+      let zc := z.co[j]!
+      let zs := z.si[j]!
+      wordRe := wordRe + (ec*zc + es*zs)
+      wordIm := wordIm + (ec*zs - es*zc)
+      mirrorRe := mirrorRe + (ec*zc - es*zs)
+      mirrorIm := mirrorIm + (ec*zs + es*zc)
+    let share := weights[k]! / (2 * sites.toFloat)
+    for i in [:sites] do
+      let ec := e.co[i]!
+      let es := e.si[i]!
+      fieldRe := fieldRe.set! i (fieldRe[i]! +
+        share * (ec*wordRe - es*wordIm + ec*mirrorRe + es*mirrorIm))
+      fieldIm := fieldIm.set! i (fieldIm[i]! +
+        share * (ec*wordIm + es*wordRe + ec*mirrorIm - es*mirrorRe))
+  return vector sites fun i => gain * (z.co[i]! * fieldIm[i]! - z.si[i]! * fieldRe[i]!)
+
+-- PC-06: the separately written velocity. It takes the weights from the
+-- definition of the match, forms the weighted matrix entry by entry and
+-- applies the dense 1/N mean of ADR-128.
+private def weightedMemory (weights : FloatArray) (summaries : Array FloatArray) : FloatArray :=
+  vector (sites*sites) fun k => Id.run do
+    let mut m := 0.0
+    for (summary, e) in summaries.zipIdx do m := m + weights[e]! * summary[k]!
+    return m
+
+private def matrixWeights (power : Nat) (summaries : Array FloatArray) (z : Phases) : FloatArray :=
+  weightsOf power (summaries.map (summaryMatch · z))
+
+private def matrixVelocity (gain : Float) (power : Nat) (summaries : Array FloatArray)
+    (z : Phases) : FloatArray := Id.run do
+  let memory := weightedMemory (matrixWeights power summaries z) summaries
+  let mut speeds := FloatArray.emptyWithCapacity sites
+  for i in [:sites] do
+    let mut re := 0.0
+    let mut im := 0.0
+    for j in [:sites] do
+      let l := gain * memory[i*sites+j]! / sites.toFloat
+      re := re + l * z.co[j]!
+      im := im + l * z.si[j]!
+    speeds := speeds.push (z.co[i]! * im - z.si[i]! * re)
+  return speeds
+
+-- The explicit midpoint step of `step`, for a velocity given as a function.
+private def stepWith (speed : Phases → FloatArray) (a : FloatArray) (dt : Float) : FloatArray :=
+  advance a (speed (phases (advance a (speed (phases a)) (dt/2)))) dt
+
+private def episodeFields (words : List String) : Array Phases :=
+  (words.map fun w => phases (prepare w)).toArray
+
+-- One held summary per word: the equal-weight mean of a single episode.
+private def episodeSummaries (words : List String) : Array FloatArray :=
+  (words.map fun w => heldMean [(w, 1)]).toArray
+
+-- PC-08: the six new arms and the three power-one replays of PS-06, each with
+-- its power, its learned gain and its primary steps per time unit. Nothing
+-- outside this table can be run by name.
+private def competingArms : List (String × Nat × Float × Nat) :=
+  [("power-2-gain-1", 2, 1, 80), ("power-3-gain-1", 3, 1, 80), ("power-5-gain-1", 5, 1, 80),
+   ("power-2-gain-4", 2, 4, 320), ("power-3-gain-4", 3, 4, 320), ("power-5-gain-4", 5, 4, 320),
+   ("power-1-gain-quarter", 1, 0.25, 20), ("power-1-gain-1", 1, 1, 80),
+   ("power-1-gain-4", 1, 4, 320)]
+
+#guard (competingArms.map (·.1)).eraseDups.length == 9
+#guard competingArms.all fun (_, _, gain, steps) => steps.toFloat == 80 * gain
+#guard (competingArms.filter fun (_, power, _, _) => power != 1).length == 6
+#guard (weightsOf 1 #[0.3, 0, 1, 0.01]).toList == [0.25, 0.25, 0.25, 0.25]
+#guard (weightsOf 3 #[0, 0, 0, 0]).toList == [0.25, 0.25, 0.25, 0.25]
+#guard (weightsOf 3 #[1, 1, 0, 0]).toList == [0.5, 0.5, 0, 0]
+#guard (weightsOf 2 #[1, 0.25, 0.25, 0.0625]).toList == [1/2.25, 0.5/2.25, 0.5/2.25, 0.25/2.25]
+#guard (weightsOf 3 #[1, 0.25, 0.25, 0.0625]).toList == [0.64, 0.16, 0.16, 0.04]
+#guard (weightsOf 5 #[1, 0, 0.25, 0.25]).toList == [1/1.125, 0, 0.0625/1.125, 0.0625/1.125]
+
+private def formatWeights (w : FloatArray) : String :=
+  String.intercalate "\t" (w.toList.map toString)
+
+-- One trajectory per cue supplies the sixteen symbols at t = 40, the decoded
+-- word at t = 30, the weights at release and at t = 40, and the weakest
+-- anchored score. PC-07: the diagnostics hold decoded words and weights only.
+private def writeCompetingRun (directory : System.FilePath) (speed : Phases → FloatArray)
+    (weights : Phases → FloatArray) (words : List String) (cues : List (String × String))
+    (resolution : Nat) : IO Unit := do
+  IO.FS.createDirAll directory
+  let dt := 1 / resolution.toFloat
+  let mut margin := 1.0
+  for (label, roster) in [("direct", cues), ("direct-clean", cleanProbes words)] do
+    let mut rows := #[]
+    let mut notes := #[]
+    for (id, symbols) in roster do
+      let mut a := prepare symbols
+      let released := weights (phases a)
+      let mut early := ""
+      for n in [:40*resolution] do
+        if n == 30*resolution then early := decode a
+        a := stepWith speed a dt
+      rows := rows.push (id ++ "\t40\t" ++ decode a)
+      notes := notes.push (String.intercalate "\t"
+        [id, early, decode a, formatWeights released, formatWeights (weights (phases a))])
+      let score := weakest a
+      if score < margin then margin := score
+    IO.FS.writeFile (directory / s!"{label}.tsv") (String.intercalate "\n" rows.toList ++ "\n")
+    IO.FS.writeFile (directory / s!"{label}-diagnostics.tsv")
+      (String.intercalate "\n" notes.toList ++ "\n")
+    IO.eprintln s!"Wrote {directory / s!"{label}.tsv"}"
+  IO.FS.writeFile (directory / "weakest-score.txt") s!"{margin}\n"
+
+-- The controls of the frozen protocol for the competing memory. They run with
+-- `--check` and before every arm.
+private def competingControls : IO Unit := do
+  let library := ["0011010011110001", "1100101100001110", "0001101010100001", "0101000001110001"]
+  let episodes := episodeFields library
+  let summaries := episodeSummaries library
+  let present := trainHeld library
+  check (summaries.all validMemory && validMemory present) "held episode summaries"
+  let mixed := prepare "?01101001111000?"
+  let rough := vector sites fun i => mixed[i]! + 0.2 * Float.sin (1 + 3 * i.toFloat)
+  let flat := vector sites fun _ => 0
+  let fields := [mixed, rough, flat, prepare library[2]!]
+  let close (a b : FloatArray) (tolerance : Float := 1e-12) : Bool :=
+    a.size == b.size && (List.range a.size).all fun k => Float.abs (a[k]! - b[k]!) < tolerance
+  let background := (List.range sites).filter fun j => (prepare "1111111111111111")[j]! == 0
+  check (background.length == 80) "eighty background sites"
+
+  -- PC-01 and PC-03: the weights add up to one and lie between zero and one.
+  -- At power one they are exactly 1/4. The two ways of taking the match agree.
+  for a in fields do
+    let z := phases a
+    for power in [1, 2, 3, 5] do
+      let w := episodeWeights power episodes z
+      check (Float.abs (w.foldl (· + ·) 0 - 1) < 1e-12 &&
+        (List.range 4).all fun k => w[k]! >= 0 && w[k]! <= 1) s!"weights at power {power}"
+      check (close w (matrixWeights power summaries z)) s!"two forms of the match at power {power}"
+      -- PC-02: the weighted matrix is a valid memory, and every value stored
+      -- with a background site is the present value.
+      let memory := weightedMemory w summaries
+      check (validMemory memory && background.all fun j => (List.range sites).all fun i =>
+        Float.abs (memory[i*sites+j]! - present[i*sites+j]!) < 1e-12 &&
+        Float.abs (memory[j*sites+i]! - present[j*sites+i]!) < 1e-12)
+        s!"weighted memory at power {power}"
+      -- The velocity from the four prepared fields equals the velocity from the
+      -- explicit matrix.
+      for gain in ([0.25, 1.0, 4.0] : List Float) do
+        check (close (competingVelocity gain power episodes z) (matrixVelocity gain power summaries z))
+          s!"two forms of the velocity at power {power} and gain {gain}"
+    check ((episodeWeights 1 episodes z).toList == [0.25, 0.25, 0.25, 0.25] &&
+      (matrixWeights 1 summaries z).toList == [0.25, 0.25, 0.25, 0.25]) "power one weights"
+    -- PC-01: at power one both forms equal the present control velocity.
+    for gain in ([0.25, 1.0, 4.0] : List Float) do
+      let control := velocity (coupling structuralWeights (some present) gain 0) z
+      check (close (competingVelocity gain 1 episodes z) control &&
+        close (matrixVelocity gain 1 summaries z) control)
+        s!"power one is the present memory at gain {gain}"
+  check ((velocity (coupling structuralWeights (some present) 0.25 0) (phases rough)).foldl
+    (fun moving x => moving || Float.abs x > 1e-3) false) "moving control field"
+
+  -- A prepared clean word has match one with its own episode and with the
+  -- episode of its mirror image. Its match with another word is the square of
+  -- agreements minus disagreements over sixteen.
+  let agreement (a b : String) : Float :=
+    let differing := ((a.toList.zip b.toList).countP fun (x, y) => x != y).toFloat
+    ((16 - 2 * differing) / 16) ^ 2
+  for (word, k) in library.zipIdx do
+    let z := phases (prepare word)
+    for (other, e) in library.zipIdx do
+      check (Float.abs (episodeMatch episodes[e]! z - agreement word other) < 1e-12)
+        s!"match of word {k+1} with episode {e+1}"
+  check (agreement library[0]! library[1]! == 1 && agreement library[0]! library[2]! == 0.0625)
+    "known agreements"
+  -- A cue with two flips and nothing omitted has ten more agreements than
+  -- disagreements with its word among sixteen positions, so the match is (12/16)².
+  let flipped := phases (prepare "1111010011110001")
+  check (Float.abs (episodeMatch episodes[0]! flipped - 0.5625) < 1e-12 &&
+    Float.abs (episodeMatch episodes[1]! flipped - 0.5625) < 1e-12) "match of a flipped cue"
+  -- PC-04: the two episodes of the complementary pair always tie.
+  for a in fields do
+    let w := episodeWeights 3 episodes (phases a)
+    check (w[0]! == w[1]!) "the complementary pair ties"
+  -- PC-05: a common turn of the sixteen centers changes no match.
+  let turned := (List.range 16).foldl (fun a b => a.set! (center b) (a[center b]! + 0.7)) rough
+  check ((List.range 4).all fun e =>
+    Float.abs (episodeMatch episodes[e]! (phases turned) - episodeMatch episodes[e]! (phases rough)) < 1e-12)
+    "a common turn of the centers"
+  -- Known weights. The clean third word differs from each other word in six
+  -- positions, so its matches are 1/16, 1/16, 1 and 1/16. The weights are then
+  -- 1, 1, 4 and 1 over 7 at power 2, and 1, 1, 16 and 1 over 19 at power 3.
+  let third := phases (prepare library[2]!)
+  check (agreement library[2]! library[3]! == 0.0625) "agreement of words three and four"
+  check (close (episodeWeights 2 episodes third) (vector 4 fun k => #[1/7, 1/7, 4/7, 1/7][k]!) &&
+    close (episodeWeights 3 episodes third)
+      (vector 4 fun k => #[1/19, 1/19, 16/19, 1/19][k]!)) "weights of a clean word"
+  -- The flipped cue above has matches 9/16, 9/16, 0 and 1/4. Their roots are
+  -- 3/4, 3/4, 0 and 1/2, which give 3, 3, 0 and 2 over 8 at power 2 and 81, 81,
+  -- 0 and 16 over 178 at power 5. A word with no match has no weight.
+  check (Float.abs (episodeMatch episodes[2]! flipped) < 1e-12 &&
+    Float.abs (episodeMatch episodes[3]! flipped - 0.25) < 1e-12) "other matches of a flipped cue"
+  check (close (episodeWeights 2 episodes flipped) (vector 4 fun k => #[0.375, 0.375, 0, 0.25][k]!) &&
+    close (episodeWeights 5 episodes flipped)
+      (vector 4 fun k => #[81/178, 81/178, 0, 16/178][k]!)) "weights of a flipped cue"
+
+  -- PC-06: the gain multiplies the whole velocity. One step at gain 4 and step
+  -- 1/320 lands where one step at gain 1/4 and step 1/20 lands, at power 3.
+  let slow := stepWith (competingVelocity 0.25 3 episodes) rough 0.05
+  let fast := stepWith (competingVelocity 4 3 episodes) rough (0.05/16)
+  check (close slow fast && (List.range 16).all fun b =>
+    Float.abs (slow[center b]! - rough[center b]!) > 1e-6) "gain as a clock at power 3"
+  -- The midpoint step for a velocity function is the step of the earlier modes.
+  let op := coupling structuralWeights (some present) 0.25 0
+  check (stepWith (velocity op) rough 0.05 == (step op rough 0.05).1) "one midpoint step"
+
+-- One named arm per call. The step count must be the arm's primary count or
+-- twice it. With `explicit` the run uses the separately written velocity.
+private def runCompetingArm (arm : String) (steps : Nat) (words : List String)
+    (cues : List (String × String)) (directory : System.FilePath) (explicit : Bool) : IO Unit := do
+  controls
+  competingControls
+  let some (_, power, gain, primary) := competingArms.find? (·.1 == arm)
+    | throw (IO.userError s!"unknown arm {arm}")
+  check (steps == primary || steps == 2*primary)
+    s!"arm {arm} runs at {primary} or {2*primary} steps per time unit"
+  let summaries := episodeSummaries words
+  check (summaries.all validMemory) "invalid held episode summary"
+  if explicit then
+    writeCompetingRun directory (matrixVelocity gain power summaries)
+      (matrixWeights power summaries) words cues steps
+  else
+    let episodes := episodeFields words
+    writeCompetingRun directory (competingVelocity gain power episodes)
+      (episodeWeights power episodes) words cues steps
+
 private def resolution (arg : String) : IO Nat := do
   let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
   unless r == 20 || r == 40 do throw (IO.userError "use 20 or 40 steps per time unit")
@@ -748,7 +1049,9 @@ end FirstRecall
 
 def main (args : List String) : IO UInt32 := do
   match args with
-  | ["--check"] => FirstRecall.controls
+  | ["--check"] =>
+    FirstRecall.controls
+    FirstRecall.competingControls
   | ["--visible-lookup", library, cues] =>
     let words ← FirstRecall.readWords library
     for (id, cue) in ← FirstRecall.readCues cues do
@@ -790,6 +1093,14 @@ def main (args : List String) : IO UInt32 := do
     FirstRecall.runSpatial (← FirstRecall.spatialResolution arm.gain steps)
       (← FirstRecall.readWords words) (← FirstRecall.readCues cues) output
       arm.strength arm.lag arm.gain
+  | ["--competing-patterns", arm, steps, words, cues, output] =>
+    let some count := steps.toNat? | throw (IO.userError "expected steps per unit")
+    FirstRecall.runCompetingArm arm count (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output false
+  | ["--competing-patterns-matrix", arm, steps, words, cues, output] =>
+    let some count := steps.toNat? | throw (IO.userError "expected steps per unit")
+    FirstRecall.runCompetingArm arm count (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output true
   | [steps, words, cues, output] =>
     FirstRecall.run (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
@@ -803,6 +1114,7 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "       first-recall --compare-gains (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY [ARM]"
     IO.eprintln "       first-recall --second-harmonic ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --spatial-coupling ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall (--competing-patterns|--competing-patterns-matrix) ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --clean (20|40) WORDS OUTPUT_DIRECTORY | --visible-lookup WORDS VISIBLE_CUES"
     return 2
   return 0

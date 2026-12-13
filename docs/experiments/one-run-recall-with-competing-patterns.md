@@ -6,10 +6,11 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol below is frozen. Nothing is implemented and nothing has been run on any library.
-- **Next step.** Implement: the Lean statements listed under "What Lean must state", the new simulator mode with its controls, and the static reference with its tally. Then record the post-implementation check on this page.
-- **After that, in order.** Run the six arms, the controls and the replays on the three development libraries. Commit the selection. Only then run the fourth library once. Write up, dispatch the Lean workflow and record the run.
+- **State on 2026-12-13.** The protocol is frozen at `ba98292`. The Lean statements, the new simulator mode and the static reference are implemented, and the post-implementation check below is recorded. The shared controls at gains ¼, 1 and 4 and the nine power-one replays are archived for the three development libraries. The `gain-16` control was still running when this was written. No new arm has been run.
+- **Next step.** Run the six arms at both step sizes and the replay with the explicit matrix at the primary step, on the three development libraries. Finish and archive `gain-16`. Score every folder with the scorer and the tally, compare the step sizes with `--differences`, and fill in the results.
+- **After that, in order.** Commit the selection. Only then run the fourth library once. Write up, dispatch the Lean workflow and record the run.
 - **Not to be touched.** `docs/experiments/fourth-library/` before the selection is committed and pushed. Any arm, power, gain, step or readout outside the tables below.
+- **Build.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one. See "Shared build path" under the post-implementation check.
 
 ## The change to the memory
 
@@ -111,7 +112,7 @@ The shared controls must reproduce the archived predictions byte for byte wherev
 
 ### What Lean must state before the simulator is changed
 
-A new standalone file states the following for arbitrary sites, phases and weights unless a line says otherwise. Every statement must depend only on `propext`, `Classical.choice` and `Quot.sound`.
+A new standalone file states the following for arbitrary sites, phases and weights unless a line says otherwise. Every statement must depend only on `propext`, `Classical.choice` and `Quot.sound`. [Lean statements, added after the freeze](../../scripts/experiments/competing-episode-weights.lean)
 
 - **An episode acts through two overlaps.** For one episode, $\sum_j M^\mu_{ij}z_j$ equals half of $\xi^\mu_i$ times the overlap of the field with the word plus half of $\overline{\xi^\mu_i}$ times the overlap with its mirror image. The learned field of a weighted memory is the weighted sum of these terms. This is the calculation the storage note describes as not yet in Lean, and it is what the simulator computes.
 - **Weights.** For non-negative powered matches that are not all zero, the weights are non-negative, at most one, and add up to one. At power one every weight of four episodes is ¼, whatever the matches are.
@@ -149,3 +150,18 @@ On 2026-12-13, against `54f5b0c`, the assistant, acting as internal reviewer, cl
 - **PC-11, unchanged modes.** Add a new mode and leave the default behaviour of every existing mode as it is. Every earlier control must still pass. The shared controls run through the existing gain mode and must reproduce their archives byte for byte.
 
 This scope authorizes the six new arms, the controls, the replays, the static references and one confirmation run. It selects no storage rule for the design.
+
+## Post-implementation check
+
+Made on 2026-12-13 on the files of the implementation commit, before any new arm was run. The protocol above was frozen at `ba98292` and has not been changed, apart from the "Resume here" section and one added link.
+
+- **Lean statements.** The file compiles with warnings treated as errors and contains no admitted proof. Its 21 statements cover every line of the list above, and an audit inside the file confirms that each depends only on the three standard dependencies. The statement about the match uses the match before division by the squared number of sites. [Lean statements](../../scripts/experiments/competing-episode-weights.lean)
+- **Static reference.** The executable compiles with warnings treated as errors and its controls pass. On the three development libraries its nearest-word row, its Hopfield row and its rows with the pair counted once equal the storage note in every exhaustive rate and every roster count. Its power-one row with the pair counted twice equals its Hopfield row in every count, per word and per roster. The rows with the pair counted twice at powers 2, 3 and 5 are new and are reported with the results. It also holds the tally, the paired comparison, the symbol comparison and the reading of the diagnostics, all on the evaluation side. [Static reference and tallies](../../scripts/experiments/competing-pattern-reference.lean)
+- **Simulator.** The simulator compiles with warnings treated as errors. Its earlier controls and the new controls pass, both compiled and interpreted. The new controls cover every line of "What the executable must check", with known weights for a clean word and for a cue with two flips. The new mode accepts the nine named arms and replays only. [Simulator](../../scripts/experiments/first-trained-recall.lean)
+- **Deliberate faults.** Nine faults were planted one at a time in copies of the simulator, and each was caught. Compile-time guards on known weights caught a wrong exponent, a missing division by the sum and a missing square root. Run-time controls caught a match taken over all sites, a sign error in the mirror term, a missing factor of one half, a field without the mirror term, a missing gain, and an explicit matrix that ignored the power.
+- **Shared controls.** Run through the existing gain mode, the controls at gains ¼, 1 and 4 reproduced the archive byte for byte at both step sizes: 36 files for the original and second libraries and 6 files for the third library at gain 4. Each run has three files: the corrupted cues, the clean probes and the weakest score. No archive existed for the third library at gains ¼ and 1. Those two controls were produced here and are new. [Controls and replays](pattern-competition)
+- **PS-06.** Run through the new mode, power one at gains ¼, 1 and 4 gave the same three files as the control at the same gain, byte for byte, on all three libraries at both step sizes: 54 files. Where an archive exists the replay therefore equals the archive as well. The new mode never forms a matrix, so this agreement also holds across two ways of computing the same field.
+- **Earlier modes.** Nine replays of seven earlier modes reproduced their 40 archived files byte for byte: the hidden-bit readout on two libraries, rebalanced weights, the comparison alphabet, the strength sweep, the structural comparison, two spatial-coupling arms and one second-harmonic arm. The full collection of research checks passed locally.
+- **Not yet run.** The `gain-16` bracket control was still running. No arm at power 2, 3 or 5 had been run in either form, and nothing in the fourth library had been opened.
+
+**Shared build path.** The first native build of the simulator, its first control run and the first fault checks used two folders in a scratch area that other workers of the same session could also write to. The coordinator reported that another worker had built a different simulator at the same path during that time. Nothing from those runs had been archived, cited or committed. The simulator and the reference were then rebuilt from this branch's source in a folder that only this branch uses, and the generated C sources were compared with a second build from the files of this commit. Every control, fault check, replay and run reported on this page comes from that build. The repeated controls and fault checks gave the same outcome as the first attempt. The cue exports were regenerated in the private folder as well.

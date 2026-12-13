@@ -26,3 +26,6 @@ lake env lean --run scripts/experiments/memory-rule-reference.lean --roster docs
 # Check the controls of the mirrored-network literature reference before any
 # of its roster runs is trusted.
 lake env lean --run scripts/experiments/mirrored-network-reference.lean --check
+# Check the dense associative reference and the tallies of the competing-patterns
+# experiment.
+lake env lean --run scripts/experiments/competing-pattern-reference.lean --check
