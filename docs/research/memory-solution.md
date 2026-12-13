@@ -14,7 +14,7 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 **Files.** `scripts/experiments/block-rotation-energy.lean`, `scripts/experiments/match-weighted-well.lean`, `scripts/experiments/match-weighted-recall.lean`, one added line in `scripts/check-lean-experiments.sh`, `scripts/scouting/` (two C scouts), `docs/experiments/memory-solution/` (archived predictions), and this note.
 
-**CI.** The Lean workflow was dispatched by hand as run `49133202794` on `babdcb1`, the last commit that changes a Lean file or script. Result: CI_RESULT_PLACEHOLDER. Commits after `babdcb1` change this note only.
+**CI.** The Lean workflow was dispatched by hand as run `49133202794` on `babdcb1`, the last commit that changes a Lean file or script. Result: success (green). A second run is dispatched on the branch head after this note is final; its ID is in the hand-back report, since a commit cannot record its own run. Commits after `babdcb1` change this note only.
 
 **Checks not run.** No exhaustive count over all corruptions for the candidate. No proof of C-17. No grid-level theorem. No second-harmonic or phase-keeping simulation. No run on unseen words. No independent review. The documentation workflow has no manual trigger; `python3 scripts/check-docs.py` passes locally.
 
