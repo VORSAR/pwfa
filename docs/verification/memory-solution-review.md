@@ -59,7 +59,7 @@ No claim of the ledger was found wrong, and none failed to reproduce. One senten
 **Lookup in disguise.** This is the first of the four descriptions and it applies: retrieval consults the stored words. The note reaches the same placement. This review reached it from the code and from its own runs:
 
 - At every step the executable projects the state on each stored word's own encoded field, weights the four words by how well each matches, and pulls toward the weighted words (`Episode`, `episode`, `velocity`). An `Episode` is the cosine and sine of the prepared field of one word, and the control named "encoding" in the same file shows that such a field decodes to the word.
-- On all 43,680 corruptions of each development set, the static form of the candidate returns the stored word or mirror image with the largest absolute overlap on the visible positions, on every one of the 127,284 cues where that word is unique.
+- On all 43,680 corruptions of each development set, the static form of the candidate at sharpness 10.8 and above returns the stored word or mirror image with the largest absolute overlap on the visible positions, on every one of the 127,284 cues where that word is unique.
 - On 1,800 sampled cues the grid run returns that same word on 1,756 of the 1,759 cues where it is unique.
 
 The second description, a known method in oscillator form, also applies: the energy is a log-sum-exp over stored patterns, as in the cited paper, with a quadratic match. It is reported here because the rules ask for the first that applies. The third and fourth descriptions do not arise. For the record, the spatial coupling is switched off in the headline arm, never raises a count when switched on, and removing the 80 sites that carry no bit changes no answer.
@@ -118,7 +118,7 @@ for set in original second third; do cat docs/experiments/memory-solution/$set/s
 
 ### RV-03. The theorem does not reach recall, and nothing links it to the grid
 
-Finding 3 says "The damage this certifies is at most two flips". `trapped` concludes that the match with the target stays above a level `x₀`. It does not conclude that the state reaches the word, that it converges, or that the readout is right. A state with match 0.5 can still decode to a word two bits away. `well` says the stored word has the largest `partition` in the region; it does not exclude other resting states inside the region. In addition `trapped` assumes C-17, which is unproved, and its start condition is evaluated in floating point. The note states the last two points. It does not state the first.
+Finding 3 says "The damage this certifies is at most two flips". `trapped` concludes that the match with the target stays above a level `x₀`. It does not conclude that the state reaches the word, that it converges, or that the readout is right. A state that sits two bits away from the word has match 0.5625 with it and decodes to a different word. `well` says the stored word has the largest `partition` in the region; it does not exclude other resting states inside the region. In addition `trapped` assumes C-17, which is unproved, and its start condition is evaluated in floating point. The note states the last two points. It does not state the first.
 
 The resume section says the candidate "meets points 1 to 3". Point 2 of the charter asks for a theorem saying when a stored word is a stable resting state and how much damage it tolerates. What exists is a conditional statement about the energy of sixteen abstract symbols. The measured system is the 128-site grid, where the match is taken over 48 weighted sites and divided by the squared site count. The note says that no link is proved. This review found that the link also fails in practice. For the first fresh word set of RV-05 the symbol-level calculation at sharpness 10.8 reports a well around every stored word starting at match 0.110, 0.110, 0.152 and 0.217, all below the 0.39 of a benchmark cue. The grid run at the corresponding sharpness 100 sends seven of the eight cues of the two non-pair words to a pair word, at both step sizes and at gain 4.
 
@@ -201,7 +201,8 @@ Finding 3 and question 1 say that the run, the static update and nearest-word lo
 | Hopfield network on the present pair memory, exact | 27,105 | 33,431 | 27,549 |
 | Static update gives the same answer as the nearest-word row | 42,108 | 43,320 | 42,810 |
 | Cues where the word or mirror image of largest absolute overlap is unique | 41,634 | 43,140 | 42,510 |
-| … of which the static update returns exactly that word | 41,634 | 43,140 | 42,510 |
+| … of which the static update at sharpness 10.8 and above returns exactly that word | 41,634 | 43,140 | 42,510 |
+| … of which the static update at sharpness 5 returns exactly that word | 40,872 | 42,777 | 42,326 |
 | Static update exact where the nearest-word row is not (ties broken the right way) | 708 | 180 | 420 |
 | Static update returns the mirror image of a stored word that was never stored | 150 | 0 | 30 |
 
@@ -372,7 +373,7 @@ On the 48 cues the run does nothing a static calculation does not. Beyond them i
 
 - **Hopfield network on the present pair memory.** 9, 12 and 10 on the 48 cues, so the run agrees with it on 31 of 48. On the sampled cues the run and that network give the same answer on 1,244 of 1,800.
 - **Nearest-word lookup.** The same answer on 48 of 48, and on 1,767 of 1,800 sampled cues.
-- **Lookup by largest absolute overlap.** The static form equals it on every cue where it is unique. The grid run equals it on 1,756 of 1,759 sampled cues where it is unique.
+- **Lookup by largest absolute overlap.** The static form at sharpness 10.8 and above equals it on every cue where it is unique. The grid run equals it on 1,756 of 1,759 sampled cues where it is unique.
 - **Pattern memories already in the repository.** The static rows with powers 2, 3 and 5 give 13, 15 and 15 on the original set, 14, 14 and 14 on the second and on the third. The candidate's static form is above them on these cues.
 - **Does the mathematics reduce to one of them.** Yes. The energy is minus the logarithm of a sum over stored patterns of an exponential of a similarity. That is the family of the cited paper and its two ancestors. The similarity here is the squared overlap. In the sharp limit the pull is toward the one best-matching stored word.
 
