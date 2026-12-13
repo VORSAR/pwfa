@@ -86,7 +86,7 @@ Severity is one of: blocks the claim, narrows the claim, record only. Each findi
 | RV-10 | Record only | C-02, C-05 | The sentences omit "symmetric" where the Lean statements require it. |
 | RV-11 | Record only | Review entry MW-04 | It names `full_match_is_word`. The theorem is `full_power_is_word`. |
 | RV-12 | Record only | C-17 | Still a conjecture. No step of any traced run lowers the logarithm of `partition` by more than `5.5e-13`. |
-| RV-13 | Record only | C-11 | Several of the 48 answers become correct only between time 20 and time 40. |
+| RV-13 | Record only | C-11 | Of the 48 answers, 45 are not yet right at time 10 and three are not yet right at time 20. |
 | RV-14 | Record only | Cost in the M-06 row | The executable stores 1,024 numbers, which are the four encoded words. "Four site-by-site statistics" is 65,536. |
 
 ### RV-01. "No two words" must exclude mirror images
@@ -287,7 +287,7 @@ Kernel replay in a sandbox and the comparison against a trusted statement file n
 
 The Lean statements were read and paraphrased before the note was opened. The paraphrases are kept unchanged in the appendix. Compared with the note:
 
-- C-01, C-04, C-05, C-08, C-09 and C-10 are worded as the statements are. Each hypothesis can be met: a symmetric coupling with a resting state exists (any word), the identity matrix returns every word, and the inequality of `well` holds for the development sets at the values in C-14.
+- C-01, C-04, C-08, C-09 and C-10 are worded as the statements are. Each hypothesis can be met: a symmetric coupling with a resting state exists (any word), the identity matrix returns every word, and the inequality of `well` holds for the development sets at the values in C-14.
 - No definition makes a result true by construction. `matchOf`, `partition` and `envelope` are written out, `same` is a free argument of the theorems, and `well` is false at sharpness zero, where both sides of its hypothesis are equal.
 - The sentences that go beyond the statements are in RV-01, RV-02, RV-03 and RV-10.
 
@@ -322,7 +322,7 @@ No figure differs. The present-design controls match their archives. The two ste
 
 ### T-05. Leakage
 
-- `git log -p 43c7586 --not origin/main` and `git grep` at the pinned revision: no path of the fourth or fifth word set appears in any script, in the archive, or in the note, apart from sentences saying they were not opened. This review did not open, list or run anything on either set.
+- `git log -p 43c7586 --not origin/main` and `git grep` at the pinned revision: no path of the fourth or fifth word set appears in any script, in the archive, or in the note, apart from sentences saying they were not opened. This review did not open, list or run anything on either set. Its only contact with the fourth set is that `scripts/check-docs.py` tests whether the two files linked from the storage-branches page exist; the fifth set is not on this branch.
 - The run mode of the executable reads a words file and a file of opaque identifiers with visible symbols. `evolve` receives the symbols only. Targets and corruption labels enter in the scorer.
 - The two C scouts read the schedule in the same process, build the cue, and pass the cue alone to `run`.
 - Settings tried and not reported: see RV-07. The history shows no other trace of unreported settings, and it could not show one.
