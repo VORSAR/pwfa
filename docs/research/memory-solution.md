@@ -16,7 +16,7 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 **Files.** `scripts/experiments/block-rotation-energy.lean` (changed after review), `scripts/experiments/match-weighted-well.lean`, `scripts/experiments/match-weighted-recall.lean`, one added line in `scripts/check-lean-experiments.sh`, `scripts/scouting/` (two C scouts), `docs/experiments/memory-solution/` (archived predictions), and this note. No experiment was run for the response. The one check made was a look at three archived clean-probe files.
 
-**CI.** Before the review: runs `49133202794` on `babdcb1`, `49133655927` on `a40d564` and `49133731255` on `43c7586`, all green. After the review one Lean file changed, so the workflow is dispatched once on the commit that holds the response table. CI_AFTER_REVIEW_PLACEHOLDER
+**CI.** Before the review: runs `49133202794` on `babdcb1`, `49133655927` on `a40d564` and `49133731255` on `43c7586`, all green. After the review one Lean file changed, so the workflow is dispatched once on the commit that holds the response table. That run is `49144215182` on `ab7e22e`: green. The commit that records this sentence changes this note only.
 
 **Checks not run.** No exhaustive count over all corruptions by this workstream. No proof of C-17. No grid-level theorem. No second-harmonic or phase-keeping simulation. No run by this workstream on any word set beyond the three development sets. The reviewer's figures quoted in this note were not rerun here. The documentation workflow has no manual trigger; `python3 scripts/check-docs.py` passes locally.
 
@@ -411,7 +411,7 @@ The first list is this note's own view of its weakest points. The second answers
 
 | Test | Answer |
 |---|---|
-| T-01 rebuild | The three new Lean files compile locally with warnings as errors. The two proof files end with an audit that fails the build on any dependency beyond the three standard ones. *Changed after review.* Before the review the Lean workflow passed on `babdcb1`, `a40d564` and `43c7586`. After the review one Lean file changed, at `28405a9` (RV-01). The workflow is dispatched once more after the response is committed; the run and its commit are in "Resume here". |
+| T-01 rebuild | The three new Lean files compile locally with warnings as errors. The two proof files end with an audit that fails the build on any dependency beyond the three standard ones. *Changed after review.* Before the review the Lean workflow passed on `babdcb1`, `a40d564` and `43c7586`. After the review one Lean file changed, at `28405a9` (RV-01). The workflow was dispatched once more after the response was committed: run `49144215182` on `ab7e22e`, green. |
 | T-02 statement against sentence | Each ledger row names its theorem; the post-implementation checks say what `not_both_isolated`, `well` and `trapped` do and do not state. `trapped` carries an assumed hypothesis, flagged in three places. |
 | T-03 which system | Stated per ledger row. Theorems: symbols. Runs: grid. No proved link. |
 | T-04 rerun | Commands are in L4 (scouting) and L8 (Lean). The project simulator was not edited, so its controls are untouched. Sharpness 0 replays fourteen archived present-design files byte for byte. No arm differs between step sizes. |
