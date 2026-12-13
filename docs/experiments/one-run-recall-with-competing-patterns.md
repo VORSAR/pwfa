@@ -6,10 +6,10 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol is frozen at `ba98292` and the implementation is at `b203a8b`. Every arm, control and replay has run on the three development libraries and is archived. The results are in "Results on the development libraries". No selection has been made.
-- **Next step.** Apply the frozen selection rule to the table of sums and commit the selection on its own.
-- **After that, in order.** Only after the selection is pushed, run the fourth library once: the selected arm and the present memory at the same gain, both at both step sizes. Write up, dispatch the Lean workflow and record the run.
-- **Not to be touched.** `docs/experiments/fourth-library/` before the selection is committed and pushed. Any arm, power, gain, step or readout outside the tables below.
+- **State on 2026-12-13.** The protocol is frozen at `ba98292` and the implementation is at `b203a8b`. Every arm, control and replay has run on the three development libraries and is archived. The selected arm is `power-5-gain-1`. See "Selection". The fourth library has not been opened.
+- **Next step.** Once the selection commit is pushed, run the fourth library once: `power-5-gain-1` at 80 and 160 steps per time unit, and the control `gain-1` through the existing gain mode at the same two step counts. Score both with the scorer and the tally, compare the step sizes, pair the two by cue ID, and compute the static references on the same cues.
+- **After that.** Write up the headline pair, the reading, the limits and the reproduce commands. Dispatch the Lean workflow and record the run.
+- **Not to be run.** Any other arm, power or gain on the fourth library, before or after.
 - **Build.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one. See "Shared build path" under the post-implementation check.
 
 ## The change to the memory
@@ -312,3 +312,15 @@ The dense associative rows with the pair counted twice are new. They work from t
 | Dense associative memory, power 5, pair counted once | 15 | 14 | 14 | 92.48% | 97.38% | 95.64% | Yes |
 
 On the scheduled cues the oscillator at gain 1 recovered 12, 15 and 13 words at power 2, where the static reference recovers 13, 15 and 14. At power 3 it recovered 15, 16 and 16 at gain 1, the same counts as the static reference, and 16 on every library at gain 4. The one miss on the original library is not the same cue: the static reference misses cue `006` and the oscillator missed cue `004`. At power 5 both recover every cue. The oscillator was measured on the 16 scheduled cues only. Its rate over all 43,680 corruptions is not known. [Static reference](../../scripts/experiments/competing-pattern-reference.lean)
+
+## Selection
+
+Applied on 2026-12-13 to the table of sums above, at the primary step, after every run on the development libraries had finished and been archived. The fourth library had not been opened.
+
+- The six arms recovered 40, 47, 48, 38, 48 and 48 of 48 words, in the order of the table.
+- Three arms tie at 48: `power-5-gain-1`, `power-3-gain-4` and `power-5-gain-4`.
+- The first tie-break takes the lower gain. Of the three, only `power-5-gain-1` runs at gain 1. The second tie-break was not needed.
+
+**The selected arm is `power-5-gain-1`**: power 5 at learned gain 1, with 3,200 integration steps per cue at the primary step. On the development libraries it recovered 48 of 48 words, against 17 for the present memory at the same gain and 24 for the present memory at four times the gain. Every symbol of the selected arm agreed between its two step sizes and with the replay that forms the matrix explicitly, on all three libraries. Its paired control on the fourth library is the present memory at gain 1, the control `gain-1`.
+
+The rule passed over `power-3-gain-1`, which is the smaller departure from the present design at the same gain. It recovered 47 of 48 words and left one flipped bit uncorrected at $t=40$ in one cue. It is not run on the fourth library.
