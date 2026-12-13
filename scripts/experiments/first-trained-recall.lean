@@ -23,6 +23,8 @@ The [second-harmonic experiment](../../docs/experiments/one-run-recall-with-a-se
 adds a pull between bit centers at retrieval and raises the learned gain in named arms.
 The [spatial-coupling experiment](../../docs/experiments/one-run-recall-with-spatial-coupling.md)
 makes the structural lag a parameter of the retrieval operator and ties the step to the gain.
+The [decorrelating-memory experiment](../../docs/experiments/one-run-recall-with-a-decorrelating-memory.md)
+changes only how the memory is formed from the four prepared words.
 -/
 
 namespace FirstRecall
@@ -285,9 +287,311 @@ private def armGain (multiple : Nat) : Float := 0.25 * multiple.toFloat
 private def check (p : Bool) (msg : String) : IO Unit :=
   unless p do throw (IO.userError msg)
 
+-- DM-01: a prepared word has a cosine field and a sine field. The cosine field
+-- is common to all fully presented words, and the sine field carries the word.
+private def cosineField (word : String) : FloatArray := (phases (prepare word)).co
+private def sineField (word : String) : FloatArray := (phases (prepare word)).si
+
+private def dot (u v : FloatArray) : Float := Id.run do
+  let mut total := 0.0
+  for i in [:sites] do total := total + u[i]! * v[i]!
+  return total
+
+private def applyMemory (m v : FloatArray) : FloatArray :=
+  vector sites fun i => Id.run do
+    let mut total := 0.0
+    for j in [:sites] do total := total + m[i*sites+j]! * v[j]!
+    return total
+
+private def emptyMemory : FloatArray := vector (sites*sites) fun _ => 0
+
+-- DM-07: every memory of the experiment is a weighted sum of outer products
+-- of pattern fields, formed here.
+private def addOuter (m : FloatArray) (weight : Float) (v : FloatArray) : FloatArray :=
+  vector (sites*sites) fun k => m[k]! + weight * v[k / sites]! * v[k % sites]!
+
+private def assemble (terms : List (Float × FloatArray)) : FloatArray :=
+  terms.foldl (fun m (weight, v) => addOuter m weight v) emptyMemory
+
+private def traceOf (m : FloatArray) : Float := Id.run do
+  let mut total := 0.0
+  for i in [:sites] do total := total + m[i*sites+i]!
+  return total
+
+private def scaleMemory (c : Float) (m : FloatArray) : FloatArray :=
+  vector m.size fun k => c * m[k]!
+
+private def addMemory (m n : FloatArray) : FloatArray :=
+  vector m.size fun k => m[k]! + n[k]!
+
+private def farthest (m n : FloatArray) : Float := Id.run do
+  let mut gap := 0.0
+  for k in [:m.size] do
+    let d := Float.abs (m[k]! - n[k]!)
+    if !(d <= gap) then gap := d
+  return gap
+
+private def frobenius (m : FloatArray) : Float :=
+  Float.sqrt (m.foldl (fun total x => total + x*x) 0)
+
+-- The factor by which a memory returns a pattern: v·Mv / v·v.
+private def returnFactor (m v : FloatArray) : Float := dot v (applyMemory m v) / dot v v
+
+-- DM-05 and DM-06: the sequential rule. For each field, form the part the
+-- memory does not yet return. Learn it as an outer product with itself over
+-- its squared length. A part below the lower threshold teaches nothing, which
+-- covers a repeated cosine field and a mirror image. A part between the two
+-- thresholds means nearly dependent patterns, and the rule is then undefined.
+private def learnAll (fields : List FloatArray) : Except String (FloatArray × List FloatArray) := do
+  let mut memory := emptyMemory
+  let mut kept := #[]
+  for v in fields do
+    let returned := applyMemory memory v
+    let rest := vector sites fun i => v[i]! - returned[i]!
+    let size := dot rest rest
+    let whole := dot v v
+    if size > 1e-6 * whole then
+      memory := addOuter memory (1 / size) rest
+      kept := kept.push v
+    else if size > 1e-20 * whole then
+      throw "the stored patterns are nearly dependent, so the rule is undefined for this library"
+  return (memory, kept.toList)
+
+-- Gauss-Jordan inverse with row pivoting, for the small overlap matrix only.
+private def invert (g : Array (Array Float)) : Option (Array (Array Float)) := Id.run do
+  let r := g.size
+  let mut a := (Array.range r).map fun i => (Array.range (2*r)).map fun j =>
+    if j < r then g[i]![j]! else if j - r == i then 1.0 else 0.0
+  for col in [:r] do
+    let mut best := col
+    for row in [col+1:r] do
+      if Float.abs a[row]![col]! > Float.abs a[best]![col]! then best := row
+    if !(Float.abs a[best]![col]! > 1e-12) then return none
+    let upper := a[col]!
+    a := (a.set! col a[best]!).set! best upper
+    let pivot := a[col]![col]!
+    let pivotRow := a[col]!.map (· / pivot)
+    a := a.set! col pivotRow
+    for row in [:r] do
+      if row != col then
+        let current := a[row]!
+        let factor := current[col]!
+        a := a.set! row ((Array.range (2*r)).map fun j => current[j]! - factor * pivotRow[j]!)
+  return some (a.map fun row => row.extract r (2*r))
+
+#guard (invert #[#[2, 1], #[1, 3]]).map (·.map (·.map fun x => (x*5).round)) ==
+  some #[#[3, -1], #[-1, 2]]
+#guard (invert #[#[1, 2], #[2, 4]]).isNone
+
+-- The closed form V (VᵀV)⁻¹ Vᵀ over the kept patterns, used only to check
+-- the sequential result.
+private def closedForm (kept : List FloatArray) : Option FloatArray :=
+  let v := kept.toArray
+  match invert (v.map fun x => v.map fun y => dot x y) with
+  | none => none
+  | some inverse => some <| Id.run do
+    let mut m := emptyMemory
+    for k in [:v.size] do
+      for l in [:v.size] do
+        let weight := inverse[k]![l]!
+        let left := v[k]!
+        let right := v[l]!
+        m := vector (sites*sites) fun q => m[q]! + weight * left[q / sites]! * right[q % sites]!
+    return m
+
+-- The parts from which the named memories are put together. `present` is the
+-- pattern sum at the episode weights, `common` its cosine part, `wordTrace`
+-- the trace of its sine part, `wordSpan` the projection onto the word patterns
+-- and `wholeSpan` the projection onto the common and word patterns together.
+private structure Stored where
+  cosines : List FloatArray
+  sines : List FloatArray
+  present : FloatArray
+  common : FloatArray
+  wordTrace : Float
+  wordSpan : FloatArray
+  wordKept : List FloatArray
+  wholeSpan : FloatArray
+  wholeKept : List FloatArray
+
+private def stored (words : List String) : Except String Stored := do
+  let weight := 1 / words.length.toFloat
+  let cosines := words.map cosineField
+  let sines := words.map sineField
+  let (wordSpan, wordKept) ← learnAll sines
+  let (wholeSpan, wholeKept) ← learnAll ((cosines.zip sines).flatMap fun (a, b) => [a, b])
+  return {
+    cosines, sines
+    present := assemble ((cosines.zip sines).flatMap fun (a, b) => [(weight, a), (weight, b)])
+    common := assemble (cosines.map fun a => (weight, a))
+    wordTrace := traceOf (assemble (sines.map fun b => (weight, b)))
+    wordSpan, wordKept, wholeSpan, wholeKept }
+
+private inductive Rule where
+  | held | patterns | words | field | fieldLight
+  deriving BEq
+
+private def wordStrength (s : Stored) : Float := s.wordTrace / s.wordKept.length.toFloat
+private def fieldStrength (s : Stored) : Float := traceOf s.present / s.wholeKept.length.toFloat
+
+-- The frozen definitions. `patterns` is the setting that gives back the
+-- present design. `held` is the existing memory and never passes through here.
+private def memoryFor (s : Stored) : Rule → FloatArray
+  | .words => addMemory s.common (scaleMemory (wordStrength s) s.wordSpan)
+  | .field => scaleMemory (fieldStrength s) s.wholeSpan
+  | .fieldLight => scaleMemory (wordStrength s) s.wholeSpan
+  | _ => s.present
+
+private def opposite (word : String) : String := word.map fun c => if c == '0' then '1' else '0'
+
+-- The largest turning rate of any site when each listed word is presented clean.
+private def restRate (memory : FloatArray) (gain : Float) (words : List String) : Float :=
+  let op := coupling emptyMemory (some memory) gain 0
+  words.foldl (fun worst w =>
+    (velocity op (phases (prepare w))).foldl (fun m x =>
+      if Float.abs x > m then Float.abs x else m) worst) 0
+
+-- DM-09: the new memories have no unit diagonal, so the existing validity
+-- check does not apply to them. They must be finite and symmetric.
+private def soundMemory (m : FloatArray) : Bool := Id.run do
+  for i in [:sites] do
+    for j in [:sites] do
+      let v := m[i*sites+j]!
+      if !v.isFinite || !(Float.abs (v-m[j*sites+i]!) <= 1e-10) then return false
+  return true
+
+private def returnsWith (m : FloatArray) (factor : Float) (v : FloatArray) : Bool :=
+  let image := applyMemory m v
+  (List.range sites).all fun i => Float.abs (image[i]! - factor * v[i]!) <= 1e-9
+
+-- DM-02, DM-04, DM-05, DM-07 and DM-09, checked on the library in use before
+-- any retrieval. The first failure is returned and stops the run.
+private def storedFault (words : List String) (s : Stored) : Option String := Id.run do
+  let n := sites.toFloat
+  let first := s.cosines.head!
+  if !(s.cosines.all fun a => (List.range sites).all fun i => Float.abs (a[i]! - first[i]!) <= 1e-12) then
+    return some "the cosine field differs between stored words"
+  if !(farthest s.present (trainHeld words) <= 1e-12) then
+    return some "the pattern sum at the episode weights is not the held memory"
+  let rules := [Rule.patterns, .words, .field, .fieldLight]
+  if !(rules.all fun rule => soundMemory (memoryFor s rule)) then
+    return some "a stored memory is not finite and symmetric"
+  let target := traceOf s.present
+  if !(Float.abs (target - n) <= 1e-9 * n) then return some "the present trace is not the number of sites"
+  if !(Float.abs (traceOf (memoryFor s .words) - target) <= 1e-9 * n) then
+    return some "the words memory does not have the present trace"
+  if !(Float.abs (traceOf (memoryFor s .field) - target) <= 1e-9 * n) then
+    return some "the field memory does not have the present trace"
+  if !(Float.abs (traceOf (memoryFor s .fieldLight) - s.wholeKept.length.toFloat * wordStrength s)
+      <= 1e-9 * n) then
+    return some "the field-light memory does not have its stated trace"
+  if !(farthest (memoryFor s .fieldLight)
+      (scaleMemory (wordStrength s / fieldStrength s) (memoryFor s .field)) <= 1e-9) then
+    return some "field-light is not the field memory times one number"
+  -- Every cosine and sine field, mirror images included, is returned.
+  if !((s.cosines ++ s.sines).all (returnsWith (memoryFor s .field) (fieldStrength s))) then
+    return some "the field memory does not return every stored pattern"
+  if !((s.cosines ++ s.sines).all (returnsWith (memoryFor s .fieldLight) (wordStrength s))) then
+    return some "the field-light memory does not return every stored pattern"
+  if !(s.sines.all (returnsWith s.wordSpan 1)) then
+    return some "the word projection does not return every word pattern"
+  -- The sequential result is the closed form, in the reverse order as well.
+  for (span, kept, fields) in [(s.wordSpan, s.wordKept, s.sines),
+      (s.wholeSpan, s.wholeKept, (s.cosines.zip s.sines).flatMap fun (a, b) => [a, b])] do
+    let some closed := closedForm kept | return some "the overlap matrix has no inverse"
+    if !(farthest span closed <= 1e-9) then
+      return some "the sequential result is not the closed form"
+    match learnAll fields.reverse with
+    | .error e => return some e
+    | .ok (reversed, keptReversed) =>
+      if !(keptReversed.length == kept.length && farthest span reversed <= 1e-9) then
+        return some "the order of the words changes the sequential result"
+  -- Clean words and their mirror images are at rest where the definition says so.
+  let everyone := words ++ words.map opposite
+  if !(restRate (memoryFor s .field) 4 everyone <= 1e-12) then
+    return some "a clean word is not at rest under the field memory"
+  if !(restRate (memoryFor s .fieldLight) 4 everyone <= 1e-12) then
+    return some "a clean word is not at rest under the field-light memory"
+  return none
+
+private def scientific (x : Float) : String :=
+  if x == 0 then "0" else
+    let exponent := Float.floor (Float.log10 (Float.abs x))
+    s!"{x / Float.pow 10 exponent}e{exponent.toInt64}"
+
+-- The strength report fixed in the frozen protocol: ranks, traces, Frobenius
+-- norms, the factor by which each kept pattern is returned, and the largest
+-- turning rate of a clean stored word at unit gain.
+private def strengthReport (words : List String) (s : Stored) : String :=
+  let held := trainHeld words
+  let rows := [("present", held), ("words", memoryFor s .words), ("field", memoryFor s .field),
+    ("field-light", memoryFor s .fieldLight)]
+  let common := s.cosines.head!
+  let factors (m : FloatArray) :=
+    String.intercalate " " ((common :: s.wordKept).map fun v => toString (returnFactor m v))
+  let bracket := (common :: s.wordKept).all fun v =>
+    returnFactor (memoryFor s .field) v < 4 * returnFactor held v
+  String.intercalate "\n" <|
+    [s!"Rank of the word patterns: {s.wordKept.length}",
+     s!"Rank of the common and word patterns: {s.wholeKept.length}",
+     s!"Trace of the cosine part: {traceOf s.common}",
+     s!"Trace of the sine part: {s.wordTrace}",
+     s!"Strength per pattern, field: {fieldStrength s}",
+     s!"Strength per pattern, field-light and word part of words: {wordStrength s}",
+     s!"field-light as a multiple of field: {wordStrength s / fieldStrength s}",
+     s!"Pattern sum at the episode weights, largest entry difference from the held memory: {scientific (farthest s.present held)}"] ++
+    rows.map (fun (name, m) =>
+      s!"{name}: trace {traceOf m}, Frobenius norm {frobenius m}, return factors (common, then each kept word pattern) {factors m}") ++
+    rows.map (fun (name, m) =>
+      s!"{name}: largest turning rate at unit gain, clean words {scientific (restRate m 1 words)}, mirror images {scientific (restRate m 1 (words.map opposite))}") ++
+    [s!"field returns every kept pattern with a smaller factor than four times the present memory: {bracket}"]
+
+-- The fixed synthetic library of the controls. Its words are all zeros, all
+-- ones, and all zeros with the first or the second bit set. Their bit patterns
+-- span the first bit, the second bit and the other fourteen bits together.
+private def syntheticLibrary : List String :=
+  ["0000000000000000", "1111111111111111", "1000000000000000", "0100000000000000"]
+
+private def storedControls : IO Unit := do
+  let words := syntheticLibrary
+  let s ← IO.ofExcept ((stored words).mapError IO.userError)
+  if let some fault := storedFault words s then throw (IO.userError fault)
+  unless s.wordKept.length == 3 && s.wholeKept.length == 4 do
+    throw (IO.userError "ranks of the synthetic library")
+  -- Hand-worked entries of the word projection. With β = 1 + 2 sin²φ for the
+  -- shoulder angle φ, a bit of its own gives 1/β at its center and sin φ/β
+  -- between center and shoulder. Two of the fourteen shared bits give
+  -- 1/(14β) between centers and sin²φ/(14β) between shoulders.
+  let sine := Float.sin (pi/2 * bump 0.25)
+  let beta := 1 + 2*sine*sine
+  let entry (a b : Nat) := s.wordSpan[a*sites+b]!
+  let near (x y : Float) := Float.abs (x - y) < 1e-12
+  unless near (entry (center 0) (center 0)) (1/beta) &&
+      near (entry (center 0) (center 0 + 1)) (sine/beta) &&
+      near (entry (center 2) (center 3)) (1/(14*beta)) &&
+      near (entry (center 2) (center 2)) (1/(14*beta)) &&
+      near (entry (center 5 + 1) (center 9 - 1)) (sine*sine/(14*beta)) &&
+      near (entry (center 0) (center 2)) 0 && near (entry (center 0) (center 1)) 0 &&
+      near (entry (center 0) 0) 0 do
+    throw (IO.userError "hand-worked entries of the word projection")
+  unless near (fieldStrength s) 32 && near s.wordTrace (16*beta) do
+    throw (IO.userError "strengths of the synthetic library")
+  -- DM-01: under the words memory a clean word is turned, at its shoulders.
+  unless restRate (memoryFor s .words) 1 words > 1e-3 do
+    throw (IO.userError "a clean word should not be at rest under the words memory")
+  -- DM-06: a nearly dependent pattern stops the rule, and an exact repeat or a
+  -- mirror image teaches nothing.
+  let b := sineField "1000000000000000"
+  let nearly := vector sites fun i => b[i]! + (if i == center 5 then 1e-6 else 0)
+  let mirror := vector sites fun i => -b[i]!
+  unless (learnAll [b, nearly]).toOption.isNone &&
+      ((learnAll [b, b, mirror]).toOption.map (·.2.length)) == some 1 do
+    throw (IO.userError "dependence thresholds of the sequential rule")
+
 -- The synchronized trajectory and isolated positive pair torque catch sign,
 -- area, phase lag, and angular-update errors before running a whole library.
 private def controls : IO Unit := do
+  storedControls
   let clean := "0011010011110001"
   let mixed := "?01101001111000?"
   check (decode (prepare clean) == clean && decode (prepare mixed) == mixed &&
@@ -739,6 +1043,44 @@ private def runSpatial (resolution : Nat) (words : List String) (cues : List (St
   writeOneRun directory memory words cues resolution
     (gain := gain) (strength := strength) (lag := lag)
 
+-- DM-07 and DM-11: the three controls, the present-design setting at the
+-- control gains and the six new arms of the frozen decorrelating-memory
+-- protocol. Nothing outside this table can be run by name.
+private def storedArms : List (String × Rule × Float) :=
+  [("present-gain-quarter", .held, 0.25), ("present-gain-1", .held, 1),
+   ("present-gain-4", .held, 4),
+   ("patterns-present-gain-quarter", .patterns, 0.25), ("patterns-present-gain-1", .patterns, 1),
+   ("patterns-present-gain-4", .patterns, 4),
+   ("words-gain-1", .words, 1), ("words-gain-4", .words, 4),
+   ("field-gain-1", .field, 1), ("field-gain-4", .field, 4),
+   ("field-light-gain-1", .fieldLight, 1), ("field-light-gain-4", .fieldLight, 4)]
+
+#guard (storedArms.map (·.1)).eraseDups.length == 12
+#guard (storedArms.filter fun arm => arm.2.1 != .held && arm.2.1 != .patterns).length == 6
+#guard storedArms.all fun arm => arm.2.2 == 0.25 || arm.2.2 == 1 || arm.2.2 == 4
+#guard storedArms.all fun arm => harmonicRate arm.2.2 0 == 0
+
+-- A control uses the existing held memory unchanged. Every other arm forms its
+-- memory from the pattern fields and must pass the checks on this library
+-- first. The steps are 80 or 160 times the gain, as for the spatial arms. One
+-- trajectory per cue supplies all sixteen symbols and its weakest score.
+private def runStored (name steps : String) (words : List String)
+    (cues : List (String × String)) (directory : System.FilePath) : IO Unit := do
+  controls
+  let some (rule, gain) := storedArms.lookup name
+    | throw (IO.userError s!"unknown arm '{name}'")
+  let resolution ← spatialResolution gain steps
+  let memory ← match rule with
+    | .held => do
+      let held := trainHeld words
+      check (validMemory held) "invalid held training memory"
+      pure held
+    | _ => do
+      let s ← IO.ofExcept ((stored words).mapError IO.userError)
+      if let some fault := storedFault words s then throw (IO.userError fault)
+      pure (memoryFor s rule)
+  writeOneRun directory memory words cues resolution (gain := gain)
+
 private def resolution (arg : String) : IO Nat := do
   let some r := arg.toNat? | throw (IO.userError "expected steps per unit")
   unless r == 20 || r == 40 do throw (IO.userError "use 20 or 40 steps per time unit")
@@ -790,6 +1132,14 @@ def main (args : List String) : IO UInt32 := do
     FirstRecall.runSpatial (← FirstRecall.spatialResolution arm.gain steps)
       (← FirstRecall.readWords words) (← FirstRecall.readCues cues) output
       arm.strength arm.lag arm.gain
+  | ["--stored-memory", name, steps, words, cues, output] =>
+    FirstRecall.runStored name steps (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output
+  | ["--stored-strength", library] =>
+    let words ← FirstRecall.readWords library
+    let s ← IO.ofExcept ((FirstRecall.stored words).mapError IO.userError)
+    if let some fault := FirstRecall.storedFault words s then throw (IO.userError fault)
+    IO.println (FirstRecall.strengthReport words s)
   | [steps, words, cues, output] =>
     FirstRecall.run (← FirstRecall.resolution steps) (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
@@ -803,6 +1153,8 @@ def main (args : List String) : IO UInt32 := do
     IO.eprintln "       first-recall --compare-gains (20|40) WORDS VISIBLE_CUES OUTPUT_DIRECTORY [ARM]"
     IO.eprintln "       first-recall --second-harmonic ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
     IO.eprintln "       first-recall --spatial-coupling ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall --stored-memory ARM STEPS WORDS VISIBLE_CUES OUTPUT_DIRECTORY"
+    IO.eprintln "       first-recall --stored-strength WORDS"
     IO.eprintln "       first-recall --clean (20|40) WORDS OUTPUT_DIRECTORY | --visible-lookup WORDS VISIBLE_CUES"
     return 2
   return 0

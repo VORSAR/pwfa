@@ -1,0 +1,17 @@
+Rank of the word patterns: 3
+Rank of the common and word patterns: 4
+Trace of the cosine part: 85.936162
+Trace of the sine part: 42.063838
+Strength per pattern, field: 32.000000
+Strength per pattern, field-light and word part of words: 14.021279
+field-light as a multiple of field: 0.438165
+Pattern sum at the episode weights, largest entry difference from the held memory: 1.110223e-16
+present: trace 128.000000, Frobenius norm 89.948250, return factors (common, then each kept word pattern) 86.020556 21.919054 11.830454 10.745847
+words: trace 128.000000, Frobenius norm 89.376372, return factors (common, then each kept word pattern) 86.013679 14.251167 14.021279 14.251167
+field: trace 128.000000, Frobenius norm 64.000000, return factors (common, then each kept word pattern) 32.000000 32.000000 32.000000 32.000000
+field-light: trace 56.085117, Frobenius norm 28.042559, return factors (common, then each kept word pattern) 14.021279 14.021279 14.021279 14.021279
+present: largest turning rate at unit gain, clean words 2.598418e-1, mirror images 2.598418e-1
+words: largest turning rate at unit gain, clean words 2.337793e-1, mirror images 2.337793e-1
+field: largest turning rate at unit gain, clean words 2.914335e-16, mirror images 2.914335e-16
+field-light: largest turning rate at unit gain, clean words 1.526557e-16, mirror images 1.526557e-16
+field returns every kept pattern with a smaller factor than four times the present memory: true
