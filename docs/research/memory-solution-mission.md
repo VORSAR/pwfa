@@ -48,3 +48,7 @@ A findings note with the best candidate, its theorems and evidence, what was rul
 ## When to stop
 
 When a candidate meets points 1 to 3 on the development word sets, or when a whole class of approaches can be shown not to work and no lead remains. Confirming on unseen words is a separate step that the owner starts.
+
+## Amendments
+
+- **2026-12-13:** The owner directed that this workstream save its work on a dedicated GitHub branch and that it may use CI to build that work. The limit "Do not push" is replaced by: push only to `research/memory-solution`; never push to or merge into main. Every other limit stands.
