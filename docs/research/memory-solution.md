@@ -15,7 +15,7 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 **In progress**
 
-- Nothing half-written. Next file not started.
+- `scripts/experiments/match-weighted-well.lean`: review MW written, file being written. If it is absent from the branch, it did not yet compile.
 
 **Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4): a match-weighted memory reaches 48/48 in scouting, a textured-background idea failed; placement recorded (L5); block-rotation identity proved in Lean, compiled clean, ledger rows C-01 to C-07 (L6).
 
@@ -174,6 +174,20 @@ Every row names its kind, its artifact, the command that reproduces it, what wou
 
 **Post-implementation check, 2026-12-13.** `lake lean scripts/experiments/block-rotation-energy.lean -- -DwarningAsError=true` exits 0 with no output. The file contains no unproved gap. Its closing `run_cmd` collects the dependencies of the nineteen named theorems and fails the build if any lies outside `propext`, `Classical.choice` and `Quot.sound`; it passed. The word filter of the Lean workflow finds nothing in the file. One slip was caught by the compiler and is recorded for honesty: the first draft of the `#guard` block held placeholder scores typed before they were computed, the build rejected them, and they were replaced by values computed separately (592, 592, 304, 400; 544, 544, 288, 288; 552, 552, 344, 280), which the build then confirmed. Statement against sentence: `not_both_isolated` says that for at least one of two words the energy along the rotation toward the other never exceeds its starting value. It does not say that a trajectory follows that path, and it is silent on the grid.
 
+
+### MW: well of the match-weighted energy (`scripts/experiments/match-weighted-well.lean`)
+
+**Reviewed 2026-12-13 against `fa76cd7`, before the file was written.** The assistant, acting as internal reviewer. The review is internal and role-separated. No outside reviewer checked it, and independent Gate 1 remains open. [Review policy](../decisions/ADR-109.md) · [Reviewer identity](../decisions/ADR-132.md)
+
+**Bounded contract.** Abstract symbols again, $n$ of them, and a finite family of stored episodes, each a word in $\{1,-1\}^n$. For a state $\theta$ the match with a word $\sigma$ is $I_\sigma(\theta)=\big[(\sum_i\sigma_i\cos\theta_i)^2+(\sum_i\sigma_i\sin\theta_i)^2\big]/n^2$. The quantity studied is $Z(\theta)=\sum_\mu\exp(\beta I_\mu(\theta))$ with $\beta>0$; the energy is $-\tfrac1\beta\log Z$, so a larger $Z$ is a lower energy. The file proves a bound that ties the matches of two words together, a region around a stored word in which that word alone has the largest $Z$, and a statement that a path of non-increasing energy cannot leave that region. It follows no trajectory of the retrieval law and makes no statement about the grid, the shoulders or the readout time.
+
+- **MW-01, the match must be the stored statistic.** Prove that $n^2I_\sigma(\theta)=\sum_{ij}\sigma_i\sigma_j\cos(\theta_i-\theta_j)$, which is the ADR-123 statistic of a held word at $\pm90°$ applied to the current state. *Closed by* `power_eq_pairs`.
+- **MW-02, a word and its mirror image are one episode pattern.** Their matches are equal at every state, so neither can be told from the other by this energy. The well theorem must take the set of episodes that equal the target or its mirror image as an explicit argument and must not pretend they compete. *Closed by* the argument `same` with hypothesis `hsame`, and by `power_neg`.
+- **MW-03, the hypothesis must be checkable and satisfiable.** The condition is one explicit inequality between two finite sums of exponentials, $N(x_0)<N(1)$. Show in the note, by a Lean calculation, values of $\beta$ and $x_0$ for which it holds on each development set, so that the theorem is not vacuous. *Closed by* the `--well` mode of the executable in L8 and the table there.
+- **MW-04, strict minimum means what.** The conclusion is: every state whose match with the target is at least $x_0$ and below 1 has strictly smaller $Z$ than the stored word. States with match exactly 1 must be characterised separately as the word up to a common rotation. *Closed by* `well` and `full_match_is_word`.
+- **MW-05, trapping is conditional.** The statement about paths assumes that $Z$ does not decrease along the path. That the retrieval law has this property is a pencil calculation (it is a gradient flow of $\log Z$) and is not proved in the file. Say so in the theorem's comment, in the ledger and in the note. *Closed by* the hypothesis `hmono` and that wording.
+- **MW-06, no claim about the benchmark damage.** Two flips and two omissions leave a match of about 0.39 to 0.41. The bound used here cannot certify a region that large when two stored words overlap by a half. Report the damage that is certified and say that the benchmark damage rests on simulation. *Closed by* the table in L8 and the findings.
+- **MW-07, known result.** The energy is the log-sum-exp energy of the modern Hopfield network with a quadratic match. Do not present the well as new mathematics about that energy in general; present it as the statement the mission asks for, in this setting. *Closed by* the wording of the findings and by opening the source before citing it.
 
 ## Owner questions
 
