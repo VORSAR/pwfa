@@ -39,6 +39,7 @@ See the [project roadmap](roadmap.md) for pending Lean proofs, independent revie
 - [Proof obligations](verification/proof-obligations.md)
 - [Requirements traceability](verification/requirements-matrix.md)
 - [Current experimental and independent review policy](verification/review-gates.md)
+- [Review rules for the memory-solution workstream](verification/memory-solution-review-rules.md)
 - [Experimental phase algebra slice](verification/slices/phase-algebra-experiment.md)
 - [Phase source audit](verification/slices/phase-algebra-internal-review.md)
 - [Experimental phase conjugation and inverse](verification/slices/phase-inverse-experiment.md)
