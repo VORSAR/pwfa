@@ -1,0 +1,12 @@
+memory: margin-8
+passes with learning: 2
+converged: true
+learning steps in all: 42
+position weight relative to the present memory, smallest and largest: 0.761905 1.523810
+word 1: depth 81.523810 (428 steps), smallest reading 2.285714 (12 steps)
+word 2: depth 81.523810 (428 steps), smallest reading 2.285714 (12 steps)
+word 3: depth 78.476190 (412 steps), smallest reading 3.047619 (16 steps)
+word 4: depth 75.428571 (396 steps), smallest reading 1.904762 (10 steps)
+links between bit centers relative to the present memory: root-mean-square 0.850164, largest row sum 0.800000
+distance from the present memory: 0.132465
+static reading over all 43680 corruptions: 37433 exact; per word [9630, 9630, 10415, 7758]; holds all clean words: true

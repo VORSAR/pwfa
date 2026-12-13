@@ -14,7 +14,7 @@ meta import Lean.Util.CollectAxioms
 
 The [experiment page](../../docs/experiments/one-run-recall-with-error-driven-learning.md)
 freezes a memory in which every site keeps one learning weight per word, and records the
-review findings ED-01 through ED-09. A link stores the signed pair statistic of
+review findings ED-01 through ED-13. A link stores the signed pair statistic of
 [ADR-123](../../docs/decisions/ADR-123.md), weighted by the sum of the weights of its two
 sites. Equal weights give the equal episode mean of [ADR-124](../../docs/decisions/ADR-124.md).
 The statements below cover the algebra the protocol relies on. The path statement concerns

@@ -6,10 +6,10 @@ This is an authorized experiment and not a design change. The signed pair statis
 
 ## Resume here
 
-**State on 2026-12-13.** The protocol is frozen at `523e988` and the implementation is committed with its post-implementation check. No new arm has run. The only library runs so far are the control at gain ¼ on the original and second libraries, made for the post-implementation check.
+**State on 2026-12-13.** The protocol is frozen at `523e988` and the implementation at `25f8d5a`. All nine arms have run on the three development libraries at both step sizes, and their files are archived and scored. The selection has not been made, and the fourth library has not been opened.
 
-1. Next step: build the simulator twice in a private directory from the committed source, run all nine arms and the memory reports on the three development libraries at both step sizes with each build, and confirm that the two sets of files are identical before archiving them under `docs/experiments/error-driven-learning/`.
-2. Then score, select by the frozen rule, commit and push the selection, run the fourth library once, and write up.
+1. Next step: apply the frozen selection rule to the sums in the results below, write the selection into this page, commit and push it.
+2. Then run the fourth library once with the selected arm and the present memory at the same gain, from two fresh private builds, archive under `docs/experiments/error-driven-learning/fourth/`, score and write up the headline, limits and reproduce commands.
 
 ## Frozen protocol
 
@@ -160,3 +160,157 @@ leanc -O3 -o "$run_dir/pilot" "$run_dir/pilot.c"
 "$run_dir/pilot" --check
 "$run_dir/pilot" --error-driven-synthetic
 ```
+
+## Results on the development libraries
+
+The protocol was frozen at `523e988` and the simulator at `25f8d5a` on this branch, before any new arm ran. All six new arms and the three controls then ran on the three development libraries at both step sizes. Every figure below is a development result from one run per cue, read at $t=40$.
+
+**Summary.** Summed over the three libraries at the primary step, the arms recovered these numbers of exact words out of 48.
+
+| Arm | Original | Second | Third | Sum |
+|---|---:|---:|---:|---:|
+| `present-gain-quarter`, control | 0 | 0 | 0 | 0 |
+| `present-gain-1`, control | 7 | 5 | 5 | 17 |
+| `present-gain-4`, control | 8 | 8 | 8 | 24 |
+| `margin-8-gain-1` | 5 | 1 | 2 | 8 |
+| `margin-8-gain-4` | 11 | 6 | 4 | 21 |
+| `margin-4096-gain-1` | 1 | 0 | 1 | 2 |
+| `margin-4096-gain-4` | 11 | 13 | 0 | 24 |
+| `margin-4096-reversed-gain-1` | 1 | 0 | 1 | 2 |
+| `margin-4096-reversed-gain-4` | 11 | 13 | 0 | 24 |
+
+No new arm recovered more words in total than the present memory at the same gain. At gain 4 the large margin recovered 11 and 13 words on the original and second libraries, against 8 and 8 for the present memory, and its exact cues include words outside the complementary pair. On the third library it recovered none: every cue and every clean probe decoded as one word that is not stored, or as its mirror image. At gain 1 every error-driven arm recovered fewer words than the present memory.
+
+### Every arm
+
+| Library | Memory | Gain | Steps per cue | Exact words | Coverage | Initially correct bits kept | Flips corrected | Omitted bits recovered | Exact clean probes | Weakest anchored score |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Original | Present, control | ¼ | 800 | 0/16 | 16/16 | 192/192 | 0/32 | 30/32 | 4/4 | 0.112412 |
+| Original | Present, control | 1 | 3,200 | 7/16 | 16/16 | 192/192 | 22/32 | 30/32 | 4/4 | 0.011083 |
+| Original | Present, control | 4 | 12,800 | 8/16 | 16/16 | 162/192 | 25/32 | 29/32 | 2/4 | 0.581491 |
+| Original | Margin 8 | 1 | 3,200 | 5/16 | 16/16 | 192/192 | 15/32 | 32/32 | 4/4 | 0.034843 |
+| Original | Margin 8 | 4 | 12,800 | 11/16 | 16/16 | 182/192 | 29/32 | 31/32 | 3/4 | 0.003830 |
+| Original | Margin 4,096 | 1 | 3,200 | 1/16 | 16/16 | 192/192 | 10/32 | 32/32 | 4/4 | 0.022534 |
+| Original | Margin 4,096 | 4 | 12,800 | 11/16 | 16/16 | 183/192 | 32/32 | 31/32 | 1/4 | 0.002061 |
+| Original | Margin 4,096, reversed | 1 | 3,200 | 1/16 | 16/16 | 192/192 | 10/32 | 32/32 | 4/4 | 0.021342 |
+| Original | Margin 4,096, reversed | 4 | 12,800 | 11/16 | 16/16 | 183/192 | 32/32 | 31/32 | 1/4 | 0.002638 |
+| Second | Present, control | ¼ | 800 | 0/16 | 16/16 | 192/192 | 0/32 | 29/32 | 4/4 | 0.056425 |
+| Second | Present, control | 1 | 3,200 | 5/16 | 16/16 | 192/192 | 17/32 | 27/32 | 4/4 | 0.003263 |
+| Second | Present, control | 4 | 12,800 | 8/16 | 16/16 | 157/192 | 27/32 | 24/32 | 2/4 | 0.520227 |
+| Second | Margin 8 | 1 | 3,200 | 1/16 | 16/16 | 192/192 | 5/32 | 31/32 | 4/4 | 0.015296 |
+| Second | Margin 8 | 4 | 12,800 | 6/16 | 16/16 | 166/192 | 28/32 | 26/32 | 3/4 | 0.055855 |
+| Second | Margin 4,096 | 1 | 3,200 | 0/16 | 16/16 | 192/192 | 1/32 | 30/32 | 4/4 | 0.019410 |
+| Second | Margin 4,096 | 4 | 12,800 | 13/16 | 16/16 | 185/192 | 28/32 | 29/32 | 4/4 | 0.022335 |
+| Second | Margin 4,096, reversed | 1 | 3,200 | 0/16 | 16/16 | 192/192 | 1/32 | 30/32 | 4/4 | 0.019410 |
+| Second | Margin 4,096, reversed | 4 | 12,800 | 13/16 | 16/16 | 185/192 | 28/32 | 29/32 | 4/4 | 0.022335 |
+| Third | Present, control | ¼ | 800 | 0/16 | 16/16 | 192/192 | 0/32 | 30/32 | 4/4 | 0.014572 |
+| Third | Present, control | 1 | 3,200 | 5/16 | 16/16 | 185/192 | 18/32 | 29/32 | 3/4 | 0.046784 |
+| Third | Present, control | 4 | 12,800 | 8/16 | 16/16 | 156/192 | 22/32 | 26/32 | 2/4 | 0.604060 |
+| Third | Margin 8 | 1 | 3,200 | 2/16 | 16/16 | 192/192 | 14/32 | 31/32 | 4/4 | 0.001093 |
+| Third | Margin 8 | 4 | 12,800 | 4/16 | 16/16 | 168/192 | 23/32 | 29/32 | 2/4 | 0.001512 |
+| Third | Margin 4,096 | 1 | 3,200 | 1/16 | 16/16 | 192/192 | 14/32 | 30/32 | 4/4 | 0.025937 |
+| Third | Margin 4,096 | 4 | 12,800 | 0/16 | 16/16 | 159/192 | 23/32 | 26/32 | 0/4 | 0.017654 |
+| Third | Margin 4,096, reversed | 1 | 3,200 | 1/16 | 16/16 | 192/192 | 14/32 | 30/32 | 4/4 | 0.026133 |
+| Third | Margin 4,096, reversed | 4 | 12,800 | 0/16 | 16/16 | 159/192 | 23/32 | 26/32 | 0/4 | 0.013654 |
+
+The table uses the primary step. Every symbol of every arm repeated at the refined step, which doubles the steps per cue: 27 arm and library pairs with 320 symbols each. Every answer was complete, so coverage is 16/16 throughout and no symbol was unresolved. All four clean words are held at $t=40$ exactly where the clean-probe column reads 4/4. The weakest anchored score of the error-driven arms at gain 4 lies between 0.0015 and 0.056, against 0.52 to 0.60 for the present memory at gain 4. Some of their symbols were therefore read close to the decision line. [Archived predictions](error-driven-learning)
+
+### Which cues were exact and which clean words were lost
+
+| Library | Arm | Exact cue IDs | Exact cues of words 1 to 4 | Clean probes no longer exact |
+|---|---|---|---|---|
+| Original | `present-gain-quarter` | None | 0, 0, 0, 0 | None |
+| Original | `present-gain-1` | 002, 005, 008, 009, 010, 011, 014 | 3, 3, 0, 1 | None |
+| Original | `present-gain-4` | 002, 004, 005, 008, 009, 011, 013, 014 | 4, 4, 0, 0 | word-3 decoded as 0011010011110001 (that is word 1), 6 bits changed; word-4 decoded as 0011010011110001 (that is word 1), 4 bits changed |
+| Original | `margin-8-gain-1` | 005, 009, 010, 011, 012 | 2, 1, 0, 2 | None |
+| Original | `margin-8-gain-4` | 001, 002, 004, 005, 007, 008, 009, 011, 013, 014, 016 | 4, 4, 3, 0 | word-4 decoded as 0111010001110001, 2 bits changed |
+| Original | `margin-4096-gain-1` | 011 | 1, 0, 0, 0 | None |
+| Original | `margin-4096-gain-4` | 001, 002, 003, 004, 007, 008, 011, 013, 014, 015, 016 | 3, 3, 3, 2 | word-1 decoded as 0111010001110001, 2 bits changed; word-2 decoded as 1000101110001110, 2 bits changed; word-4 decoded as 0111010001110001, 2 bits changed |
+| Original | `margin-4096-reversed-gain-1` | 011 | 1, 0, 0, 0 | None |
+| Original | `margin-4096-reversed-gain-4` | 001, 002, 003, 004, 007, 008, 011, 013, 014, 015, 016 | 3, 3, 3, 2 | word-1 decoded as 0111010001110001, 2 bits changed; word-2 decoded as 1000101110001110, 2 bits changed; word-4 decoded as 0111010001110001, 2 bits changed |
+| Second | `present-gain-quarter` | None | 0, 0, 0, 0 | None |
+| Second | `present-gain-1` | 001, 005, 006, 010, 016 | 3, 2, 0, 0 | None |
+| Second | `present-gain-4` | 001, 005, 006, 007, 009, 010, 014, 016 | 4, 4, 0, 0 | word-3 decoded as 0010110101010010 (that is word 1), 6 bits changed; word-4 decoded as 0010110101010010 (that is word 1), 6 bits changed |
+| Second | `margin-8-gain-1` | 010 | 1, 0, 0, 0 | None |
+| Second | `margin-8-gain-4` | 005, 006, 009, 010, 014, 016 | 2, 4, 0, 0 | word-3 decoded as 0110110001010010, 4 bits changed |
+| Second | `margin-4096-gain-1` | None | 0, 0, 0, 0 | None |
+| Second | `margin-4096-gain-4` | 003, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 016 | 2, 4, 4, 3 | None |
+| Second | `margin-4096-reversed-gain-1` | None | 0, 0, 0, 0 | None |
+| Second | `margin-4096-reversed-gain-4` | 003, 004, 005, 006, 008, 009, 010, 011, 012, 013, 014, 015, 016 | 2, 4, 4, 3 | None |
+| Third | `present-gain-quarter` | None | 0, 0, 0, 0 | None |
+| Third | `present-gain-1` | 001, 006, 009, 010, 015 | 2, 3, 0, 0 | word-3 decoded as 0101011010101010, 2 bits changed |
+| Third | `present-gain-4` | 001, 002, 005, 006, 009, 010, 012, 015 | 4, 4, 0, 0 | word-3 decoded as 0100011001101010 (that is word 2), 5 bits changed; word-4 decoded as 1011100110010101 (that is word 1), 9 bits changed |
+| Third | `margin-8-gain-1` | 011, 016 | 0, 0, 1, 1 | None |
+| Third | `margin-8-gain-4` | 001, 006, 009, 015 | 1, 3, 0, 0 | word-3 decoded as 0101011010101010, 2 bits changed; word-4 decoded as 0101011010101010, 4 bits changed |
+| Third | `margin-4096-gain-1` | 016 | 0, 0, 0, 1 | None |
+| Third | `margin-4096-gain-4` | None | 0, 0, 0, 0 | word-1 decoded as 1010100101010101, 3 bits changed; word-2 decoded as 0101011010101010, 3 bits changed; word-3 decoded as 0101011010101010, 2 bits changed; word-4 decoded as 0101011010101010, 4 bits changed |
+| Third | `margin-4096-reversed-gain-1` | 016 | 0, 0, 0, 1 | None |
+| Third | `margin-4096-reversed-gain-4` | None | 0, 0, 0, 0 | word-1 decoded as 1010100101010101, 3 bits changed; word-2 decoded as 0101011010101010, 3 bits changed; word-3 decoded as 0101011010101010, 2 bits changed; word-4 decoded as 0101011010101010, 4 bits changed |
+
+Words 1 and 2 of each library are complements. Compared with the control at the same gain, paired by cue ID, `margin-4096-gain-4` gained cues 001, 003, 007, 015 and 016 and lost 005 and 009 on the original library, gained 003, 004, 008, 011, 012, 013 and 015 and lost 001 and 007 on the second, and lost all eight exact cues of the control on the third. `margin-8-gain-4` gained 001, 007 and 016 on the original library, lost 001 and 007 on the second, and lost 002, 005, 010 and 012 on the third. On the third library all sixteen cues of `margin-4096-gain-4` decoded as `0101011010101010` or its mirror image, twelve and four times. That word differs from stored words 2, 3 and 4 in three, two and four bits.
+
+On the original library `margin-4096-gain-4` kept only one clean probe exact and still returned eleven exact cues. A clean word 1, 2 or 4 ended two bits away from itself, while three of the four corrupted cues of each of words 1 and 2 were exact at $t=40$. The exact cues of this arm on this library are therefore readings of a state that was still moving or that rests elsewhere, and a later readout could differ.
+
+### The memories and their static reading
+
+The training reports describe the memories. Training converged for every memory on every library. Position weight, root-mean-square links and largest row sum are relative to the present memory. Depths and readings are in the units of the stored links.
+
+| Library | Memory | Passes | Smallest and largest position weight | Root-mean-square links | Largest row sum | Distance from present | Depth of words 1 to 4 | Smallest reading of words 1 to 4 |
+|---|---|---:|---|---:|---:|---:|---|---|
+| Original | Present | 1 | 1.000 and 1.000 | 1.000 | 1.000 | 0.000 | 132.00, 132.00, 60.00, 84.00 | 4.00, 4.00, 0.00, -2.00 |
+| Original | Margin 8 | 2 | 0.762 and 1.524 | 0.850 | 0.800 | 0.132 | 81.52, 81.52, 78.48, 75.43 | 2.29, 2.29, 3.05, 1.90 |
+| Original | Margin 8, reversed, static only | 1 | 0.762 and 1.524 | 0.850 | 0.800 | 0.143 | 75.43, 75.43, 78.48, 81.52 | 1.90, 1.90, 3.05, 2.29 |
+| Original | Margin 4,096 | 413 | 0.544 and 1.947 | 0.800 | 0.795 | 0.203 | 67.22, 67.22, 65.68, 67.37 | 3.85, 3.85, 3.84, 3.85 |
+| Original | Margin 4,096, reversed | 412 | 0.544 and 1.949 | 0.800 | 0.794 | 0.203 | 67.18, 67.18, 65.71, 67.42 | 3.84, 3.84, 3.85, 3.84 |
+| Second | Present | 1 | 1.000 and 1.000 | 1.000 | 1.000 | 0.000 | 120.00, 120.00, 56.00, 56.00 | 5.00, 5.00, 1.00, 1.00 |
+| Second | Margin 8 | 1 | 1.000 and 1.000 | 0.932 | 0.926 | 0.092 | 80.00, 80.00, 74.67, 74.67 | 1.67, 1.67, 3.00, 3.00 |
+| Second | Margin 8, reversed, static only | 1 | 0.727 and 1.455 | 0.884 | 0.889 | 0.140 | 65.45, 65.45, 71.27, 71.27 | 3.64, 3.64, 3.64, 3.64 |
+| Second | Margin 4,096 | 283 | 0.750 and 1.774 | 0.880 | 0.956 | 0.139 | 69.16, 69.16, 69.12, 69.12 | 4.05, 4.05, 4.05, 4.05 |
+| Second | Margin 4,096, reversed | 283 | 0.750 and 1.774 | 0.880 | 0.956 | 0.139 | 69.16, 69.16, 69.12, 69.12 | 4.05, 4.05, 4.05, 4.05 |
+| Third | Present | 1 | 1.000 and 1.000 | 1.000 | 1.000 | 0.000 | 122.00, 122.00, 70.00, 54.00 | 5.00, 5.00, -1.00, 1.00 |
+| Third | Margin 8 | 2 | 0.744 and 1.488 | 0.869 | 0.889 | 0.130 | 74.05, 74.05, 68.84, 73.30 | 3.53, 3.53, 2.79, 3.91 |
+| Third | Margin 8, reversed, static only | 1 | 0.727 and 1.455 | 0.889 | 0.970 | 0.145 | 68.36, 68.36, 74.18, 77.09 | 2.55, 2.55, 2.91, 2.18 |
+| Third | Margin 4,096 | 353 | 0.630 and 1.703 | 0.855 | 0.932 | 0.160 | 68.89, 68.89, 68.94, 67.04 | 3.93, 3.93, 3.93, 3.93 |
+| Third | Margin 4,096, reversed | 353 | 0.629 and 1.703 | 0.855 | 0.933 | 0.160 | 68.84, 68.84, 68.84, 67.07 | 3.93, 3.93, 3.94, 3.93 |
+
+Neither strength ratio exceeded one for any memory on any library. The error-driven memories have 80% to 93% of the present memory's root-mean-square link strength between bit centers. The total weight of single positions ranges from 0.54 to 1.95 times the present one. The present memory holds the complementary pair about twice as deep as the other two words. Margin 4,096 brings the four depths within 3% of each other on every library.
+
+The static reading uses the same memory on the sixteen bit positions with sign updates. It is a reference and no candidate.
+
+| Library | Memory | Scheduled cues | All 43,680 corruptions | Exact per word, of 10,920 | Holds all four clean words |
+|---|---|---:|---:|---|---|
+| Original | Present | 9/16 | 27,105 (62.05%) | 10920, 10920, 5265, 0 | no |
+| Original | Margin 8 | 13/16 | 37,433 (85.70%) | 9630, 9630, 10415, 7758 | yes |
+| Original | Margin 8, reversed, static only | 13/16 | 36,176 (82.82%) | 7996, 7996, 10448, 9736 | yes |
+| Original | Margin 4,096 | 14/16 | 37,797 (86.53%) | 9620, 9620, 9351, 9206 | yes |
+| Original | Margin 4,096, reversed | 14/16 | 37,797 (86.53%) | 9620, 9620, 9351, 9206 | yes |
+| Second | Present | 12/16 | 33,431 (76.54%) | 10920, 10920, 5294, 6297 | yes |
+| Second | Margin 8 | 13/16 | 38,377 (87.86%) | 9209, 9209, 10112, 9847 | yes |
+| Second | Margin 8, reversed, static only | 12/16 | 41,128 (94.16%) | 9907, 9907, 10598, 10716 | yes |
+| Second | Margin 4,096 | 12/16 | 41,175 (94.27%) | 10188, 10188, 10313, 10486 | yes |
+| Second | Margin 4,096, reversed | 12/16 | 41,175 (94.27%) | 10188, 10188, 10313, 10486 | yes |
+| Third | Present | 10/16 | 27,549 (63.07%) | 10920, 10920, 0, 5709 | no |
+| Third | Margin 8 | 15/16 | 40,127 (91.87%) | 10307, 10307, 9112, 10401 | yes |
+| Third | Margin 8, reversed, static only | 14/16 | 38,809 (88.85%) | 9559, 9559, 9996, 9695 | yes |
+| Third | Margin 4,096 | 15/16 | 40,568 (92.88%) | 10157, 10157, 10192, 10062 | yes |
+| Third | Margin 4,096, reversed | 15/16 | 40,588 (92.92%) | 10177, 10177, 10172, 10062 | yes |
+
+The static reading of the present memory equals the present-rule row of the storage note on the scheduled cues, 9, 12 and 10 words, and over all corruptions, 62.05%, 76.54% and 63.07%. The storage note's own error-driven rows are 13, 12 and 15 words at margin 8 and 14, 12 and 13 at margin 1 on the scheduled cues. They come from a different update order and are shown as context. Nearest-word lookup recovers 16/16 on each library. [Storage note](../research/storage-rules-for-recall.md)
+
+**The oscillator did not reach the static reading.** For margin 4,096 the static reading allows 14, 12 and 15 of the scheduled cues and holds all four clean words on every library. One run at gain 4 recovered 11, 13 and 0 and kept 1, 4 and 0 clean probes. One run at gain 1 recovered 1, 0 and 1. For margin 8 the static reading allows 13, 13 and 15, and one run at gain 4 recovered 11, 6 and 4.
+
+### Effect of training order
+
+At margin 4,096 the reversed order changed no decoded symbol. On each library and at each gain, all 256 cue symbols and all 64 clean-probe symbols of the reversed arm equal those of the file-order arm. The trained matrices are identical on the second library and differ slightly on the other two: the distance from the present memory is 0.202568 against 0.202563 on the original library and 0.160028 against 0.160326 on the third. At margin 8 the order changes the memory more. In the static reading over all corruptions the two orders give 85.70% and 82.82%, 87.86% and 94.16%, and 91.87% and 88.85% on the three libraries. Margin 8 in reversed order was not run on the oscillator, as frozen.
+
+### Controls
+
+The three controls ran through the new code with the open gate. On the original and second libraries they reproduced the archived predictions, clean probes and weakest scores of the gain experiment byte for byte at gains ¼, 1 and 4 and at both step sizes. On the third library the control at gain 4 reproduced the archive of the second-harmonic branch byte for byte at both step sizes. The controls at gain ¼ and gain 1 on the third library had no archive. They were produced here for the first time and are archived with the rest. [Third library, gain ¼](error-driven-learning/third/present-gain-quarter) · [Third library, gain 1](error-driven-learning/third/present-gain-1)
+
+### Verification
+
+The simulator was built twice from `25f8d5a` in a private directory, and all 57 runs, 54 of arms and three of memory reports, were made with each build. The two sets of 207 files are identical byte for byte, and the archive is one of them. The Lean scorer and the separate tally agree on exact words, coverage, flips, omitted bits and clean probes for all 27 arm and library pairs and all 15 static readings. Before each trajectory the executable recomputed every reading from the finished 128-site matrix and compared it with the whole number the gate had used. No run stopped on that check.
+
+### A diagnostic added after the measurement
+
+**DI-01, is a binary word deeper than the stored words?** Finding ED-02 says that a binary word which is shallower than another binary word is no resting state on the bit centers. After the development results were known, the assistant, acting as internal reviewer, asked whether the lost words went to a deeper binary word. A separate Lean executable repeats the frozen training rule and compares the depth of the stored words with the depth of all 65,536 binary words. It was written and run after the results, and it selects nothing. Under the present memory and under margins 8 and 4,096, on all three libraries, no binary word is deeper than the deepest stored word. The deepest binary word is always a stored word or the mirror image of one. The word `0101011010101010`, where the third library ended at margin 4,096, is not deeper than the stored words. The path statement therefore does not explain why the equalized memory lost its words. It concerns binary words on the bit centers only, and the states the oscillator moved to need not be binary there. At margin 8 the clean words that were lost are among the shallower ones on each library, which agrees with the expectation in ED-02. At margin 4,096 on the original library the one clean word that was kept is the shallowest. [Lean executable](../../scripts/experiments/deepest-word-under-error-driven-memory.lean)

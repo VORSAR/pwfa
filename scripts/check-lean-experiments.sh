@@ -26,3 +26,5 @@ lake env lean --run scripts/experiments/memory-rule-reference.lean --roster docs
 # Check the controls of the mirrored-network literature reference before any
 # of its roster runs is trusted.
 lake env lean --run scripts/experiments/mirrored-network-reference.lean --check
+# Check the controls of the deepest-word diagnostic of the error-driven experiment.
+lake env lean --run scripts/experiments/deepest-word-under-error-driven-memory.lean --check
