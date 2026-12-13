@@ -6,24 +6,53 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 ## Resume here
 
-**Last updated:** 2026-12-13, session 2, entry L7.
+**Last updated:** 2026-12-13, session 2, after entry L10.
 
-**Done**
+**State.** The workstream has reached the first stop condition of its charter in the narrow sense: a candidate meets points 1 to 3 on the three development sets. By this note's own judgement the candidate is lookup in disguise, or at best a known method in oscillator form, so point 4 is not met. A whole class, merged pair memories under the present retrieval law, is proved unable to make two words isolated resting states on abstract symbols. One wave-field idea was tried and failed. Nothing is half-written.
 
-- Branch `research/memory-solution` checked out with upstream set; shared Lean cache linked (the `.lake` symlink is local and must never be committed).
-- Mission statement and vision statement read in full.
+**Done, in order.** Required reading (L1, L3). Pencil lead (L2). Scouting in C (L4). Placement recorded before any Lean work on the candidate (L5). Block-rotation identity proved (L6; C-01 to C-06). Well of the match-weighted energy proved (L7; C-08 to C-10). Grid executable written, thirteen arms run on three sets at two step sizes, archived and counted with the project scorer (L8; C-11 to C-15). Sources opened (L9). Working directories recorded (L10). Findings, owner questions and objections written.
 
-**In progress**
+**Files.** `scripts/experiments/block-rotation-energy.lean`, `scripts/experiments/match-weighted-well.lean`, `scripts/experiments/match-weighted-recall.lean`, one added line in `scripts/check-lean-experiments.sh`, `scripts/scouting/` (two C scouts), `docs/experiments/memory-solution/` (archived predictions), and this note.
 
-- `scripts/experiments/match-weighted-recall.lean`: review MR written, file being written. If it is absent from the branch, it did not yet compile.
+**CI.** The Lean workflow was dispatched by hand as run `49133202794` on `babdcb1`, the last commit that changes a Lean file or script. Result: CI_RESULT_PLACEHOLDER. Commits after `babdcb1` change this note only.
 
-**Done so far, in order:** required reading (L1, L3); pencil lead (L2); scouting in C (L4); placement recorded (L5); block-rotation identity proved (L6, C-01 to C-06); well of the match-weighted energy proved (L7, C-08 to C-10). Both Lean files compile clean locally. CI has not been run yet.
+**Checks not run.** No exhaustive count over all corruptions for the candidate. No proof of C-17. No grid-level theorem. No second-harmonic or phase-keeping simulation. No run on unseen words. No independent review. The documentation workflow has no manual trigger; `python3 scripts/check-docs.py` passes locally.
 
-**Next three steps**
+**Next three steps for whoever continues.**
 
-1. Review, then write `scripts/experiments/match-weighted-recall.lean`: a Lean executable with a `--check` mode, a `--well` mode that evaluates $N(x_0)$ and $N(1)$ on a word file (closes MW-03 and MW-06), and a run mode that writes predictions on the grid for a given sharpness, gain, step count and site set. Sharpness 0 must replay the archived present-design predictions symbol for symbol.
-2. Run it on the three development sets at two step sizes, archive predictions under `docs/experiments/memory-solution/`, recount with the project scorer, and add the `--check` line to `scripts/check-lean-experiments.sh`.
-3. Open the sources for the modern Hopfield energy and the dense associative memory before citing them; write the findings, the owner questions and the objections; dispatch CI and record the run.
+1. Answer the reviewer's findings on this note one by one; withdraw any claim that does not survive.
+2. If the owner answers question 2: scout the chosen option on sixteen symbols first, with the block-rotation path as the test (does a ridge appear between two words?), before any grid run.
+3. If the candidate is kept as a yardstick: add an exhaustive count over all 43,680 corruptions for its static form, and prove C-17.
+
+## Findings
+
+**Status: one candidate is nominated, with a low placement. Nothing here declares the problem solved, and nothing here is adopted or independently reviewed.**
+
+**1. Why every variant so far recovers the complementary pair only.** This is now a theorem on abstract symbols (C-01 to C-06). With one merged pair memory and the present pull between oscillators, the energy on the path that turns one word into another is a straight line in the cosine of the turning angle. There is never a ridge between two words. Of any two words the higher one slides toward the lower from the first instant, and two level words are joined by a flat path. On all three development sets the complementary pair is lowest, because a word and its mirror image store the same pair values and so count twice. The same theorem covers every other merged pair memory, including one that returns every stored word exactly: its words are level and nothing holds them apart.
+
+**2. What a barrier needs.** Either each stored word's say must grow faster than its match with the current field, or the pull between oscillators must have more than its first harmonic. The first route is taken by the candidate below. The second was not simulated in this workstream.
+
+**3. The candidate: episodes weighted by their match.** Keep the four episode statistics apart instead of averaging them once. At every instant give episode $\mu$ the weight $p_\mu\propto\exp(\beta J_\mu)$, where $J_\mu$ is the match of the current field with that episode's stored pair statistic; the weights sum to one. Everything else is the present design: the same stored statistic per episode, the same retrieval law, zero lag, structure off, the same readout. Sharpness $\beta=0$ is the present design exactly.
+
+- **Recall on the development sets (C-11).** At sharpness 100 and gain 1, one run decodes 16, 16 and 16 of 16 damaged cues and holds all 12 clean words, at both step sizes. The present design at the same gain and time decodes 7, 5 and 5.
+- **The mathematical reason (C-08 to C-10, C-14).** On abstract symbols a stored word is the unique lowest state of a region described by its match alone, under one explicit inequality that holds on all three sets. A path whose energy never rises cannot leave that region once inside it with low enough energy. The damage this certifies is at most two flips, and never the benchmark's two flips with two omissions; for that the evidence is simulation.
+- **Against the references (C-13).** On the 48 development cues the run, a static update of the same memory with no oscillator, and nearest-word lookup all give the same answers. The Hopfield network on the present pair memory gives 9, 12 and 10 of 16. An advantage over nearest-word lookup of five points is impossible on these sets, because lookup leaves at most 3.94, 0.82 and 2.06 points to any decoder under this corruption rule. [Earlier Lean enumeration](storage-rules-for-recall.md#limits)
+
+**4. Where the candidate stands under the review rules.** Taking the first description that applies: **lookup in disguise.** Retrieval consults each stored episode's own statistic, and that statistic determines the stored word up to mirror image. If that reading is judged too strict, the next description applies in full: it is a **known method in oscillator form**, the log-sum-exp energy of the modern Hopfield network with a quadratic match, and its static form gives the same answers. The memory is formed by the system from the presented words with the accepted statistic, but it is kept as four statistics where the accepted design keeps one. The sites that carry no bit matter to the run (C-15), but the wave coupling does not: it is tolerated when weak and never helps. Under the vision statement this candidate can serve as a research tool. It does not address the central hypothesis.
+
+**5. Ruled out, with scope.**
+
+| Approach | Outcome | Evidence and scope |
+|---|---|---|
+| Any merged symmetric pair memory with the present retrieval law, as a way to make two or more words isolated resting states | Cannot work | Proved on abstract symbols at $\pm90°$ with zero lag and no structure (C-03, C-05). Not proved on the grid. Does not exclude correct decoding at a fixed time. |
+| The present design given more gain or time | Recovers the pair only | Proved direction of slide on symbols (C-04, C-06); simulation on the grid (L8, sharpness 0). |
+| Each training word held on its own background texture, storage and retrieval unchanged | Did not work | One texture family, scouting outside Lean (C-18). Only "not found to work". |
+| Switching the wave coupling on | Did not help | Tolerated at strength 0.05, and at 0.25 with gain 4; destroys recall at full strength in scouting (L4, L8). |
+| The candidate on the sixteen centres alone | 2, 4 and 0 of 16 | Simulation (C-15). |
+
+**6. Not done.** No exhaustive count over all 43,680 corruptions for the candidate. No proof that the retrieval law never raises its energy (C-17). No theorem on the grid. No simulation of a second-harmonic pair statistic or of a phase-keeping statistic. No run on the fourth or fifth word set, which were never opened. No independent review.
+
+**7. Recommended next step.** Have the reviewer test this note under the fixed rules. Treat the candidate as a yardstick that reaches the lookup ceiling in oscillator form, and put the owner's question 2 below before any further search for a memory carried by the field.
 
 ## Log
 
@@ -146,6 +175,93 @@ Rows C-08 to C-10. In plain words, for abstract symbols: when each episode's say
 
 What is still missing at this point: numbers showing that the hypothesis holds on the development sets (L8), and any link between this symbol-level statement and the grid.
 
+### L8. Lean runs on the grid (2026-12-13, development runs)
+
+The executable of review MR was built to native code and run on the three development sets. Every archived prediction file is counted below with the project scorer. The headline arm, sharpness 100 at gain 1, was chosen from scouting on these same sets (L4), so these are tuned development figures. [Executable](../../scripts/experiments/match-weighted-recall.lean) · [Archived predictions](../experiments/memory-solution)
+
+```sh
+run_dir=$(mktemp -d)
+lake env lean -c "$run_dir/mwr.c" scripts/experiments/match-weighted-recall.lean
+lake env leanc -O2 -o "$run_dir/mwr" "$run_dir/mwr.c"
+lake env lean --run scripts/experiments/recall-scoring.lean --export-cues docs/experiments/first-recall/schedule.tsv > "$run_dir/original.tsv"
+"$run_dir/mwr" --run 100 1 80 all docs/experiments/first-recall/words.txt "$run_dir/original.tsv" "$run_dir/out"
+diff "$run_dir/out/direct.tsv" docs/experiments/memory-solution/original/sharpness-100-gain-1/steps-80/direct.tsv
+lake env lean --run scripts/experiments/recall-scoring.lean docs/experiments/first-recall/schedule.tsv docs/experiments/memory-solution/original/sharpness-100-gain-1/steps-80/direct.tsv
+```
+
+The arguments of `--run` are sharpness, gain, steps per time unit, site set (`all` or `centres`), words, visible cues and output directory. `--run-structural` takes sharpness, gain, steps, structural strength and lag (`zero` or `recovered`) in place of the site set. The second and third sets use `docs/experiments/queried-bit-recall/replication` and `docs/experiments/third-library`. Directory names under the archive give the arm and the steps. The same command under the interpreter, `lake env lean --run scripts/experiments/match-weighted-recall.lean --run …`, is about 35 times slower; it gave identical bytes on the two arms compared (sharpness 100, gain 1, 80 steps and sharpness 0, gain ¼, 20 steps, both on the original set). Clean probes are counted against `clean-schedule.tsv` in each set's archive directory, which lists the four stored words with no corruption.
+
+**Exact words out of 16 scheduled cues, and clean words held out of 4.** Each arm ran at its primary step and at half that step. The two step sizes agree in every symbol of every arm, so one figure is shown.
+
+| Arm | Original | Second | Third | Clean held |
+|---|---:|---:|---:|---|
+| Sharpness 0 (the present design), gain ¼ | 0 | 0 | 0 | 4, 4, 4 |
+| Sharpness 0, gain 1 | 7 | 5 | 5 | 4, 4, 3 |
+| Sharpness 0, gain 4 | 8 | 8 | 8 | 2, 2, 2 |
+| Sharpness 100, gain ¼ | 1 | 1 | 1 | 4, 4, 4 |
+| **Sharpness 100, gain 1 (headline)** | **16** | **16** | **16** | 4, 4, 4 |
+| Sharpness 100, gain 4 | 16 | 16 | 16 | 4, 4, 4 |
+| Sharpness 60, gain 1 | 16 | 16 | 16 | 4, 4, 4 |
+| Sharpness 200, gain 1 | 16 | 16 | 16 | 4, 4, 4 |
+| Sharpness 100, gain 1, the sixteen centres only | 2 | 4 | 0 | 4, 4, 4 |
+| Sharpness 100, gain 1, structural strength 0.05, zero lag | 16 | 15 | 16 | 4, 4, 4 |
+| Sharpness 100, gain 1, structural strength 0.05, recovered lag | 16 | 16 | 16 | 4, 4, 4 |
+| Sharpness 100, gain 4, structural strength 0.25, zero lag | 16 | 16 | 16 | 4, 4, 4 |
+| Sharpness 100, gain 4, structural strength 0.25, recovered lag | 16 | 16 | 16 | 4, 4, 4 |
+
+The headline arm corrected 32 of 32 flipped bits and filled 32 of 32 omitted bits on each set. The present design at the same gain corrected 22, 17 and 18 flips. With the centres alone the candidate corrected 7, 8 and 0 flips. Integration steps per cue at the primary step: 3,200 at gain 1 and 12,800 at gain 4, the same as the present design at those gains.
+
+**MR-01, replay of the present design.** At sharpness 0 the executable's `direct.tsv` and `direct-clean.tsv` are identical byte for byte to the archived present-design predictions in all fourteen cases compared: original and second sets at gain ¼ (20 and 40 steps), gain 1 (80 and 160) and gain 4 (320 and 640), and the third set at gain 2 (160 and 320), which is the only archive that exists for it. [Archive](../experiments/longer-effective-time)
+
+**MR-06, what the run adds over a static update.** The static counterpart uses no oscillator: sign updates on sixteen symbols under the same match-weighted field. Nearest-word lookup and the Hopfield network on the present pair memory are the project's references.
+
+| Method on the same 16 cues | Original | Second | Third |
+|---|---:|---:|---:|
+| Oscillator run, sharpness 100, gain 1 | 16 | 16 | 16 |
+| Static counterpart, sharpness 10.8 | 16 | 16 | 16 |
+| Static counterpart, sharpness 1000 | 16 | 16 | 16 |
+| Nearest stored word | 16 | 16 | 16 |
+| Hopfield network on the present pair memory | 9 | 12 | 10 |
+| The cue as presented, at time zero | 0 | 0 | 0 |
+
+So on all 48 cues the run, the static update and nearest-word lookup give the same answer, the correct word. **The run does nothing here that a static calculation does not.** Sharpness 10.8 is the grid's 100 scaled by 0.108, the largest word-specific match on the grid as a share of the full symbol match; that correspondence is a rough estimate and no theorem. The static and nearest-word answers are archived beside the runs as `static-10.8`, `static-1000` and `nearest-word`.
+
+```sh
+lake env lean --run scripts/experiments/match-weighted-recall.lean --static 10.8 docs/experiments/first-recall/words.txt "$run_dir/original.tsv"
+lake env lean --run scripts/experiments/first-trained-recall.lean --visible-lookup docs/experiments/first-recall/words.txt "$run_dir/original.tsv"
+lake env lean --run scripts/experiments/pair-memory-reference.lean --roster docs/experiments/first-recall/words.txt docs/experiments/first-recall/schedule.tsv
+```
+
+**MR-07, the hypothesis of the well theorem (closes MW-03 and MW-06).** `--well BETA WORDS` evaluates the two sums of the theorem in floating point for each stored word, on sixteen symbols. It prints the lowest match, in thousandths, from which every state has higher energy than the word, and the damage classes that the trapping statement covers (`1F1M` is one flip and one omission).
+
+| Sharpness on symbols | Well starts at match (worst word of each set) | Damage covered by trapping for every word of all three sets | Best case over the twelve words |
+|---|---|---|---|
+| 5 | 0.425, 0.264, 0.338 | one omission | one flip or two omissions |
+| 10 | 0.327, 0.156, 0.231 | one flip or two omissions | one flip and one omission, or three omissions |
+| 20 | 0.286, 0.104, 0.181 | one flip or two omissions | one flip and one omission, or three omissions |
+| 40 | 0.268, 0.081, 0.159 | one flip and one omission, or three omissions | two flips, or one flip and two omissions, or four omissions |
+
+A cue with two flips and two omissions has match between 0.39 and 0.41 with its target. From sharpness 10 upward that lies inside the well of every stored word of all three sets, meaning that the target has lower energy than the cue and than every other state of at least that match. **The trapping statement never covers two flips and two omissions.** For that damage the evidence is the simulation alone.
+
+```sh
+lake env lean --run scripts/experiments/match-weighted-recall.lean --well 10 docs/experiments/first-recall/words.txt
+```
+
+### L9. Sources opened for this note (2026-12-13)
+
+| Source | Opened | Used for |
+|---|---|---|
+| Ramsauer et al., *Hopfield Networks is All You Need*, arXiv:2008.02217 | Abstract page; the HTML rendering at ar5iv, first 100,000 characters, through a reading tool that returns answers and no full text. The section "New energy function for continuous state Hopfield networks" with its equations (2) and (3) was reported from it. | The energy of the candidate has the same form: a log-sum-exp over stored patterns, there of linear similarities and here of quadratic matches. The update there is a softmax-weighted sum of the stored patterns. The paper derives its energy from those of Krotov and Hopfield and of Demircigil and colleagues. |
+| Krotov & Hopfield, *Dense Associative Memory for Pattern Recognition*, arXiv:1606.01164 | Abstract page only | A memory in which each stored pattern acts through a rapidly growing function stores many more patterns than neurons. |
+| Nägerl & Berloff, *Higher-Order Kuramoto Oscillator Network for Dense Associative Memory*, arXiv:2507.21984 | Abstract page only | Phase oscillators with a four-body term added to the pairwise Hebbian coupling, as a dense associative memory. |
+| Taylor, *There is no non-zero stable fixed point for dense networks in the homogeneous Kuramoto model*, arXiv:1109.4451 | Abstract page and pages 3 to 5 of the manuscript | Linear stability of a fixed point is governed by a matrix with entries $A_{ij}\cos$ of the phase differences, and a necessary condition for stability is drawn from it. The lemma that states the condition is on a later page and was not read. |
+
+The sources listed in the project's earlier notes were not reopened and are not cited here for anything new. One web search was made, for the cut condition on stable Kuramoto equilibria; it led to Taylor's paper. No search was made for prior statements of the block-rotation identity of C-01, so nothing is claimed about its novelty. The identity is elementary, and the "lines of neutrally stable fixed points" in the project's literature note are a special case of C-03.
+
+### L10. Working directories (2026-12-13)
+
+The coordinator warned that the session scratchpad is shared. Paths used before the warning, all under that scratchpad: `scout/` (the two C scouting binaries of L4), `cues/` (cue exports and two replays of one control arm) and `native/` (a first native build). The first launch of the roster arms from `native/` failed on an argument-length error before running anything, so no archived prediction came from a shared path. After the warning a private directory `memory-solution-b2f9202a1f19/` was created, the executable was rebuilt there from the committed source at `816b448`, the cues were exported again there, and every arm of L8, every replay and both interpreter comparisons were run from it. The scouting figures of L4 came from the shared `scout/` directory and were not rerun; they are exploratory, and every Lean arm of L8 that repeats a scouting cell agrees with it. No other worker's directory was opened.
+
 ## Claims ledger
 
 Every row names its kind, its artifact, the command that reproduces it, what would show it false, what it does not show, and the system it concerns. "Symbols" means a finite set of abstract phase oscillators with no grid. `BR` stands for `scripts/experiments/block-rotation-energy.lean` and `MW` for `scripts/experiments/match-weighted-well.lean`; each is reproduced by `lake lean <file> -- -DwarningAsError=true`.
@@ -162,6 +278,14 @@ Every row names its kind, its artifact, the command that reproduces it, what wou
 | C-09 | With episodes weighted by $\exp(\beta\cdot\text{match})$: if the explicit number $N(x_0)$ is below $N(1)$, every state whose match with a stored word lies in $[x_0,1)$ has strictly higher energy than that word; and a state with match 1 has the word's pair cosines. | Proved in Lean | MW, `well`, `well_energy`, `full_power_is_word` | A build failure, or a library for which $N(x_0)<N(1)$ fails for every $x_0<1$ (then the theorem says nothing there). | That the hypothesis holds for a given library and $\beta$; see C-11. That a trajectory converges to the word. | Symbols |
 | C-10 | A path along which the energy never rises, started above match $x_0$ with `partition` above $N(x_0)$, keeps its match above $x_0$. | Proved in Lean, conditional | MW, `trapped` | A build failure. | That the retrieval law's trajectories have non-rising energy; that is assumed (`hmono`) and rests on a pencil calculation. | Symbols |
 | C-07 | Scouting figures S-1 to S-5 of L4. | Simulation outside Lean, exploratory | `scripts/scouting/*.c`, commands in L4 | A rerun that differs. | Not reproduced in Lean; not to be quoted as results. | 128-site grid |
+| C-11 | On the 128-site grid, with episodes weighted by match at sharpness 100 and gain 1, one run decodes 16, 16 and 16 of 16 cues and holds 4, 4 and 4 clean words on the three development sets, at both step sizes; the present design at the same gain decodes 7, 5 and 5. Full table in L8. | Simulation, development figures, tuned on these sets | `scripts/experiments/match-weighted-recall.lean`; `docs/experiments/memory-solution/<set>/<arm>/steps-<n>/`; commands in L8 | A rerun whose bytes differ from the archive, or a scorer count that differs. | Anything about unseen words, other word counts or lengths, or stability at later times. The settings were chosen on these three sets. | 128-site grid |
+| C-12 | At sharpness 0 the executable reproduces the archived present-design predictions byte for byte in fourteen cases (L8, MR-01). | Exact comparison of files | `diff` of the archive directories named in L8 | Any differing byte. | That the two programs agree to rounding in the phases; only decoded symbols are compared. | 128-site grid |
+| C-13 | A static update on sixteen symbols under the same match-weighted field, and nearest-word lookup, give the same 48 answers as the run. The Hopfield network on the present pair memory gives 9, 12 and 10. | Exact calculation | `--static` mode; `first-trained-recall.lean --visible-lookup`; `pair-memory-reference.lean --roster`; archived as `static-10.8`, `static-1000`, `nearest-word` | A differing count. | Agreement beyond these 48 cues. No exhaustive enumeration of the candidate was run. | Sixteen symbols |
+| C-14 | The hypothesis of C-09 holds for every stored word of the three sets at symbol sharpness 5, 10, 20 and 40, with the well edges in L8. Trapping (C-10) covers at most two flips, and never two flips with two omissions. | Floating-point calculation | `--well` mode, command in L8 | A different printed table. | It is no proof: the sums are evaluated in floating point on a grid of thousandths. | Sixteen symbols |
+| C-15 | With the sites that carry no bit centre removed, the same arm decodes 2, 4 and 0. Weak structural coupling is tolerated and nowhere improves the count. | Simulation | Arms `sharpness-100-gain-1-centres` and `structural-*` in the archive | A rerun that differs. | Why. The explanation offered in L4 (a wrong bit starts on an equilibrium when the shoulders are absent) is a conjecture. | 128-site grid |
+| C-16 | The candidate's energy has the log-sum-exp form of the modern Hopfield network; its ancestors are the dense associative memories. | Read in a source | L9 | The sections named in L9 not saying so. | That any result of those papers transfers to phase oscillators. | — |
+| C-17 | The retrieval law of the candidate never raises its energy (it is a gradient flow of $\log Z$). | Conjecture (pencil calculation, not in Lean) | L7, MW-05 | A trajectory along which `partition` decreases beyond integration error. | — | Symbols and grid |
+| C-18 | Holding each training word on its own smooth background texture, with storage and retrieval unchanged, does not improve recall. | Simulation outside Lean, exploratory | S-5 in L4 | A rerun that differs. | That no texture or carrier can work; one family was tried. | 128-site grid |
 
 
 ## Internal reviews
@@ -216,10 +340,65 @@ Every row names its kind, its artifact, the command that reproduces it, what wou
 - **MR-07, the theorem's hypothesis.** Provide a `--well` mode that evaluates $N(x_0)$ and $N(1)$ of the Lean theorem for each stored word of a word file and reports the smallest certified $x_0$ and which damage classes the trapping statement covers. It uses floating point and is a calculation. *Closed by* the table in L8.
 - **MR-08, cost of CI.** Add only the `--check` line to the CI script. Roster runs stay out of CI.
 
+**Post-implementation check, 2026-12-13.** `lake lean scripts/experiments/match-weighted-recall.lean -- -DwarningAsError=true` exits 0 and `--check` passes under the interpreter. The first builds failed on a variable named with a reserved word, a missing default instance and three nested-action spellings; all were compile errors and no result predates their fix. MR-01 is closed by the fourteen byte-identical replays of L8. MR-02 is closed by the controls. MR-03: the run mode's inputs are a words file and a visible-cue file exported by the project scorer; the schedule is read only by the scorer. MR-04: no arm differs between its two step sizes. MR-05 and MR-05a: all thirteen named arms were run on all three sets and all are reported in L8; none was dropped. MR-06 and MR-07 are closed by the tables of L8. MR-08: one `--check` line was added to `scripts/check-lean-experiments.sh`. A weakness the check does not remove: the executable repeats the simulator's encoder and readout by copying them, so a shared misreading would not be caught, though the byte-identical replays make a copying slip unlikely.
+
 ## Owner questions
 
-None yet.
+Both questions are for the owner. Neither is answered here.
+
+### Question 1. What should happen to the candidate memory?
+
+In plain words: the new memory recalls all four words on the three practice sets, where the present design recalls two. It does so by keeping each stored word apart and letting the best match take over. That is close to looking the word up, and plain lookup gets the same 48 answers.
+
+1. **Keep it as a yardstick, not as the design (recommended).** *For:* it is honest about what the method is; every later idea gets a working oscillator reference that reaches the lookup ceiling; no accepted decision changes. *Against:* the recall milestone stays open for the real design.
+2. **Confirm it once on the reserved fifth word set, then keep it as a yardstick.** *For:* shows whether 48 of 48 survives unseen words. *Against:* spends the reserved set on a method the review is likely to place as lookup in disguise.
+3. **Adopt it as the design.** *For:* the practice-set milestone is met. *Against:* it replaces the equal-weight merged memory, the matched comparator no longer starts from the same stored information, and the vision statement excludes a database with a different retrieval mechanism. [Equal weights](../decisions/ADR-124.md) · [Comparator](../decisions/ADR-133.md)
+4. **Drop it.** *For:* nothing to maintain. *Against:* loses a reproducible reference and the theorems' test bed.
+
+Ranked by fit with the vision, then feasibility, then accuracy. Lean evidence: the counts are rows C-11 and C-13, reproduced by the commands in L8; the placement rests on C-13 and on the definition of the method.
+
+### Question 2. Which fixed rule should give way first in the search for a memory that the field itself carries?
+
+In plain words: Lean now shows that with one merged pair memory and the present pull between oscillators, no two words can both be firm resting states (C-03). So one of the fixed choices has to change before the field can hold four words firmly. Which one should be tried first?
+
+1. **Let the merged memory also record, for each pair of sites, whether they are in line or opposed without saying which (recommended).** This is the squared alignment that was option B when the pair statistic was chosen. *For:* it stays one merged memory learned in the same way; it gives each bit two firm positions relative to the background, which is the known way to create ridges between words. *Against:* on its own it is the published second-harmonic remedy; and with the present storage one word is still not held on two of the three sets, so it would also need a better pair memory. [Pair statistic](../decisions/ADR-123.md)
+2. **Let the memory keep the direction of each phase difference.** This was option C. *For:* it is the most wave-like choice, and a word and its mirror image stop being confused. *Against:* a larger change that also touches the zero-lag decision; on paper, a word and its mirror image tie exactly when the background carries a full wave. [Learned lag](../decisions/ADR-129.md)
+3. **Change nothing, and judge only by the readout at the fixed time.** *For:* no decision changes; this is what the storage branches measure. *Against:* by C-03 and C-05 the stored words are then not held in place, so a correct readout depends on when it is taken.
+
+**What Lean did and did not check.** Lean checked the reason something must change (C-01 to C-05). Whether option 1 or option 2 would then recall four words was checked neither in Lean nor in simulation. The ranking is judgement, and is offered as such.
 
 ## Objections a hostile reviewer should raise
 
-To be written with the candidate, if one is found.
+The first list is this note's own view of its weakest points. The second answers each test of the fixed review rules. [Review rules on main](https://github.com/VORSAR/pwfa/blob/main/docs/verification/memory-solution-review-rules.md)
+
+**Strongest objections to the candidate**
+
+1. **Is this a Hopfield network, or another known memory, in oscillator form?** Yes. It is the modern Hopfield energy with a quadratic match, and in the sharp limit it follows the best-matching stored episode, which is nearest-word lookup. Its static form and plain lookup give the same 48 answers (C-13). It is reported as that.
+2. **Does the wave field do anything?** The wave coupling does nothing useful: it is off in the headline arm, tolerated when weak, and never raises a count. The sites that carry no bit do matter: without them the count falls to 2, 4 and 0. The reason offered is modest and unproved: on the centres alone a wrong bit starts exactly on an equilibrium, and the shoulders push it off. Whether any small disturbance would serve as well was not tested.
+3. **Is the memory learned by the system or computed outside it?** Each episode's statistic is the accepted statistic of a held word, formed from that word alone. Nothing is computed from all words at once. But the candidate keeps four statistics apart and reads each one during retrieval, which is the ground for placing it as lookup in disguise.
+4. **Is the success explained by more time, more strength, or these particular words?** Time and strength: the weights sum to one and the gain and readout time equal the control's; at the same gain the present design gets 7, 5 and 5. But gain matters too: at the recovered gain of ¼ the candidate gets 1, 1 and 1, so it needs the same fourfold gain as every earlier branch. These words: the sharpness and gain were chosen from a scouting sweep on these same three sets, every set has one complementary pair, and nothing was run on unseen words or on other sizes.
+5. **The theorem and the result are about different systems.** The theorems concern abstract symbols. The 16 of 16 is measured on the grid, where prepared fields have shoulders and are not exact equilibria. No link between the two is proved.
+6. **The theorem does not reach the benchmark's damage.** Trapping certifies at most two flips and assumes the energy never rises along a run, which is argued on paper only (C-17).
+7. **The run adds nothing.** A static update of the same memory gives the same answers at a tiny fraction of the cost.
+8. **The impossibility result may be read too widely.** C-03 says no two words are both isolated minima on symbols. It does not say a pair memory cannot decode correctly at $t=40$, and it does not cover the grid.
+9. **Two negative results are only "not found to work".** The texture idea was tried in one family. The wave coupling was tried at three strengths and two lags.
+
+**Answers to the tests of the review rules**
+
+| Test | Answer |
+|---|---|
+| T-01 rebuild | The three new Lean files compile locally with warnings as errors. The two proof files end with an audit that fails the build on any dependency beyond the three standard ones. The Lean workflow was dispatched by hand on `babdcb1`, the last commit that changed a Lean file or script; its run ID and result are in "Resume here". Later commits change this note only. |
+| T-02 statement against sentence | Each ledger row names its theorem; the post-implementation checks say what `not_both_isolated`, `well` and `trapped` do and do not state. `trapped` carries an assumed hypothesis, flagged in three places. |
+| T-03 which system | Stated per ledger row. Theorems: symbols. Runs: grid. No proved link. |
+| T-04 rerun | Commands are in L4 (scouting) and L8 (Lean). The project simulator was not edited, so its controls are untouched. Sharpness 0 replays fourteen archived present-design files byte for byte. No arm differs between step sizes. |
+| T-05 leakage | The fourth and fifth word sets were never opened, listed or searched. Lean runs read visible cues exported by the project scorer. The C scouts read the schedule in the same process, build the cue, and pass only the cue to retrieval. Every setting tried is in L4 and L8, including a discarded buggy run and the failed texture idea. |
+| T-06 sources | L9 lists what was opened for each source. Three are abstract only. |
+| T-07 simpler explanations | Removing the ingredient (sharpness 0) at the same gain gives 7, 5, 5. Strength and time are matched by construction. The readout is unchanged. "These words" is not excluded. |
+| T-08 negative results | Scope of each is in the table of Findings 5. One is a theorem with a narrow scope; two are only "not found to work". |
+| M-01 what the dynamics contribute | Nothing on these cues: time zero gives 0 of 16, and the static update gives the same 16 of 16 as the run. |
+| M-02 known methods | Same answers as nearest-word lookup on all 48 cues; the mathematics is the modern Hopfield energy with a quadratic match. Hopfield on the present pair memory: 9, 12, 10. |
+| M-03 the wave field | Coupling off: 16, 16, 16. On, weak: 15 or 16. Non-bit sites removed: 2, 4, 0. |
+| M-04 where the memory comes from | Formed by the system, one held word at a time; kept as four statistics. |
+| M-05 lookup in disguise | Retrieval reads each episode's own statistic. This note's own answer is yes. |
+| M-06 advantage | None over nearest-word lookup, and five points over it are ruled out on these sets. Above the Hopfield comparator on development cues, at four times the stored numbers (four site-by-site statistics instead of one) and the same number of integration steps, 3,200 per cue at gain 1. |
+| M-07 scope | Four words of sixteen bits on three development sets. No claim about capacity, other sizes or unseen words. |
