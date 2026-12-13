@@ -6,10 +6,10 @@ This is an authorized experiment and not a design change. The signed pair statis
 
 ## Resume here
 
-**State on 2026-12-13.** The protocol below is frozen and reviewed. Nothing has been implemented and no library has been run or read.
+**State on 2026-12-13.** The protocol is frozen at `523e988` and the implementation is committed with its post-implementation check. No new arm has run. The only library runs so far are the control at gain ¼ on the original and second libraries, made for the post-implementation check.
 
-1. Next step: implement the frozen protocol in the simulator and commit the Lean statements, then record the post-implementation check on this page.
-2. Then run every arm and control on the three development libraries, select, confirm on the fourth library once, and write up.
+1. Next step: build the simulator twice in a private directory from the committed source, run all nine arms and the memory reports on the three development libraries at both step sizes with each build, and confirm that the two sets of files are identical before archiving them under `docs/experiments/error-driven-learning/`.
+2. Then score, select by the frozen rule, commit and push the selection, run the fourth library once, and write up.
 
 ## Frozen protocol
 
@@ -89,7 +89,7 @@ Make no change of margin, order, pass rule, gain, step, readout time or readout 
 
 Two things were checked before this protocol was frozen. Neither used a library, and neither ran the oscillator.
 
-- **Lean statements.** A draft of the statements named in the review compiled with warnings treated as errors. The file is committed with the implementation as `scripts/experiments/error-driven-memory.lean`.
+- **Lean statements.** A draft of the statements named in the review compiled with warnings treated as errors. The file is committed with the implementation. [Lean statements](../../scripts/experiments/error-driven-memory.lean)
 - **Training on synthetic words.** The training rule was run in whole-number arithmetic on 40 synthetic word sets, each in both orders. The sets come from a fixed linear congruential generator and have the form of a library: a word, its mirror image and two more words. Training ended in every case. The most passes were 4 at margin 8, 859 at margin 4,096 and 6,850 at margin 32,768. The largest relative spread between the depths of the four words was 34.9% at margin 8, 13.6% at 64, 7.4% at 512, 6.2% at 4,096 and 6.1% at 32,768. The largest total weight of a position was up to 5.0 times the smallest at margin 8 and up to 7.7 times at margin 4,096, and up to 2.6 and 3.6 times the mean. The word trained first was the deepest in 53 of the 80 runs at margin 8 and in 36 at margin 4,096. With total weight matched, the root-mean-square agreement between positions was 0.80 to 0.94 of the present memory's at margin 8 and 0.76 to 0.92 at margin 4,096. The largest row sum was up to 1.19 and 1.45 times the present one. No recall rate was computed on these sets. The script was kept outside the repository. The implementation must reproduce these figures in a mode of the executable, and the post-implementation check records whether it does.
 
 ## Bounded internal review
@@ -111,3 +111,52 @@ On 2026-12-13, against `54f5b0c`, the assistant, acting as internal reviewer, cl
 - **ED-13, scope of the claims.** The experiment changes the weights of ADR-124 inside one experiment and adopts nothing. A better pair memory would improve the classical comparator as well, as the storage note says. Every figure is a development result on four libraries, three of them already used. A negative result is reported as it stands.
 
 This scope authorizes the six new arms, the three control replays, the fixed diagnostics and one confirmation run. It selects no storage rule for the design.
+
+## Post-implementation check
+
+On 2026-12-13 the assistant, acting as internal reviewer, checked the implementation against the frozen protocol before any new arm ran. The check is internal and not independent. [Lean statements](../../scripts/experiments/error-driven-memory.lean) · [Simulator](../../scripts/experiments/first-trained-recall.lean) · [Separate tally](../../scripts/tally-error-driven-recall.py)
+
+**Lean statements.** The file compiles with warnings treated as errors and contains no unproved gap. Its fourteen statements depend only on `propext`, `Classical.choice` and `Quot.sound`, and the file itself fails to compile otherwise.
+
+| Finding | Statement | What it says |
+|---|---|---|
+| ED-02 | `path_keeps_unit_length`, `depth_along_path`, `path_distance` | On the path between two binary words every phase keeps unit length, the depth is $\cos^2 t$ times the depth of the first word plus $\sin^2 t$ times that of the second, and the squared distance from the first word is $2(1-\cos t)$ at every position. |
+| ED-02 | `shallower_word_is_not_a_resting_state` | If one binary word is shallower than another under a stored matrix, then within every distance of it there are unit phases that lie strictly deeper. |
+| ED-03 | `equal_weights_store_the_sum`, `one_eighth_stores_the_present_mean`, `equal_counts_give_one_eighth` | Equal weights store a multiple of the summed statistic, weights of one eighth store the mean over four words, and counts that are all one give the weight one eighth. |
+| ED-04 | `scaled_weights_scale_the_memory`, `scaled_memory_acts_as_gain`, `matched_total_weight`, `memory_is_symmetric` | Scaling the weights scales the memory, a scaled memory pulls like a scaled gain, the weights made from the counts have the mean one eighth, and the memory is symmetric. |
+| ED-05 | `center_reading` | The reading at a bit center is the common squared amplitude of a position's sites times the agreement field of the other positions. |
+| ED-06 | `learning_step_raises_the_field` | One learning step raises the reading of its position for that word by the number of other positions. |
+| ED-08 | `arm_steps` | Gain times step equals its archived value at gains 1 and 4 and at both step sizes. |
+
+The statements are about sums and phases on finite index sets. They do not model the 128-site grid or a trajectory.
+
+**Simulator.** The new modes leave every earlier mode unchanged. The simulator compiles with warnings treated as errors, and its `--check` passes when run from source and when run from a native build made in a private directory. The whole collection of research checks passed locally at this revision. The new controls are part of `--check`, so the check script needs no new line. They cover:
+
+- an open gate and one pass give every count one, and the weighted builder then returns the held matrix entry for entry, on two word sets and in both training orders;
+- every position owns three sites, 80 sites are background and no site is reached by two stimuli;
+- on a synthetic word set, training at margins 8 and 64 ends in both orders, every stored word is at rest in the static reading, and the two orders learn different counts;
+- for every word and position the reading recomputed from the finished 128-site matrix equals the whole number the gate used, the links between bit centers are the scaled counts, the total weight is 8, the matrix is symmetric and every link between background sites is one;
+- on an empty memory one episode teaches all sixteen positions together and gives each a reading of thirty.
+
+The same matrix checks run on every library before a trajectory starts, and an arm stops if one fails.
+
+**Deliberate faults.** Four faults were put into copies of the simulator, one at a time, and each made `--check` fail: a site given the count of the wrong position, a doubled background weight, a link updated on one side only, and a reading that includes the position's own sites.
+
+**Present design through the new code.** With the open gate the control at gain ¼ reproduced the archived predictions, clean probes and weakest score byte for byte on the original and second libraries at both step sizes. The other controls are replayed with the arms.
+
+**Synthetic check.** The mode `--error-driven-synthetic` reproduces every figure quoted under the checks made before the freeze, to the last printed digit.
+
+**Additions outside the frozen protocol.** A small script tallies the retained bits, the clean probes and the agreement between step sizes. It reads targets and belongs to the evaluation side. The Lean scorer remains the source of the exact-word, coverage, flip and omitted-bit counts.
+
+**A shared scratch path.** While the implementation was being checked, three builds of this branch's simulator were written to a scratch path that another worker was also using. One later call to that path printed a usage text of another branch, which named one of its modes. Nothing else of that branch was read. No library run of this branch used that path. From then on every build and every output file of this branch lives in a private directory. As the coordinator directed afterwards, the controls were rerun on a private build, and every archived file is regenerated from a second fresh private build and compared byte for byte before it is archived.
+
+```sh
+lake lean scripts/experiments/error-driven-memory.lean -- -DwarningAsError=true
+lake lean scripts/experiments/first-trained-recall.lean -- -DwarningAsError=true
+lake env lean --run scripts/experiments/first-trained-recall.lean --check
+run_dir=$(mktemp -d)
+lean -c "$run_dir/pilot.c" scripts/experiments/first-trained-recall.lean
+leanc -O3 -o "$run_dir/pilot" "$run_dir/pilot.c"
+"$run_dir/pilot" --check
+"$run_dir/pilot" --error-driven-synthetic
+```
