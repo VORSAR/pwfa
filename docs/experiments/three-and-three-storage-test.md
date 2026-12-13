@@ -63,4 +63,86 @@ This scope authorizes four arms, two controls and the static references above on
 
 ## Results
 
-Pending the runs.
+Exact words out of 16 scheduled cues per word set, from one run, at three flips and three omissions. These are development results on 48 cues. [Archived predictions](three-and-three-storage-test)
+
+| Row | Original | Second | Third | Sum of 48 |
+|---|---:|---:|---:|---:|
+| `field-gain-1` | 12 | 14 | 14 | 40 |
+| `field-gain-4` | 12 | 16 | 14 | 42 |
+| Matched comparison: Hopfield network, decorrelating pair memory | 10 | 7 | 13 | 30 |
+| `power-5-gain-1` | 13 | 15 | 15 | 43 |
+| `power-5-gain-4` | 15 | 15 | 15 | 45 |
+| Matched comparison: dense associative memory, power 5 | 13 | 11 | 15 | 39 |
+| `gain-1`, present memory | 3 | 5 | 3 | 11 |
+| `gain-4`, present memory | 8 | 8 | 8 | 24 |
+| Hopfield network, present pair memory | 9 | 9 | 9 | 27 |
+| Nearest stored word | 14 | 15 | 13 | 42 |
+
+| Arm | Flips corrected, of 48 per set | Omitted bits recovered, of 48 per set | Clean words held, of 4 per set |
+|---|---|---|---|
+| `field-gain-1` | 39, 46, 42 | 41, 47, 46 | 4, 4, 4 |
+| `field-gain-4` | 39, 48, 42 | 41, 48, 46 | 4, 4, 4 |
+| `power-5-gain-1` | 42, 45, 45 | 47, 48, 47 | 4, 4, 4 |
+| `power-5-gain-4` | 46, 45, 45 | 47, 48, 47 | 4, 4, 4 |
+| `gain-1` | 25, 22, 22 | 45, 37, 47 | 4, 4, 3 |
+| `gain-4` | 39, 32, 37 | 41, 35, 43 | 2, 2, 2 |
+
+Coverage was 16/16 in every run. Every symbol of every arm and control agreed between the two step sizes.
+
+**What the figures show.**
+
+- **Both rules keep working at the heavier damage.** The four arms recover 40 to 45 of 48 cues and hold every clean word. The present memory recovers 11 at gain 1 and 24 at gain 4, and loses clean words at gain 4.
+- **The oscillator is ahead of its matched classical comparison on these cues.** The decorrelating memory recovers 40 and 42 cues where sign updates on the same pair memory recover 30. Pattern competition recovers 43 and 45 where the dense associative memory recovers 39. This is the first test in which an oscillator arm scores above its matched comparison. With the present memory the oscillator stays below its comparison, 11 and 24 against 27.
+- **Three of the four arms reach or pass nearest-word lookup,** which recovers 42.
+
+**What they do not show.**
+
+- **Not an advantage in the sense of the criterion.** Forty-eight cues are a small sample, and these word sets took part in selecting the arms. The criterion needs unseen libraries and a statistical protocol. [Mission criterion](../decisions/ADR-100.md)
+- **The matched comparison drew unluckily.** Over every three-and-three corruption of these words the Hopfield network on the decorrelating memory recovers 74.81%, 75.12% and 75.21%, which is about 36 of 48. On these cues it recovered 30, with 7 of 16 on the second set. The arms' 40 and 42 would still be ahead of 36, and this sample cannot settle by how much. [Room study](../research/room-for-an-advantage.md#results-on-the-three-development-word-sets)
+- **The comparison method may be too weak.** It updates one sign at a time, in index order. A network with graded values is an established classical alternative and may behave much as the oscillator does. It has not been run. The comparator's final schedule is open. [Comparator](../decisions/ADR-133.md)
+- **No statement about the wave field.** Structural strength was zero throughout.
+
+**What would settle it.** A large random sample of three-and-three cues for the oscillator, set against the exact static rates. A graded-value classical network on the same memory. Then unseen word sets.
+
+## Post-run check
+
+On 2026-12-14 the assistant, acting as internal reviewer, checked the runs against the findings above. The check is internal and not independent.
+
+- **TS-01.** The four arms and two controls named above ran, and nothing else. All are reported.
+- **TS-02.** Every run used the cues exported by the project scorer from the frozen lists.
+- **TS-03.** The static references were committed with the protocol at `f328a7f`, before any run.
+- **TS-04.** The two step sizes give identical files for every arm and control on every word set, 18 pairs in all.
+- **TS-05.** The simulator was built from `f328a7f` in a private directory. Its controls passed, and it regenerated `field-gain-1` and `power-5-gain-1` on the original word set at two flips and two omissions, identical to their archives.
+- **One false start.** A first launch stopped before any run began, because the launcher's command line was too long. It produced no output. The second launch ran all 36 runs.
+- **TS-06 and TS-07.** The limits are stated above. The fourth and fifth word sets were not read.
+
+## Reproduce
+
+```sh
+run_dir=$(mktemp -d)
+lean -c "$run_dir/sim.c" scripts/experiments/first-trained-recall.lean
+leanc -O3 -o "$run_dir/sim" "$run_dir/sim.c"
+"$run_dir/sim" --check
+scorer=scripts/experiments/recall-scoring.lean
+for pair in original:docs/experiments/first-recall second:docs/experiments/queried-bit-recall/replication \
+    third:docs/experiments/third-library; do
+  name=${pair%%:*}; words=${pair#*:}/words.txt
+  schedule=docs/experiments/three-and-three-cues/$name/schedule.tsv; out="$run_dir/$name"; mkdir -p "$out"
+  lean --run "$scorer" --export-cues "$schedule" > "$out/cues.tsv"
+  for spec in field-gain-1:80 field-gain-1:160 field-gain-4:320 field-gain-4:640; do
+    "$run_dir/sim" --stored-memory "${spec%%:*}" "${spec#*:}" "$words" "$out/cues.tsv" "$out/${spec%%:*}/steps-${spec#*:}"
+  done
+  for spec in power-5-gain-1:80 power-5-gain-1:160 power-5-gain-4:320 power-5-gain-4:640; do
+    "$run_dir/sim" --competing-patterns "${spec%%:*}" "${spec#*:}" "$words" "$out/cues.tsv" "$out/${spec%%:*}/steps-${spec#*:}"
+  done
+  for base in 20 40; do for arm in gain-1 gain-4; do
+    "$run_dir/sim" --compare-gains "$base" "$words" "$out/cues.tsv" "$out" "$arm"
+  done; done
+  for arm in gain-1:80 gain-4:320 field-gain-1:80 field-gain-4:320 power-5-gain-1:80 power-5-gain-4:320; do
+    lean --run "$scorer" "$schedule" "$out/${arm%%:*}/steps-${arm#*:}/direct.tsv"
+  done
+  lean --run scripts/experiments/memory-rule-reference.lean --roster "$words" "$schedule"
+  lean --run scripts/experiments/competing-pattern-reference.lean --roster "$words" "$schedule"
+  diff -r -x cues.tsv "$out" "docs/experiments/three-and-three-storage-test/$name"
+done
+```
