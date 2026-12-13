@@ -1,0 +1,4 @@
+Ten word sets drawn by the reviewer with scripts/generate-recall-library.py at the pinned revision.
+Set k uses word seed 880000 + 2k - 1 and cue seed 880000 + 2k. They are development material
+of this review only. They are neither the fourth nor the fifth word set of the project, whose
+seeds are 129050/129051 and 129052/129053 and which this review did not open.
