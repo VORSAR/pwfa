@@ -6,10 +6,9 @@ On 2026-11-29 the owner directed that three ways of storing the words be tested 
 
 ## Resume here
 
-- **State on 2026-12-13.** The protocol is frozen at `ba98292` and the implementation is at `b203a8b`. Every arm, control and replay has run on the three development libraries and is archived. The selected arm is `power-5-gain-1`. See "Selection". The fourth library has not been opened.
-- **Next step.** Once the selection commit is pushed, run the fourth library once: `power-5-gain-1` at 80 and 160 steps per time unit, and the control `gain-1` through the existing gain mode at the same two step counts. Score both with the scorer and the tally, compare the step sizes, pair the two by cue ID, and compute the static references on the same cues.
-- **After that.** Write up the headline pair, the reading, the limits and the reproduce commands. Dispatch the Lean workflow and record the run.
-- **Not to be run.** Any other arm, power or gain on the fourth library, before or after.
+- **State on 2026-12-13.** Protocol frozen at `ba98292`, implementation at `b203a8b`, selection at `76c91ce`. Every arm, control and replay has run on the three development libraries. The fourth library has been run once, with `power-5-gain-1` and its paired control `gain-1`, and is archived. See "Confirmation on the fourth library".
+- **Next step.** Write up the reading, the limits and the reproduce commands. Dispatch the Lean workflow on this branch and record the run ID and the commit it ran on.
+- **Not to be run.** Anything further on the fourth library. Any arm, power or gain outside the frozen tables.
 - **Build.** Use a folder of your own, as in `run_dir=$(mktemp -d)`, never a shared one. See "Shared build path" under the post-implementation check.
 
 ## The change to the memory
@@ -324,3 +323,25 @@ Applied on 2026-12-13 to the table of sums above, at the primary step, after eve
 **The selected arm is `power-5-gain-1`**: power 5 at learned gain 1, with 3,200 integration steps per cue at the primary step. On the development libraries it recovered 48 of 48 words, against 17 for the present memory at the same gain and 24 for the present memory at four times the gain. Every symbol of the selected arm agreed between its two step sizes and with the replay that forms the matrix explicitly, on all three libraries. Its paired control on the fourth library is the present memory at gain 1, the control `gain-1`.
 
 The rule passed over `power-3-gain-1`, which is the smaller departure from the present design at the same gain. It recovered 47 of 48 words and left one flipped bit uncorrected at $t=40$ in one cue. It is not run on the fourth library.
+
+## Confirmation on the fourth library
+
+**Headline pair.** On the fourth library the selected arm recovered **16/16** corrupted words in one run, and the present memory at the same gain recovered **9/16**. The library was run once, after the selection had been committed and pushed at `76c91ce`, with these two memories only and at both step sizes.
+
+| Fourth library | Learned gain | Integration steps per cue | Exact words | Coverage | Initially correct bits retained | Flips corrected | Omitted bits recovered | Exact clean probes | Per stored word | Weakest score |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| Selected arm `power-5-gain-1` | 1 | 3,200 | 16/16 | 16/16 | 192/192 | 32/32 | 32/32 | 4/4 | 4/4, 4/4, 4/4, 4/4 | 0.872 |
+| Paired control `gain-1`, the present memory | 1 | 3,200 | 9/16 | 16/16 | 180/192 | 23/32 | 30/32 | 3/4 | 4/4, 4/4, 1/4, 0/4 | 0.006 |
+| Hopfield network on the present pair memory, static | | | 15/16 | | | | | | | |
+| Dense associative memory, power 5, pair counted twice, static | | | 16/16 | | | | | | | |
+| Nearest stored word, static | | | 16/16 | | | | | | | |
+
+The table uses the primary step. Every symbol of both runs repeated at the refined step, in the corrupted cues and in the clean probes, and both weakest scores repeated to six decimals. Every answer was complete. [Predictions on the fourth library](pattern-competition/fourth)
+
+- **Paired by cue ID.** Nine cues were exact in both runs. The selected arm gained cues `001`, `002`, `005`, `006`, `009`, `014` and `015` and lost none.
+- **Clean words.** The selected arm held all four clean words at $t=40$. The control lost `word-4`, which decoded as `1110100101010101` with five positions changed.
+- **Diagnostics of the selected arm.** In all 16 cues the target's pattern held the largest weight at release and at $t=40$. Its mean weight was 0.984 at release and 0.997 at $t=40$. No decoded word changed between $t=30$ and $t=40$, in the cues or in the clean probes. The four recorded weights add up to one to within one millionth.
+- **Static references.** The reference executable reproduces the two figures of the shared protocol on these cues: 15 for the Hopfield network and 16 for nearest-word lookup. The dense associative reference at the selected power recovers 16. The same command printed its other static rows in the same pass. They are 16 in every row except power one with the pair counted twice, which equals the Hopfield row. No exhaustive rate was computed on this library.
+- **What was not run there.** No other arm, power or gain. No bracket control at four times the gain, no power-one replay and no replay with the explicit matrix, because the shared protocol fixes one run with one paired control. The simulator was the build of `b203a8b`, checked against the pushed source immediately before the run.
+
+On this library the present memory does better in the static calculation than on the other three: the Hopfield reference recovers 15 of 16. In one run at gain 1 the oscillator with the present memory still recovered 9, all eight cues of the complementary pair and one other.
