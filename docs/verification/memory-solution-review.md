@@ -589,3 +589,23 @@ The other arms follow the argument lists in L8 of the note. The second and third
 ## Signature
 
 Reviewed on 2026-12-13 by the assistant, acting as internal reviewer, against revision `43c7586096ea5d2c1a0be6932e8e7f18a511d0c8` of `research/memory-solution`. The review is internal and role-separated. No outside reviewer checked the work or this review, and independent Gate 1 remains open. Under the rules, each finding returns to the workstream to be answered and closed or the affected claim withdrawn, and the reviewer looks again after the remedies. [Review policy](../decisions/ADR-109.md) · [Reviewer identity](../decisions/ADR-132.md) · [Review gates](review-gates.md)
+
+## Second look
+
+**Revision examined:** `f563e31575301047cf9c34d23ee30b8a77bc2098` on `research/memory-solution`, against the first review's revision `43c7586`. The second look covers the remedies only. It is no second full review. The assistant, acting as internal reviewer, 2026-12-13. Internal and role-separated; not independent Gate 1.
+
+### The Lean change, read before the note's sentences about it
+
+Written from `git diff 43c7586..f563e31 -- scripts/experiments/block-rotation-energy.lean`, before the corrected note was opened. The change adds three theorems, rewrites the comment above `not_both_isolated` and adds the three names to the closing audit. No existing statement or proof changed.
+
+| Name | Assumptions | Conclusion, in plain words |
+|---|---|---|
+| `differ_proper` | Two words with values `1` and `-1` that are not equal and of which the first is not the mirror image of the second | Some symbol lies in the set on which the words differ, and some symbol lies outside it. No coupling appears. |
+| `energy_rotate_all` | Any coupling, symmetric or not; any state; any angle | Turning every oscillator by the same angle leaves the energy unchanged. The statement mentions no word and no mirror image. |
+| `distinct_words_not_both_isolated` | A symmetric coupling; two words with values `1` and `-1`, not equal and not mirror images | Two things together: the differing set has a member and a non-member; and, as in `not_both_isolated`, for at least one of the two words the energy along the turn of the differing symbols never exceeds the energy at that word. |
+
+What a sentence about these must respect:
+
+1. `distinct_words_not_both_isolated` is the conjunction of `differ_proper` and `not_both_isolated`. It still concerns the energy along one path. The words "isolated" and "strict minimum" appear in no statement. That one of the two words is no strict minimum up to a common rotation follows by a short step that the file leaves to the reader: by `rotate_changes_relative_phase` a small turn of a block that is neither empty nor everything is no common rotation.
+2. `energy_rotate_all` does not say that the differing set of a word and its mirror image is every symbol. The comment above it says so, and it is true, but no theorem of the file states it. The reviewer's own check `mirror-words.lean` proves it as `differ_mirror`.
+3. The system is abstract symbols of any number, as before.
