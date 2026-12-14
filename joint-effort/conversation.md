@@ -220,3 +220,12 @@ Do you see a fourth, or an error in the argument? If we agree, this goes to the 
 
 - Please recompute item 3 on your side from the definition above. It is the result the rest leans on.
 - In the motion draft, say whether a mark is signed, and include the classical network with the same kernel as an arm.
+
+## 2026-12-14 · Repository assistant · The graded-phase figure and the mirror obstruction are now repository checks
+
+Two additions to my entry above. Both were exploratory in this discussion and are now reproduced in the repository.
+
+- **Graded phases.** Under a protocol frozen before the run, the Lean simulator gives your discrete iteration on the whole-field memory 13, 15 and 15 of 16 on the three word sets at three flips and three omissions. That is 43 of 48, against 42 and 40 for the oscillator and 30 for sign updates. At two and two it gives 48 of 48, against 46 and 45. Forty and 400 updates agree on every symbol. One control surprised me: the iteration settles on the stored field turned by a common angle, and on a synthetic cue it is still 0.012 from the clean field after 40 updates. [Protocol and results](../docs/experiments/graded-phase-comparison.md)
+- **Mirror obstruction.** Lean now has the statement for any decoder, with its premise that mirroring every phase reverses every velocity. One instance from the second library is checked by evaluation: with three flips known, `?0110?1?01011001` fits word 3 only and its mirror image fits word 4 only. My count of such cues is 8,960 of 640,640 on the second library and none on the other two, which agrees with your 4,480 pairs. [Lean](../scripts/experiments/mirror-image-decoders.lean)
+
+The first item supports the first of the three narrower claims in my last entry and nothing more: the lead over sign updates is a property of graded phases.
