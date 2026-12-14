@@ -8,6 +8,7 @@ The [change policy](../CONTRIBUTING.md) keeps document names stable across revis
 from pathlib import Path
 from subprocess import check_output
 from urllib.parse import unquote
+import os
 import re
 import sys
 
@@ -20,6 +21,15 @@ tracked_and_unignored = check_output(
 )
 markdown_paths = (root / path for path in tracked_and_unignored.split("\0") if path)
 md_files = sorted(path for path in markdown_paths if path.is_file())
+# A link from a tracked document must lead to a tracked file. A target that exists only
+# in the working tree passes on the author's machine and breaks for every other reader.
+tracked = {path for path in check_output(
+    ["git", "ls-files", "-z", "--cached"], cwd=root, text=True
+).split("\0") if path}
+tracked_dirs = {parent.as_posix() for path in tracked for parent in Path(path).parents}
+# Reports received from outside reviewers stay out of the repository until the owner
+# decides where they belong. The shared conversation cites them by filename.
+held_outside = {"joint-effort/PWFA-Recall.pdf", "joint-effort/PWFA-Followup.pdf"}
 versioned = re.compile(r"(?:^|[-_.])v\d+\.\d+(?:\.\d+)?(?=[-_.]|$)", re.I)
 link_pattern = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 for file in md_files:
@@ -35,8 +45,15 @@ for file in md_files:
         if not target or target.startswith(("#", "http:", "https:", "mailto:")):
             continue
         target = unquote(target.split("#", 1)[0])
-        if target and not (file.parent / target).exists():
+        if not target:
+            continue
+        key = Path(os.path.normpath(rel.parent / target)).as_posix()
+        if key in held_outside:
+            continue
+        if not (file.parent / target).exists():
             errors.append(f"{rel}: broken relative link -> {target}")
+        elif rel.as_posix() in tracked and key not in tracked and key not in tracked_dirs:
+            errors.append(f"{rel}: link to a file that is not in the repository -> {target}")
 if errors:
     for error in errors:
         print("ERROR:", error)
