@@ -28,6 +28,8 @@ This page holds the working log, the claims ledger, the internal reviews require
 
 ## Findings
 
+*Correction, 2026-12-14.* The no-ridge result below concerns abstract symbols a quarter turn from a reference. It does not carry over to the grid under the whole-field projection memory, where the shoulder sites add a constraint. [Stored fields on the grid](stored-fields-on-the-grid.md)
+
 **Status: one candidate is nominated, with the lowest placement, and the nomination is narrower than first written.** *Changed after review: the reviewed version read "with a low placement" and had no second clause.* This section was corrected after the adversarial review. Each changed place names the finding that changed it, and "Response to the review" at the end of the note lists every finding. Nothing here declares the problem solved, and nothing here is adopted or independently reviewed. *Restored after the second look (RV-15): the words "or independently reviewed" had been dropped without a mark.* The adversarial review of this note was internal and role-separated. It is not independent Gate 1, and no outside reviewer has checked this work. [Review policy](../decisions/ADR-109.md) · [Review at its pinned commit](https://github.com/VORSAR/pwfa/blob/13b744b/docs/verification/memory-solution-review.md)
 
 **1. What the block-rotation theorems say about energy, and what stays a conjecture.** *Changed after review (RV-01, RV-02). The heading read "Why every variant so far recovers the complementary pair only", and the text said that the higher of two words "slides toward the lower from the first instant".*
