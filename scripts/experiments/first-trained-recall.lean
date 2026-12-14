@@ -456,6 +456,22 @@ private def restRate (memory : FloatArray) (gain : Float) (words : List String) 
     (velocity op (phases (prepare w))).foldl (fun m x =>
       if Float.abs x > m then Float.abs x else m) worst) 0
 
+-- GP-01: the graded-phase comparison, a classical network with one unit phase per
+-- site. It starts at the encoded cue. Each update applies the memory to the cosine
+-- and sine parts of the field and gives every site the direction of the result, all
+-- sites at once. A site whose result is shorter than 1e-12 keeps its phase. The
+-- answer is the angle of every site, read out as an oscillator run is read out.
+private def iteratePhases (memory : FloatArray) (symbols : String) (updates : Nat) :
+    FloatArray := Id.run do
+  let mut z := phases (prepare symbols)
+  for _ in [:updates] do
+    let re := applyMemory memory z.co
+    let im := applyMemory memory z.si
+    let size := vector sites fun i => Float.sqrt (re[i]!*re[i]! + im[i]!*im[i]!)
+    z := ⟨vector sites (fun i => if size[i]! < 1e-12 then z.co[i]! else re[i]! / size[i]!),
+      vector sites (fun i => if size[i]! < 1e-12 then z.si[i]! else im[i]! / size[i]!)⟩
+  return vector sites fun i => Float.atan2 z.si[i]! z.co[i]!
+
 -- DM-09: the new memories have no unit diagonal, so the existing validity
 -- check does not apply to them. They must be finite and symmetric.
 private def soundMemory (m : FloatArray) : Bool := Id.run do
@@ -592,6 +608,29 @@ private def storedControls : IO Unit := do
   unless (learnAll [b, nearly]).toOption.isNone &&
       ((learnAll [b, b, mirror]).toOption.map (·.2.length)) == some 1 do
     throw (IO.userError "dependence thresholds of the sequential rule")
+  -- GP-03: the graded-phase comparison on the same library. No update leaves the
+  -- cue as encoded. A clean word or its mirror image is not moved by any number of
+  -- updates. One flipped and one omitted bit among the fourteen shared bits are
+  -- restored: forty updates give the word, and four hundred give the clean field
+  -- at every site up to one common turn, which the readout ignores.
+  let field := memoryFor s .field
+  let cue := "0010000000000?00"
+  unless decode (iteratePhases field cue 0) == cue do
+    throw (IO.userError "no update must leave the cue as encoded")
+  for w in words ++ words.map opposite do
+    let start := prepare w
+    for updates in [1, 40] do
+      let moved := iteratePhases field w updates
+      unless (List.range sites).all fun i => Float.abs (moved[i]! - start[i]!) < 1e-9 do
+        throw (IO.userError "an update must not move a clean word")
+  unless decode (iteratePhases field cue 40) == "0000000000000000" do
+    throw (IO.userError "forty updates must restore one flip and one omission")
+  let settled := iteratePhases field cue 400
+  let clean := prepare "0000000000000000"
+  unless (List.range sites).all fun i =>
+      Float.abs (Float.sin ((settled[i]! - settled[0]!) - (clean[i]! - clean[0]!))) < 1e-6 &&
+      Float.cos ((settled[i]! - settled[0]!) - (clean[i]! - clean[0]!)) > 0 do
+    throw (IO.userError "four hundred updates must give the clean field up to a common turn")
 -- ED-01: a bit position owns the sites its stimulus reaches. No site is reached
 -- by two stimuli, and a site that none reaches is background.
 private def owner (site : Nat) : Option Nat :=
@@ -1382,6 +1421,23 @@ private def runStored (name steps : String) (words : List String)
       if let some fault := storedFault words s then throw (IO.userError fault)
       pure (memoryFor s rule)
   writeOneRun directory memory words cues resolution (gain := gain)
+
+-- GP-02 and GP-04: the graded-phase comparison on the whole-field memory of the
+-- decorrelating protocol. The protocol names 40 updates and, as a check that the
+-- answer has settled, 400. Nothing else can be run. The files have the layout of
+-- an oscillator run so that the same scorer reads them.
+private def runPhaseIteration (updates : String) (words : List String)
+    (cues : List (String × String)) (directory : System.FilePath) : IO Unit := do
+  controls
+  let some count := updates.toNat? | throw (IO.userError "expected a number of updates")
+  check (count == 40 || count == 400) "the protocol runs 40 or 400 updates"
+  let s ← IO.ofExcept ((stored words).mapError IO.userError)
+  if let some fault := storedFault words s then throw (IO.userError fault)
+  let memory := memoryFor s .field
+  IO.FS.createDirAll directory
+  let answer := fun symbols => decode (iteratePhases memory symbols count)
+  writePredictions (directory / "direct.tsv") cues answer
+  writePredictions (directory / "direct-clean.tsv") (cleanProbes words) answer
 -- PC-02: the match of one episode with the field, measured at the sixteen bit
 -- centers. It is half the squared overlap with the word plus half the squared
 -- overlap with its mirror image, divided by 16². `e` holds the prepared phases
@@ -1850,6 +1906,9 @@ def main (args : List String) : IO UInt32 := do
       arm.strength arm.lag arm.gain
   | ["--stored-memory", name, steps, words, cues, output] =>
     FirstRecall.runStored name steps (← FirstRecall.readWords words)
+      (← FirstRecall.readCues cues) output
+  | ["--phase-iteration", updates, words, cues, output] =>
+    FirstRecall.runPhaseIteration updates (← FirstRecall.readWords words)
       (← FirstRecall.readCues cues) output
   | ["--stored-strength", library] =>
     let words ← FirstRecall.readWords library
