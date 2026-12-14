@@ -41,3 +41,6 @@ lake env lean --run scripts/experiments/deepest-word-under-error-driven-memory.l
 # to one, sharpness zero is the present learned field, and the static counterpart
 # and the well calculation behave on fixtures. Roster runs stay out of CI.
 lake env lean --run scripts/experiments/match-weighted-recall.lean --check
+# Check the controls of the shared-kernel counts: the encoder, the elimination, and
+# that no kernel holds a single bit in both of its states. The full report stays out of CI.
+lake env lean --run scripts/experiments/shared-kernel-grid.lean --check

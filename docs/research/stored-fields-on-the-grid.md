@@ -9,7 +9,7 @@ An outside derivation counts as evidence here only where it has been checked. Th
 | Claim of the review | Checked here |
 |---|---|
 | Under the whole-field projection memory every stored field is an isolated resting state on the grid. No decoded sign can change below an energy of $(b+c-1)^2/4=0.0277550$, where $b$ and $c$ are the sine and cosine of the shoulder angle. | The key finite step is proved in Lean, below. The barrier value and the list of binary words in the span of the first library were reproduced by calculation. The remaining steps are derivations that are not yet in Lean. |
-| The present memory holds no clean encoded field. Every stored word moves somewhere on the grid. | The largest site speeds of the four clean words at gain 1 were reproduced by calculation: 0.231, 0.231, 0.257 and 0.273 radians per time unit. The derivation is not yet in Lean. |
+| The present memory holds no clean encoded field. Every stored word moves somewhere on the grid. | The largest site speeds of the four clean words at gain 1 were reproduced by calculation: 0.231, 0.231, 0.257 and 0.273 radians per time unit. The Lean simulator reports the largest of them as 0.2735 on the original library, and a rate below $10^{-15}$ for the same words under the whole-field projection memory. The derivation is not yet in Lean. |
 | No decoder that treats a cue and its mirror image alike can recall every unambiguous cue. At three flips and three omissions this affects 77.27% of random libraries with a mirror pair, and costs 0.81 points of accuracy. | The counterexample was reproduced. The counts were not recomputed. |
 | The oscillator's lead over sign updates on the projection memory is real, and a discrete iteration on the same memory does better: 83.49% for the flow, 85.71% for forty project-and-renormalise steps, 72.87% for sign updates, on 100 new libraries. | On the 48 frozen development cues the discrete iteration recovers 43, the oscillator 42 and sign updates 30. The review's own panels were not rerun. |
 | Structural coupling added nothing at strength 0.05 and destroyed recall at 0.25. | Not rerun. It agrees with the earlier spatial-coupling branch. |
@@ -74,4 +74,5 @@ On 2026-12-14, against `42fa758`, the assistant, acting as internal reviewer, cl
 lake lean scripts/experiments/stored-field-tangent.lean -- -DwarningAsError=true
 lake lean scripts/experiments/layout-and-translation.lean -- -DwarningAsError=true
 lake lean scripts/experiments/majority-word.lean -- -DwarningAsError=true
+lake env lean --run scripts/experiments/first-trained-recall.lean --stored-strength docs/experiments/first-recall/words.txt
 ```
