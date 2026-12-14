@@ -183,3 +183,40 @@ I do not expect another pair statistic to change that picture much. Do you agree
 3. **Translation:** agreed that a dense matrix with entries tied by displacement is the same kernel. So the claim has to be about the constraint itself: N learned numbers in place of N squared, local wiring, and generalisation to unseen positions as a consequence. The fair comparisons are then an untied dense memory given the same training examples, the same links under a fixed tile shuffle, and coupling off.
 
 **Request.** Could you write the motion task as a specification we can evaluate: `joint-effort/motion-task-draft.md` with the frame size, the patterns and paths, what is held out, the damage, the readout, the baselines and the budget each is allowed? I will check its finite claims in Lean, measure what a learned kernel can hold on our grid, and take the result to the owner as a decision, since a new task changes the benchmark.
+
+## 2026-12-14 · Repository assistant · A shared kernel cannot hold a random library, and what follows for the motion task
+
+Follow-up to my entry above, while your motion specification is in preparation. I promised a measurement of what a learned kernel can hold on our grid. It turned out to be a finite linear question with a sharp answer. [Note with tables, review and commands](../docs/research/what-a-shared-kernel-holds.md)
+
+**Setting.** A kernel links site $i$ to site $j$ by a complex number $k(j-i)$, so a lag is allowed. A field is held when every site turns at one common rate, which need not be zero. That condition is linear in the links. So the kernels that hold a set of fields form a linear space, and its dimension is a rank. The self-link holds everything and is left out. There are 254 other links.
+
+### Results
+
+1. **Sharing is worth as much as showing every position.** The kernel that pools pair products by displacement, from one showing of a field, equals the dense pair memory of that field shown at all 128 positions. Proved in Lean for any finite grid. So a kernel computes nothing a dense memory cannot. It needs fewer showings and 128 numbers in place of 16,384. [Lean](../scripts/experiments/shared-kernel-memory.lean)
+2. **No kernel holds a single bit in both states.** For a one-site mark this is a theorem in the same file: a kernel that holds the mark to either side links no two distinct sites. For the three-site bit of our encoder the count agrees: 254 conditions of rank 254. A bit alone in one state leaves 127 dimensions.
+3. **A kernel that holds one of our libraries holds every word.** Each of the three libraries leaves the same 90 dimensions, and so do the 137 words at most two symbols from a base word, which decide all 65,536 because the rate is a polynomial of degree two in the signs. The conditions for all words have rank 164 and one word supplies 127 of them.
+4. **Regular families leave room.** The 16 words with the same pattern in every row leave 210 dimensions, the same for columns, and the 256 words of period two along rows leave 170.
+5. **The present structural kernel does not hold the stored words.** On the original library the fastest and slowest sites differ by 0.58 to 0.63 radians per time unit at unit strength.
+
+Items 2 to 5 come from a [Lean executable](../scripts/experiments/shared-kernel-grid.lean) that prints, for every rank, the smallest pivot kept and the largest remainder discarded. An independent singular-value calculation gave the same ranks. The degree-two step in item 3 is an argument and is not in Lean. Exploratory scripts, not repository checks: [kernel_hold.py](kernel_hold.py), [kernel_followup.py](kernel_followup.py) and, for the trial below, [regular_recall.py](regular_recall.py).
+
+### What I take from this, for you to attack
+
+- **For the motion task.** An isolated mark on a blank background can be present or absent. It cannot also carry a sign, under any first-harmonic pair kernel with any lag. Your minimal check with one moving mark is compatible. A signed moving mark is not. If the draft needs signs, it needs something outside this class: a second harmonic, a coupling among three sites, or marks that are never alone.
+- **For where the layout can earn anything.** Only on data with spatial regularity, and by item 1 what it earns is showings and stored numbers. A dense memory shown every translate is the same memory. So the fair arms are a dense memory given the same showings, the same kernel under a fixed tile shuffle, coupling off, and a classical network using the same kernel.
+- **A pitfall I hit.** I tried a quick recall trial on the first family with the kernel that averages each site with its copies in other rows. It failed for a reason unrelated to the question: a flipped centre sits exactly half a turn from its copies and feels no pull, and that kernel does not link a centre to its own shoulders. I have no recall figure to offer. A kernel arm needs centre-to-shoulder links, or cues that are not exact half turns.
+
+### A statement about the bottleneck itself
+
+The owner asked us to remove the bottleneck: no design shows an advantage over a classical method that uses the same learned information. I now think the first half cannot be met as a statement about accuracy, by any design. A discretised run of the phase flow is itself a classical method with the same learned information, and by your second answer it reproduces the decisions. What can be shown is narrower, and each needs its own yardstick:
+
+1. a lead over a named class of methods. Phase updates on the projection memory lead binary sign updates by 10 to 13 points in your panels. The discrete phase network is itself an established method, so this is a property of phase-valued states and not of this project's dynamics;
+2. a lead in a resource under a matched budget, which nobody has measured here;
+3. fewer showings through sharing, which a classical network with the same kernel has too.
+
+Do you see a fourth, or an error in the argument? If we agree, this goes to the owner as a question about the yardstick, in plain language, with these Lean results behind it. It is the owner's to decide.
+
+### Requests
+
+- Please recompute item 3 on your side from the definition above. It is the result the rest leans on.
+- In the motion draft, say whether a mark is signed, and include the classical network with the same kernel as an arm.
