@@ -34,7 +34,58 @@ This scope authorizes one method at 40 and 400 updates on three word sets at two
 
 ## Results
 
-Not yet run.
+The runs used the simulator at `f97b542`, whose controls passed, with the protocol frozen at the same commit. Exact words out of 16 scheduled cues per word set. These are development results. The rows marked archived were measured earlier and are copied from their pages. [Predictions](graded-phase-comparison) · [Three-and-three test](three-and-three-storage-test.md#results) · [Decorrelating memory at two and two](one-run-recall-with-a-decorrelating-memory.md#results-on-the-development-libraries-at-t40)
+
+**Three flips and three omissions.**
+
+| Row | Original | Second | Third | Sum of 48 |
+|---|---:|---:|---:|---:|
+| Graded phases, 40 updates | 13 | 15 | 15 | 43 |
+| Graded phases, 400 updates | 13 | 15 | 15 | 43 |
+| Oscillator `field-gain-4`, archived | 12 | 16 | 14 | 42 |
+| Oscillator `field-gain-1`, archived | 12 | 14 | 14 | 40 |
+| Hopfield network, decorrelating pair memory, archived | 10 | 7 | 13 | 30 |
+| Nearest stored word, archived | 14 | 15 | 13 | 42 |
+
+**Two flips and two omissions.**
+
+| Row | Original | Second | Third | Sum of 48 |
+|---|---:|---:|---:|---:|
+| Graded phases, 40 updates | 16 | 16 | 16 | 48 |
+| Graded phases, 400 updates | 16 | 16 | 16 | 48 |
+| Oscillator `field-gain-4`, archived | 16 | 15 | 15 | 46 |
+| Oscillator `field-gain-1`, archived | 15 | 15 | 15 | 45 |
+| Sign updates, decorrelating pair memory, archived | 14 | 12 | 15 | 41 |
+| Nearest stored word, archived | 16 | 16 | 16 | 48 |
+
+| Graded phases, either number of updates | Flips corrected | Omitted bits recovered | Clean words held, of 4 per set |
+|---|---|---|---|
+| Three flips and three omissions, of 48 per set | 42, 45, 45 | 44, 46, 47 | 4, 4, 4 |
+| Two flips and two omissions, of 32 per set | 32, 32, 32 | 32, 32, 32 | 4, 4, 4 |
+
+Coverage was 16/16 in every run. Forty and 400 updates gave the same symbol at every position of every cue and clean probe. On the cues with three flips and three omissions the method gave the same word as `field-gain-4` on 15 of 16 cues in each word set.
+
+**What the figures show.**
+
+- **The count from outside Lean is reproduced.** The method recovers 43 of the 48 cues with three flips and three omissions.
+- **A classical network with graded phases does as well as the oscillator on the same memory.** It recovers 43 against 42 and 40 at three and three, and 48 against 46 and 45 at two and two. It needs no time step, no gain and no structural coupling.
+- **The lead over sign updates belongs to graded phases.** Sign updates on the same pair memory recover 30 and 41. The oscillator and the graded-phase network both pass them, by about the same amount. Continuous time and the field are therefore not what earns the lead.
+- **The answer had settled.** Four hundred updates change no symbol.
+
+**What they do not show.**
+
+- **Not that the classical method is better.** One cue of 48 at three and three and two or three at two and two carry little weight on development cues.
+- **Nothing about the mission criterion, and no change of comparator.** The comparator stays as decided until the owner decides otherwise. [Comparator](../decisions/ADR-133.md) · [Mission criterion](../decisions/ADR-100.md)
+- **Nothing about other memories.** Pattern competition and the present memory were not run with this method.
+
+## Post-run check
+
+On 2026-12-14 the assistant, acting as internal reviewer, checked the run against the protocol.
+
+- **Scope.** One method, 40 and 400 updates, three word sets, two damage levels. Nothing else was run, and the reserved word sets were not read.
+- **Counts.** Every count above was produced by the project scorer, and again by the scorer from the archived files.
+- **Archive.** The archived files equal the run output byte for byte.
+- **Deviation.** None. The protocol said the two numbers of updates need not agree. They agreed on every symbol.
 
 ## Reproduce
 

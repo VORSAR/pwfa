@@ -91,7 +91,7 @@ Coverage was 16/16 in every run. Every symbol of every arm and control agreed be
 
 **What the figures show.**
 
-- *Note added 2026-12-14.* The lead of the oscillator arms over their matched comparison methods is no evidence of an advantage of the dynamics. A discrete iteration on the same whole-field memory recovers 43 of these 48 cues, one more than the oscillator. That count was calculated outside Lean and is not yet a repository check. [Stored fields on the grid](../research/stored-fields-on-the-grid.md)
+- *Note added 2026-12-14.* The lead of the oscillator arms over their matched comparison methods is no evidence of an advantage of the dynamics. A discrete iteration on the same whole-field memory recovers 43 of these 48 cues, one more than the oscillator. The count was first calculated outside Lean and has since been reproduced by the simulator under a protocol frozen beforehand. [Graded-phase comparison](graded-phase-comparison.md) · [Stored fields on the grid](../research/stored-fields-on-the-grid.md)
 - **Both rules keep working at the heavier damage.** The four arms recover 40 to 45 of 48 cues and hold every clean word. The present memory recovers 11 at gain 1 and 24 at gain 4, and loses clean words at gain 4.
 - **The oscillator is ahead of its matched classical comparison on these cues.** The decorrelating memory recovers 40 and 42 cues where sign updates on the same pair memory recover 30. Pattern competition recovers 43 and 45 where the dense associative memory recovers 39. This is the first test in which an oscillator arm scores above its matched comparison. With the present memory the oscillator stays below its comparison, 11 and 24 against 27.
 - **Three of the four arms reach or pass nearest-word lookup,** which recovers 42.
