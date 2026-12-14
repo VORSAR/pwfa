@@ -13,7 +13,7 @@ An outside derivation counts as evidence here only where it has been checked. Th
 | No decoder that treats a cue and its mirror image alike can recall every unambiguous cue. At three flips and three omissions this affects 77.27% of random libraries with a mirror pair, and costs 0.81 points of accuracy. | The counterexample was reproduced. The counts were not recomputed. |
 | The oscillator's lead over sign updates on the projection memory is real, and a discrete iteration on the same memory does better: 83.49% for the flow, 85.71% for forty project-and-renormalise steps, 72.87% for sign updates, on 100 new libraries. | On the 48 frozen development cues the discrete iteration recovers 43, the oscillator 42 and sign updates 30. The review's own panels were not rerun. |
 | Structural coupling added nothing at strength 0.05 and destroyed recall at 0.25. | Not rerun. It agrees with the earlier spatial-coupling branch. |
-| The error-driven memory fails on the third library because every lowest-energy state decodes as one of two words that were never stored. | All 20 archived outputs decode as those two words, and the training counts match. The review's certificate program was run and passed. Its argument was not checked line by line. |
+| The error-driven memory fails on the third library because every lowest-energy state decodes as one of two words that were never stored. | All 20 archived outputs decode as those two words, and the training counts match. The review's certificate program was run and passed. Its argument was not checked line by line. The two words are the bitwise majority of stored words 2, 3 and 4 and its mirror image, checked in Lean below. |
 | On random words a shuffled layout scores the same as the physical one on average, so that benchmark cannot show a spatial contribution. | The abstract form is proved in Lean, below. |
 
 [Spatial-coupling branch](../experiments/one-run-recall-with-spatial-coupling.md) · [Error-driven branch](../experiments/one-run-recall-with-error-driven-learning.md)
@@ -36,6 +36,16 @@ This is a statement about directions. It is not yet a statement about energy, st
 
 These two statements say where an advantage of the field could come from. They do not show that a learned kernel stores anything useful, or that a task exists on which it recalls what a dense memory cannot.
 
+## Majority words
+
+The bitwise majority of three stored words takes, at each position, the symbol that at least two of them share. It is the classical mixture state of pair memories.
+
+**Statement.** For any three words and any two positions, one of the three agrees with their majority word at both positions. So every ordered pair of symbols of the majority word occurs in a stored word. A memory that records only which ordered pairs occurred cannot tell a stored word from a majority of three.
+
+Two instances are checked by direct evaluation. In the third library the majority of words 2, 3 and 4 is `0101011010101010`, the unstored word on which every run of the error-driven memory settled. In the original library the majority of words 1, 3 and 4 is two symbols away from word 1. [Lean statements](../../scripts/experiments/majority-word.lean)
+
+This identifies the unexplained failure of the error-driven branch as a mixture state. It does not show why that memory prefers the mixture to the stored words.
+
 ## Corrections to earlier pages
 
 - The memory-solution workstream proved that the energy between two words has no ridge. That result is about abstract symbols a quarter turn from a reference. It does not carry over to the grid under the whole-field projection memory, where the shoulder sites add a constraint. Pages that cite the result now say so. [Findings](memory-solution.md) · [Storage review](../experiments/parallel-storage-review.md)
@@ -53,13 +63,15 @@ On 2026-12-14, against `42fa758`, the assistant, acting as internal reviewer, cl
 - **GR-01, provenance.** A derivation received from outside is not evidence until it is checked. Give every claim of the review its own row with what was checked here and how, and say that the review is held outside the repository.
 - **GR-02, hypotheses.** State every hypothesis of the finite statement. The formalisation showed that each centre needs at least one shoulder, and that the two shoulder numbers and the sign must be nonzero. Record what is not needed as well.
 - **GR-03, scope of the finite step.** It concerns directions in the stored subspace. Do not write that stored fields are stable on its strength. List the steps still to prove.
+- **GR-05, majority words.** Added the same day for a third file. State the pair statement for arbitrary words and positions, check the two library instances by evaluation and not by eye, and claim nothing about why a memory settles on a majority word.
 - **GR-04, scope of the layout statements.** The first is abstract and its content lies in its two conditions. The second says that translates rest, not that a kernel memory stores or recalls anything. Say both.
 
-**Post-implementation check.** Both files compile with warnings treated as errors and contain no admitted proof. Their eight statements depend only on the three standard axioms.
+**Post-implementation check.** The three files compile with warnings treated as errors and contain no admitted proof. Their ten statements depend only on the three standard axioms, and the two library instances are checked when the third file is compiled.
 
 ## Reproduce
 
 ```sh
 lake lean scripts/experiments/stored-field-tangent.lean -- -DwarningAsError=true
 lake lean scripts/experiments/layout-and-translation.lean -- -DwarningAsError=true
+lake lean scripts/experiments/majority-word.lean -- -DwarningAsError=true
 ```
